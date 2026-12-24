@@ -1,6 +1,10 @@
-# 活页 0.7.0-alpha.4（全局目录版）
+# 活页 · LivePage
 
-在 DSH Web 侧栏集中管理跨项目的交互式 HTML 页面。用 `/livepage` 创建和改版，打开内置指南试用项目进度和寿险业绩日报，也可以把当前页面通过局域网只读分享给同事。
+把你的想法变成随时可用的工具。在对话中描述需求，即可创建专属活页。无论是项目看板、业绩日报、交互式图表，还是日常小工具，都能随时打开、按需调整、持续更新，还可以一键分享给同事。
+
+Turn your ideas into tools you can use anytime. Describe what you need in chat to create your own LivePage. Whether it’s a project dashboard, a daily sales report, an interactive chart, or a handy everyday tool, you can open it anytime, customize it as you go, keep it up to date, and share it with colleagues in one click.
+
+## 安装 0.7.0-alpha.4
 
 [下载安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.4/dsh-livepage-0.7.0-alpha.4.tgz)，在下载目录运行下方命令。
 
