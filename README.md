@@ -2,7 +2,7 @@
 
 在 DSH Web 侧栏集中管理跨项目的交互式 HTML 页面。用 `/livepage` 创建和改版，打开内置指南试用项目进度和寿险业绩日报，也可以把当前页面通过局域网只读分享给同事。
 
-[下载安装包](https://github.com/robo7/dsh-livepage-v7/releases/download/v0.7.0-alpha.4/dsh-livepage-0.7.0-alpha.4.tgz)，在下载目录运行下方命令。
+[下载安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.4/dsh-livepage-0.7.0-alpha.4.tgz)，在下载目录运行下方命令。
 
 面向 DSH Web 0.2.0-rc.2 与 0.2.2-rc.5。使用 Node.js 22.19 和 pnpm。安装后需重启对应的 DSH Web（同时加载新版宿主 `index.js` 路由与客户端 `client.js`）。
 
