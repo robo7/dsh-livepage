@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作统计</title>
+<script id="livepage" type="application/json">{"v":1,"source":"sessions","projection":"livepageLines","daily":true,"days":30,"fields":["added","modified","deleted","docAdded","docModified","files","sessions","skipped"]}</script>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-sub: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --faint: #cbd5e1;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --added: #0e9f76;
+    --added-soft: #e6f7f1;
+    --modified: #2563eb;
+    --modified-soft: #eaf1ff;
+    --deleted: #e05246;
+    --deleted-soft: #fdeeed;
+    --doc-added: #0891b2;
+    --doc-added-soft: #e6f6fa;
+    --doc-mod: #7c3aed;
+    --doc-mod-soft: #f2ecfe;
+    --files: #d97706;
+    --files-soft: #fef4e6;
+    --sessions: #334155;
+    --sessions-soft: #eef2f6;
+    --radius: 14px;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header Command Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+  }
+  .scope-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .scope-pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--added);
+    display: block;
+  }
+  .info-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--muted);
+    font: 600 12px/1 var(--mono);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: border-color .15s, color .15s, background-color .15s;
+  }
+  .info-btn:hover, .info-btn[aria-expanded="true"] {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--surface-sub);
+  }
+  .info-pop {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 40;
+    width: min(360px, calc(100vw - 32px));
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 16px 36px -12px rgba(15, 23, 42, .18);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .info-pop[hidden] { display: none; }
+  .info-pop dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+  }
+  .info-pop dt { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .info-pop dd { margin: 0; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seg {
+    display: inline-flex;
+    background: #e9eef5;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 12.5px/1 var(--sans);
+    padding: 7px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color .14s, color .14s, box-shadow .14s;
+    white-space: nowrap;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .1);
+  }
+  .act-btn {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 500 12.5px/1 var(--sans);
+    padding: 8px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color .14s, color .14s, background-color .14s;
+    white-space: nowrap;
+  }
+  .act-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .act-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .act-btn svg { width: 13px; height: 13px; flex: none; }
+
+  /* KPI Tier 1: Primary 3 Line Metrics */
+  .kpi-primary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+    transition: border-color .16s, box-shadow .16s, transform .16s;
+  }
+  .kpi-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 6px 18px -10px rgba(15, 23, 42, .14);
+  }
+  .kpi-card.focus {
+    border-color: var(--c);
+    box-shadow: 0 0 0 1px var(--c), 0 8px 20px -12px rgba(15, 23, 42, .18);
+  }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kpi-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background: var(--c);
+    flex: none;
+  }
+  .delta {
+    font: 600 11.5px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--muted);
+  }
+  .delta.up { background: var(--added-soft); color: #0b7a5a; }
+  .delta.down { background: var(--deleted-soft); color: #c43d32; }
+  .kpi-mid {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .kpi-val-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+  }
+  .kpi-card b {
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .kpi-unit {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .spark {
+    width: 86px;
+    height: 28px;
+    flex: none;
+    overflow: visible;
+  }
+  .kpi-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 8px;
+  }
+  .kpi-foot strong {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  /* KPI Tier 2: Secondary 4 Metrics Strip (Docs, Files, Sessions) */
+  .kpi-secondary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .mini-kpi {
+    padding: 13px 16px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: background-color .14s;
+  }
+  .mini-kpi:last-child { border-right: 0; }
+  .mini-kpi:hover { background: var(--surface-sub); }
+  .mini-kpi.focus { background: var(--soft); }
+  .mini-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .mini-top span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mini-tag {
+    font: 500 11px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    background: var(--surface-sub);
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+  .mini-val {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .mini-kpi b {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  /* Main Analytics Row: Chart + Composition/Rhythm */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(276px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    color: var(--ink);
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legends {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .leg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 12px/1.2 var(--sans);
+    cursor: pointer;
+    transition: opacity .15s, background-color .15s, border-color .15s;
+  }
+  .leg-chip:hover { background: var(--surface-sub); }
+  .leg-chip.off { opacity: .36; text-decoration: line-through; }
+  .leg-chip .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2.5px;
+    background: var(--c);
+  }
+  .leg-chip .line-swatch {
+    width: 12px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 236px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  #chart-svg {
+    width: 100%;
+    height: 256px;
+    display: block;
+    user-select: none;
+  }
+  .chart-tip {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 20;
+    pointer-events: none;
+    background: rgba(15, 23, 42, .95);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    min-width: 196px;
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, .35);
+    transition: opacity .1s ease;
+  }
+  .chart-tip[hidden] { display: none; }
+  .tip-date {
+    font: 600 12px/1.2 var(--mono);
+    color: #94a3b8;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+  }
+  .tip-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tip-k {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #cbd5e1;
+  }
+  .tip-k i {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--c);
+    display: block;
+  }
+  .tip-item b {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+
+  /* Right Insight Panel: Structure & Rhythm */
+  .insight-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .insight-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .insight-sub span:last-child {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ratio-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #eef2f6;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+  }
+  .ratio-bar span {
+    height: 100%;
+    border-radius: 999px;
+    transition: width .28s ease;
+  }
+  .ratio-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ratio-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ratio-legend i {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--c);
+    display: block;
+  }
+  .divider {
+    height: 1px;
+    background: #f1f5f9;
+  }
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .heat-grid.compact {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .heat-cell {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: #eef2f6;
+    cursor: pointer;
+    position: relative;
+    transition: transform .12s, border-color .12s;
+    padding: 0;
+  }
+  .heat-cell:hover { transform: scale(1.08); border-color: var(--ink); }
+  .heat-cell.lv1 { background: #c7f0e2; }
+  .heat-cell.lv2 { background: #6fd8b9; }
+  .heat-cell.lv3 { background: #19b086; }
+  .heat-cell.lv4 { background: #0a7356; }
+  .heat-cell.sel {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 2px rgba(15, 23, 42, .22);
+  }
+  .heat-scale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .scale-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .scale-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2.5px;
+    display: block;
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: auto;
+  }
+  .hl-box {
+    background: var(--surface-sub);
+    border: 1px solid #eef2f6;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hl-box span { font-size: 11.5px; color: var(--muted); }
+  .hl-box strong {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Empty State (1 sentence + 1 action button) */
+  .empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: 44px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .empty-state[hidden] { display: none; }
+  .empty-state p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .empty-state button {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font: 600 13px/1 var(--sans);
+    padding: 9px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .empty-state button:hover { opacity: .9; }
+
+  /* Full 8-Dimension Daily Breakdown Table */
+  .table-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-head {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .table-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: 500 12px/1.2 var(--mono);
+    border: 0;
+    cursor: pointer;
+  }
+  .pin-chip[hidden] { display: none; }
+  .table-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    min-width: 720px;
+  }
+  thead th {
+    background: var(--surface-sub);
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color .12s, background-color .12s;
+  }
+  thead th:first-child {
+    text-align: left;
+    padding-left: 20px;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface-sub);
+  }
+  thead th:last-child { padding-right: 20px; }
+  thead th:hover { color: var(--ink); background: #eff3f8; }
+  thead th .th-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  thead th .th-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  thead th .sort-mark {
+    font-size: 10px;
+    color: var(--muted);
+    opacity: .55;
+  }
+  thead th.sorted .sort-mark {
+    color: var(--ink);
+    opacity: 1;
+  }
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background-color .1s;
+  }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr.selected { background: #eef4ff; }
+  tbody tr.selected td:first-child { background: #eef4ff; }
+  tbody tr:hover td:first-child { background: #f8fafc; }
+  tbody tr.idle td { color: var(--muted); }
+  tbody td {
+    padding: 10px 14px;
+    text-align: right;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  tbody td:first-child {
+    text-align: left;
+    padding-left: 20px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 12.5px;
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+  tbody td:last-child { padding-right: 20px; }
+  .date-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .wk {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .today-badge {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--modified-soft);
+    color: var(--modified);
+  }
+  .peak-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--files);
+    display: inline-block;
+  }
+  .num-cell {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 52px;
+  }
+  .num-cell.zero { color: var(--faint); font-weight: 400; }
+  .num-bar {
+    width: 48px;
+    height: 3px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    overflow: hidden;
+    display: block;
+  }
+  .num-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--c);
+    margin-left: auto;
+  }
+  tfoot tr {
+    background: var(--surface-sub);
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+  }
+  tfoot tr.avg-row {
+    background: #fbfcfe;
+    border-top: 1px solid #f1f5f9;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  tfoot td {
+    padding: 10px 14px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  tfoot td:first-child {
+    text-align: left;
+    padding-left: 20px;
+    position: sticky;
+    left: 0;
+    background: inherit;
+    z-index: 1;
+  }
+  tfoot td:last-child { padding-right: 20px; }
+
+  /* Single Footer */
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer .foot-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .demo-tag {
+    display: inline-flex;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--files-soft);
+    color: #9a5204;
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .demo-tag[hidden] { display: none; }
+
+  @media (max-width: 920px) {
+    .stage-grid { grid-template-columns: 1fr; }
+    .kpi-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-kpi:nth-child(2) { border-right: 0; }
+    .mini-kpi:nth-child(1), .mini-kpi:nth-child(2) { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 640px) {
+    main { padding: 16px 14px 24px; gap: 12px; }
+    .kpi-primary { grid-template-columns: 1fr; }
+    .panel { padding: 14px; }
+    .table-head { padding: 12px 14px; }
+    thead th:first-child, tbody td:first-child, tfoot td:first-child { padding-left: 14px; }
+    thead th:last-child, tbody td:last-child, tfoot td:last-child { padding-right: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div class="title-group">
+      <h1>工作统计</h1>
+      <button type="button" class="info-btn" id="info-btn" aria-label="查看统计口径" aria-expanded="false">i</button>
+      <span class="scope-pill"><i></i><span id="scope-text">全部未归档会话</span></span>
+      <div class="info-pop" id="info-pop" hidden>
+        <dl>
+          <dt>新增 / 改写 / 删除</dt>
+          <dd>文本文件编辑的行级变化，连续删增配对计为改写。</dd>
+          <dt>文档新增 / 文档改写</dt>
+          <dd>文档类文件（Markdown、TXT、RST、Doc 等）对应的新增与改写行数。</dd>
+          <dt>文件数 / 会话数</dt>
+          <dd>按自然日统计的涉及文件数与活跃未归档会话数。</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="seg" id="range-seg" role="tablist" aria-label="统计周期">
+        <button type="button" data-range="1">今天</button>
+        <button type="button" data-range="3">3 天</button>
+        <button type="button" data-range="7" class="on">7 天</button>
+        <button type="button" data-range="14">14 天</button>
+        <button type="button" data-range="30">30 天</button>
+      </div>
+      <button type="button" class="act-btn" id="export-csv">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 11.5v1.3a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.3"/></svg>
+        <span>导出 CSV</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="kpi-primary" aria-label="核心变更指标">
+    <article class="kpi-card" data-metric="added" style="--c:var(--added)">
+      <div class="kpi-head">
+        <span class="kpi-label"><i class="dot"></i>新增</span>
+        <span class="delta" id="delta-added">—</span>
+      </div>
+      <div class="kpi-mid">
+        <div class="kpi-val-wrap"><b id="val-added">—</b><span class="kpi-unit">行</span></div>
+        <svg class="spark" id="spark-added" viewBox="0 0 86 28" aria-hidden="true"></svg>
+      </div>
+      <div class="kpi-foot"><span id="sub-added-l">净增 —</span><strong id="sub-added-r">日均 —</strong></div>
+    </article>
+
+    <article class="kpi-card" data-metric="modified" style="--c:var(--modified)">
+      <div class="kpi-head">
+        <span class="kpi-label"><i class="dot"></i>改写</span>
+        <span class="delta" id="delta-modified">—</span>
+      </div>
+      <div class="kpi-mid">
+        <div class="kpi-val-wrap"><b id="val-modified">—</b><span class="kpi-unit">行</span></div>
+        <svg class="spark" id="spark-modified" viewBox="0 0 86 28" aria-hidden="true"></svg>
+      </div>
+      <div class="kpi-foot"><span id="sub-modified-l">占变更 —</span><strong id="sub-modified-r">日均 —</strong></div>
+    </article>
+
+    <article class="kpi-card" data-metric="deleted" style="--c:var(--deleted)">
+      <div class="kpi-head">
+        <span class="kpi-label"><i class="dot"></i>删除</span>
+        <span class="delta" id="delta-deleted">—</span>
+      </div>
+      <div class="kpi-mid">
+        <div class="kpi-val-wrap"><b id="val-deleted">—</b><span class="kpi-unit">行</span></div>
+        <svg class="spark" id="spark-deleted" viewBox="0 0 86 28" aria-hidden="true"></svg>
+      </div>
+      <div class="kpi-foot"><span id="sub-deleted-l">占变更 —</span><strong id="sub-deleted-r">日均 —</strong></div>
+    </article>
+  </section>
+
+  <section class="kpi-secondary" aria-label="文档与覆盖指标">
+    <button type="button" class="mini-kpi" data-jump="docs" style="--c:var(--doc-added);--soft:var(--doc-added-soft)">
+      <div class="mini-top"><span><i class="dot"></i>文档新增</span><span class="mini-tag" id="tag-docAdded">—</span></div>
+      <div class="mini-val"><b id="val-docAdded">—</b><span class="kpi-unit">行</span></div>
+    </button>
+    <button type="button" class="mini-kpi" data-jump="docs" style="--c:var(--doc-mod);--soft:var(--doc-mod-soft)">
+      <div class="mini-top"><span><i class="dot"></i>文档改写</span><span class="mini-tag" id="tag-docModified">—</span></div>
+      <div class="mini-val"><b id="val-docModified">—</b><span class="kpi-unit">行</span></div>
+    </button>
+    <button type="button" class="mini-kpi" data-jump="activity" style="--c:var(--files);--soft:var(--files-soft)">
+      <div class="mini-top"><span><i class="dot"></i>文件数</span><span class="mini-tag" id="tag-files">—</span></div>
+      <div class="mini-val"><b id="val-files">—</b><span class="kpi-unit">个</span></div>
+    </button>
+    <button type="button" class="mini-kpi" data-jump="activity" style="--c:var(--sessions);--soft:var(--sessions-soft)">
+      <div class="mini-top"><span><i class="dot"></i>会话数</span><span class="mini-tag" id="tag-sessions">—</span></div>
+      <div class="mini-val"><b id="val-sessions">—</b><span class="kpi-unit">次</span></div>
+    </button>
+  </section>
+
+  <div class="empty-state" id="empty-state" hidden>
+    <p id="empty-msg">所选周期内暂无文件编辑记录。</p>
+    <button type="button" id="empty-action">查看近 30 天</button>
+  </div>
+
+  <section class="stage-grid" id="stage-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>每日趋势</h2>
+        <div class="seg" id="view-seg" role="tablist" aria-label="图表视图">
+          <button type="button" data-view="lines" class="on">行变更</button>
+          <button type="button" data-view="docs">文档产出</button>
+          <button type="button" data-view="activity">文件与会话</button>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <div class="legends" id="chart-legends"></div>
+        <span id="chart-sum">合计 —</span>
+      </div>
+
+      <div class="chart-wrap" id="chart-wrap">
+        <svg id="chart-svg" viewBox="0 0 640 256" role="img" aria-label="每日趋势图表"></svg>
+        <div class="chart-tip" id="chart-tip" hidden></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>结构与节奏</h2>
+        <span id="active-ratio" style="font:600 12px/1 var(--mono);color:var(--muted)">—</span>
+      </div>
+
+      <div class="insight-block">
+        <div class="insight-sub"><span>变更构成</span><span id="comp-total">—</span></div>
+        <div class="ratio-bar" id="comp-bar"></div>
+        <div class="ratio-legend" id="comp-legend"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="insight-block">
+        <div class="insight-sub"><span>文档占比</span><span id="doc-share-pct">—</span></div>
+        <div class="ratio-bar" id="doc-bar"></div>
+        <div class="ratio-legend" id="doc-legend"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="insight-block">
+        <div class="insight-sub"><span>日活跃强度</span><span id="heat-range-label">近 7 天</span></div>
+        <div class="heat-grid compact" id="heat-grid"></div>
+        <div class="heat-scale">
+          <span>点选日期定位明细</span>
+          <span class="scale-dots">少 <i style="background:#eef2f6"></i><i style="background:#c7f0e2"></i><i style="background:#6fd8b9"></i><i style="background:#19b086"></i><i style="background:#0a7356"></i> 多</span>
+        </div>
+      </div>
+
+      <div class="highlights">
+        <div class="hl-box"><span>峰值日</span><strong id="hl-peak">—</strong></div>
+        <div class="hl-box"><span>单日最高文件 / 会话</span><strong id="hl-max-fs">—</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="table-panel" id="table-panel" aria-label="每日统计明细">
+    <div class="table-head">
+      <div class="table-left">
+        <h2>每日明细</h2>
+        <button type="button" class="pin-chip" id="pin-chip" hidden></button>
+      </div>
+      <div class="table-tools">
+        <button type="button" class="act-btn" id="active-only">仅看活跃日</button>
+        <button type="button" class="act-btn" id="copy-table">复制表格</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr id="table-cols">
+            <th data-sort="date" class="sorted"><span class="th-inner">日期<span class="sort-mark">▼</span></span></th>
+            <th data-sort="added" style="--c:var(--added)"><span class="th-inner"><i class="th-dot"></i>新增<span class="sort-mark">↕</span></span></th>
+            <th data-sort="modified" style="--c:var(--modified)"><span class="th-inner"><i class="th-dot"></i>改写<span class="sort-mark">↕</span></span></th>
+            <th data-sort="deleted" style="--c:var(--deleted)"><span class="th-inner"><i class="th-dot"></i>删除<span class="sort-mark">↕</span></span></th>
+            <th data-sort="docAdded" style="--c:var(--doc-added)"><span class="th-inner"><i class="th-dot"></i>文档新增<span class="sort-mark">↕</span></span></th>
+            <th data-sort="docModified" style="--c:var(--doc-mod)"><span class="th-inner"><i class="th-dot"></i>文档改写<span class="sort-mark">↕</span></span></th>
+            <th data-sort="files" style="--c:var(--files)"><span class="th-inner"><i class="th-dot"></i>文件数<span class="sort-mark">↕</span></span></th>
+            <th data-sort="sessions" style="--c:var(--sessions)"><span class="th-inner"><i class="th-dot"></i>会话数<span class="sort-mark">↕</span></span></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+        <tfoot id="table-foot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-left">
+      <span class="demo-tag" id="demo-tag" hidden>离线预览数据</span>
+      <span id="info">正在等待文件编辑统计…</span>
+      <span>· 仅统计含差异的文本编辑，不含终端命令与外部修改</span>
+    </div>
+    <span id="status">按全部会话更新</span>
+  </footer>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const NUM_KEYS=['added','modified','deleted','docAdded','docModified','files','sessions']
+const COLORS={
+  added:'#0e9f76',modified:'#2563eb',deleted:'#e05246',
+  docAdded:'#0891b2',docModified:'#7c3aed',files:'#d97706',sessions:'#334155'
+}
+const LABELS={
+  added:'新增',modified:'改写',deleted:'删除',
+  docAdded:'文档新增',docModified:'文档改写',files:'文件数',sessions:'会话数'
+}
+const WK=['日','一','二','三','四','五','六']
+
+const state={
+  latest:null,
+  updatedAt:null,
+  isDemo:false,
+  range:7,
+  view:'lines',
+  focusMetric:null,
+  hiddenSeries:new Set(),
+  pinnedDay:null,
+  activeOnly:false,
+  sortKey:'date',
+  sortDir:'desc',
+}
+
+const fmt=n=>Math.round(n||0).toLocaleString('en-US')
+const fmtCompact=n=>n>=10000?(n/10000).toFixed(1).replace(/\.0$/,'')+'w':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(n))
+const pct=(a,b)=>b>0?Math.round(a*100/b)+'%':'0%'
+const dayShort=d=>d.slice(5).replace('-','/')
+const dayWeekday=d=>{const p=d.split('-').map(Number);return '周'+WK[new Date(p[0],p[1]-1,p[2]).getDay()]}
+const todayKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+const lineTotal=r=>(r.added||0)+(r.modified||0)+(r.deleted||0)
+const anyActivity=r=>lineTotal(r)+(r.docAdded||0)+(r.docModified||0)+(r.files||0)+(r.sessions||0)>0
+
+function normalizeRow(raw){
+  const r={added:0,modified:0,deleted:0,docAdded:0,docModified:0,files:0,sessions:0,skipped:0}
+  if(!raw||typeof raw!=='object')return r
+  for(const k of Object.keys(r))if(Number.isFinite(raw[k]))r[k]=raw[k]
+  return r
+}
+
+function getAllEntries(){
+  if(!state.latest?.days)return []
+  return Object.entries(state.latest.days)
+    .sort((a,b)=>a[0].localeCompare(b[0]))
+    .map(([date,raw])=>({date,...normalizeRow(raw)}))
+}
+
+function getWindow(entries){
+  const cur=entries.slice(-state.range)
+  const prevEnd=Math.max(0,entries.length-state.range)
+  const prevStart=Math.max(0,prevEnd-state.range)
+  const prev=prevEnd-prevStart===state.range?entries.slice(prevStart,prevEnd):[]
+  return {cur,prev}
+}
+
+function sumKey(rows,k){return rows.reduce((acc,r)=>acc+(r[k]||0),0)}
+
+function renderSpark(svg,values,color){
+  svg.replaceChildren()
+  if(!values.length)return
+  const w=86,h=28,pad=3
+  const max=Math.max(1,...values)
+  const step=values.length>1?(w-pad*2)/(values.length-1):0
+  const pts=values.map((v,i)=>{
+    const x=values.length>1?pad+i*step:w/2
+    const y=h-pad-(v/max)*(h-pad*2)
+    return [x,y]
+  })
+  const ns='http://www.w3.org/2000/svg'
+  if(pts.length>1){
+    const area=document.createElementNS(ns,'path')
+    const d=`M ${pts[0][0].toFixed(1)} ${h} `+pts.map(p=>`L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')+` L ${pts[pts.length-1][0].toFixed(1)} ${h} Z`
+    area.setAttribute('d',d);area.setAttribute('fill',color);area.setAttribute('opacity','0.12')
+    const line=document.createElementNS(ns,'path')
+    line.setAttribute('d','M '+pts.map(p=>`${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L '))
+    line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','1.8');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round')
+    svg.append(area,line)
+  }
+  const last=pts[pts.length-1]
+  const dot=document.createElementNS(ns,'circle')
+  dot.setAttribute('cx',last[0].toFixed(1));dot.setAttribute('cy',last[1].toFixed(1));dot.setAttribute('r','2.6');dot.setAttribute('fill',color)
+  svg.append(dot)
+}
+
+function renderDelta(el,curVal,prevVal,hasPrev){
+  el.className='delta'
+  if(!hasPrev){el.textContent='本周期';return}
+  if(prevVal===0){
+    if(curVal===0){el.textContent='持平';return}
+    el.classList.add('up');el.textContent='新增活跃';return
+  }
+  const diff=Math.round((curVal-prevVal)*100/prevVal)
+  if(diff===0){el.textContent='持平';return}
+  el.classList.add(diff>0?'up':'down')
+  el.textContent=(diff>0?'+':'')+diff+'%'
+}
+
+function renderKpis(cur,prev){
+  const hasPrev=prev.length===state.range&&prev.some(anyActivity)
+  const sums=Object.fromEntries(NUM_KEYS.map(k=>[k,sumKey(cur,k)]))
+  const totalLines=sums.added+sums.modified+sums.deleted
+  const daysLen=Math.max(1,cur.length)
+  const activeDays=cur.filter(anyActivity).length
+
+  $('#val-added').textContent=fmt(sums.added)
+  $('#val-modified').textContent=fmt(sums.modified)
+  $('#val-deleted').textContent=fmt(sums.deleted)
+  $('#val-docAdded').textContent=fmt(sums.docAdded)
+  $('#val-docModified').textContent=fmt(sums.docModified)
+  $('#val-files').textContent=fmt(sums.files)
+  $('#val-sessions').textContent=fmt(sums.sessions)
+
+  renderDelta($('#delta-added'),sums.added,sumKey(prev,'added'),hasPrev)
+  renderDelta($('#delta-modified'),sums.modified,sumKey(prev,'modified'),hasPrev)
+  renderDelta($('#delta-deleted'),sums.deleted,sumKey(prev,'deleted'),hasPrev)
+
+  renderSpark($('#spark-added'),cur.map(r=>r.added),COLORS.added)
+  renderSpark($('#spark-modified'),cur.map(r=>r.modified),COLORS.modified)
+  renderSpark($('#spark-deleted'),cur.map(r=>r.deleted),COLORS.deleted)
+
+  const net=sums.added-sums.deleted
+  $('#sub-added-l').textContent='净增 '+(net>0?'+':'')+fmt(net)+' 行'
+  $('#sub-added-r').textContent='日均 '+fmt(sums.added/daysLen)
+  $('#sub-modified-l').textContent='占总变更 '+pct(sums.modified,totalLines)
+  $('#sub-modified-r').textContent='日均 '+fmt(sums.modified/daysLen)
+  $('#sub-deleted-l').textContent='占总变更 '+pct(sums.deleted,totalLines)
+  $('#sub-deleted-r').textContent='日均 '+fmt(sums.deleted/daysLen)
+
+  $('#tag-docAdded').textContent=sums.added?'占新增 '+pct(sums.docAdded,sums.added):'0%'
+  $('#tag-docModified').textContent=sums.modified?'占改写 '+pct(sums.docModified,sums.modified):'0%'
+  $('#tag-files').textContent='日均 '+(sums.files/daysLen).toFixed(1).replace(/\.0$/,'')
+  $('#tag-sessions').textContent='活跃 '+activeDays+'/'+cur.length+' 天'
+
+  $$('.kpi-card').forEach(el=>el.classList.toggle('focus',state.focusMetric===el.dataset.metric))
+  $$('.mini-kpi').forEach(el=>el.classList.toggle('focus',
+    (el.dataset.jump==='docs'&&state.view==='docs')||(el.dataset.jump==='activity'&&state.view==='activity')
+  ))
+}
+
+function showTooltip(row,xRatio){
+  const tip=$('#chart-tip')
+  tip.hidden=false
+  const net=row.added-row.deleted
+  tip.innerHTML=
+    `<div class="tip-date"><span>${row.date} ${dayWeekday(row.date)}</span><span>净增 ${net>0?'+':''}${fmt(net)}</span></div>`+
+    `<div class="tip-grid">`+
+    NUM_KEYS.map(k=>`<div class="tip-item"><span class="tip-k" style="--c:${COLORS[k]}"><i></i>${LABELS[k]}</span><b>${fmt(row[k])}</b></div>`).join('')+
+    `</div>`
+  const wrap=$('#chart-wrap')
+  const wrapW=wrap.clientWidth||600
+  const tipW=tip.offsetWidth||210
+  let left=xRatio*wrapW-tipW/2
+  if(left<6)left=6
+  if(left+tipW>wrapW-6)left=wrapW-tipW-6
+  tip.style.left=left+'px'
+}
+
+function hideTooltip(){$('#chart-tip').hidden=true}
+
+function renderChart(cur){
+  const svg=$('#chart-svg'),legBox=$('#chart-legends')
+  svg.replaceChildren();legBox.replaceChildren()
+  const ns='http://www.w3.org/2000/svg'
+  const mk=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el}
+
+  let series=[]
+  if(state.view==='lines'){
+    series=['added','modified','deleted'].map(k=>({key:k,type:'bar'}))
+  }else if(state.view==='docs'){
+    series=['docAdded','docModified'].map(k=>({key:k,type:'bar'}))
+  }else{
+    series=[{key:'files',type:'bar'},{key:'sessions',type:'line'}]
+  }
+
+  for(const s of series){
+    const active=!state.hiddenSeries.has(s.key)&&(!state.focusMetric||state.view!=='lines'||state.focusMetric===s.key)
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.className='leg-chip'+(active?'':' off')
+    btn.style.setProperty('--c',COLORS[s.key])
+    btn.innerHTML=`<i class="${s.type==='line'?'line-swatch':'swatch'}"></i>${LABELS[s.key]}`
+    btn.onclick=()=>{
+      if(state.focusMetric&&state.view==='lines'){state.focusMetric=null}
+      if(state.hiddenSeries.has(s.key))state.hiddenSeries.delete(s.key)
+      else{
+        const visibleCount=series.filter(x=>!state.hiddenSeries.has(x.key)).length
+        if(visibleCount>1)state.hiddenSeries.add(s.key)
+      }
+      render()
+    }
+    legBox.append(btn)
+  }
+
+  const visibleSeries=series.filter(s=>!state.hiddenSeries.has(s.key)&&(!state.focusMetric||state.view!=='lines'||state.focusMetric===s.key))
+  const activeBarKeys=visibleSeries.filter(s=>s.type==='bar').map(s=>s.key)
+  const showLine=visibleSeries.some(s=>s.type==='line')
+
+  if(state.view==='lines'){
+    const t=activeBarKeys.reduce((acc,k)=>acc+sumKey(cur,k),0)
+    $('#chart-sum').textContent='所选合计 '+fmt(t)+' 行'
+  }else if(state.view==='docs'){
+    const t=activeBarKeys.reduce((acc,k)=>acc+sumKey(cur,k),0)
+    $('#chart-sum').textContent='文档增改 '+fmt(t)+' 行'
+  }else{
+    $('#chart-sum').textContent='文件 '+fmt(sumKey(cur,'files'))+' · 会话 '+fmt(sumKey(cur,'sessions'))
+  }
+
+  const wrapW=Math.max(340,Math.round($('#chart-wrap').clientWidth||640))
+  const W=wrapW,H=256,padL=40,padR=14,padT=16,padB=30
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`)
+  const plotW=W-padL-padR,plotH=H-padT-padB
+  const n=cur.length||1
+  const colW=plotW/n
+  const barW=Math.max(5,Math.min(38,colW*0.56))
+
+  const barTotals=cur.map(r=>activeBarKeys.reduce((acc,k)=>acc+(r[k]||0),0))
+  const lineVals=showLine?cur.map(r=>r.sessions||0):[]
+  const rawMax=Math.max(1,...barTotals,...lineVals)
+  const niceMax=(v=>{
+    const pow=10**Math.floor(Math.log10(v))
+    const norm=v/pow
+    const steps=[1,1.2,1.5,2,2.5,3,4,5,6,8,10]
+    const step=steps.find(s=>s>=norm)||10
+    return Math.max(4,Math.ceil(step*pow))
+  })(rawMax)
+
+  // Y gridlines
+  const ticks=4
+  for(let i=0;i<=ticks;i++){
+    const ratio=i/ticks
+    const y=padT+plotH*(1-ratio)
+    const val=niceMax*ratio
+    svg.append(mk('line',{x1:padL,y1:y.toFixed(1),x2:W-padR,y2:y.toFixed(1),stroke:i===0?'#cbd5e1':'#eef2f6','stroke-width':1,'stroke-dasharray':i===0?'':'3 3'}))
+    const txt=mk('text',{x:padL-8,y:(y+3.5).toFixed(1),'text-anchor':'end',fill:'#64748b','font-size':10.5,'font-family':'ui-monospace,Menlo,monospace'})
+    txt.textContent=fmtCompact(val)
+    svg.append(txt)
+  }
+
+  // Hover guide line
+  const guide=mk('line',{x1:-10,y1:padT,x2:-10,y2:padT+plotH,stroke:'#94a3b8','stroke-width':1,'stroke-dasharray':'3 3',opacity:0})
+  svg.append(guide)
+
+  // Bars & X labels (anchor spacing to the latest date so labels never crowd)
+  const minLabelGap=48
+  const labelEvery=Math.max(1,Math.ceil(minLabelGap/colW))
+  const linePts=[]
+
+  cur.forEach((row,idx)=>{
+    const cx=padL+colW*(idx+0.5)
+    const x=cx-barW/2
+    const isPinned=state.pinnedDay===row.date
+
+    if(isPinned){
+      svg.append(mk('rect',{x:(padL+colW*idx+1).toFixed(1),y:padT,width:Math.max(2,colW-2).toFixed(1),height:plotH,rx:6,fill:'#2563eb',opacity:0.08}))
+    }
+
+    let yCursor=padT+plotH
+    activeBarKeys.forEach((k,si)=>{
+      const val=row[k]||0
+      if(!val)return
+      const h=Math.max(2,(val/niceMax)*plotH)
+      yCursor-=h
+      const isTop=si===activeBarKeys.length-1||activeBarKeys.slice(si+1).every(nk=>!(row[nk]>0))
+      const seg=mk('rect',{
+        x:x.toFixed(1),y:yCursor.toFixed(1),width:barW.toFixed(1),height:Math.max(1.5,h-(si>0?1:0)).toFixed(1),
+        rx:isTop?Math.min(4,barW/2):1,fill:COLORS[k],
+        opacity:state.pinnedDay&&!isPinned?0.45:0.94
+      })
+      svg.append(seg)
+    })
+
+    if(showLine){
+      const ly=padT+plotH-((row.sessions||0)/niceMax)*plotH
+      linePts.push([cx,ly,row])
+    }
+
+    if((n-1-idx)%labelEvery===0){
+      const lx=mk('text',{
+        x:cx.toFixed(1),y:H-10,'text-anchor':'middle',
+        fill:isPinned?'#0f172a':'#64748b','font-size':10.5,'font-weight':isPinned?700:500,
+        'font-family':'ui-monospace,Menlo,monospace'
+      })
+      lx.textContent=dayShort(row.date)
+      svg.append(lx)
+    }
+
+    // Interactive column hit area
+    const hit=mk('rect',{x:(padL+colW*idx).toFixed(1),y:padT,width:colW.toFixed(1),height:plotH+padB,fill:'transparent',style:'cursor:pointer'})
+    hit.addEventListener('mouseenter',()=>{
+      guide.setAttribute('x1',cx.toFixed(1));guide.setAttribute('x2',cx.toFixed(1));guide.setAttribute('opacity','0.7')
+      showTooltip(row,cx/W)
+    })
+    hit.addEventListener('mouseleave',()=>{
+      guide.setAttribute('opacity','0');hideTooltip()
+    })
+    hit.addEventListener('click',()=>{
+      state.pinnedDay=state.pinnedDay===row.date?null:row.date
+      render()
+    })
+    svg.append(hit)
+  })
+
+  if(showLine&&linePts.length){
+    if(linePts.length>1){
+      const path=mk('path',{
+        d:'M '+linePts.map(p=>`${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L '),
+        fill:'none',stroke:COLORS.sessions,'stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'
+      })
+      svg.append(path)
+    }
+    linePts.forEach(([cx,cy,row])=>{
+      const dot=mk('circle',{
+        cx:cx.toFixed(1),cy:cy.toFixed(1),r:state.pinnedDay===row.date?4.8:3.4,
+        fill:'#ffffff',stroke:COLORS.sessions,'stroke-width':2,'pointer-events':'none'
+      })
+      svg.append(dot)
+    })
+  }
+}
+
+function renderInsights(cur){
+  const added=sumKey(cur,'added'),modified=sumKey(cur,'modified'),deleted=sumKey(cur,'deleted')
+  const totalLines=added+modified+deleted
+  const docAdded=sumKey(cur,'docAdded'),docModified=sumKey(cur,'docModified')
+  const docTotal=docAdded+docModified
+  const addModTotal=added+modified
+  const activeDays=cur.filter(anyActivity).length
+
+  $('#active-ratio').textContent=`活跃 ${activeDays}/${cur.length} 天`
+  $('#comp-total').textContent=fmt(totalLines)+' 行'
+  const compBar=$('#comp-bar'),compLeg=$('#comp-legend')
+  compBar.replaceChildren();compLeg.replaceChildren()
+  const parts=[
+    {key:'added',val:added,color:COLORS.added},
+    {key:'modified',val:modified,color:COLORS.modified},
+    {key:'deleted',val:deleted,color:COLORS.deleted},
+  ]
+  for(const p of parts){
+    const w=totalLines>0?(p.val*100/totalLines):0
+    if(w>0){
+      const seg=document.createElement('span')
+      seg.style.width=Math.max(2,w).toFixed(1)+'%'
+      seg.style.background=p.color
+      compBar.append(seg)
+    }
+    const item=document.createElement('span')
+    item.style.setProperty('--c',p.color)
+    item.innerHTML=`<i></i>${LABELS[p.key]} ${pct(p.val,totalLines)}`
+    compLeg.append(item)
+  }
+
+  $('#doc-share-pct').textContent=pct(docTotal,addModTotal)
+  const docBar=$('#doc-bar'),docLeg=$('#doc-legend')
+  docBar.replaceChildren();docLeg.replaceChildren()
+  if(addModTotal>0){
+    if(docAdded>0){const s=document.createElement('span');s.style.width=Math.max(2,docAdded*100/addModTotal).toFixed(1)+'%';s.style.background=COLORS.docAdded;docBar.append(s)}
+    if(docModified>0){const s=document.createElement('span');s.style.width=Math.max(2,docModified*100/addModTotal).toFixed(1)+'%';s.style.background=COLORS.docModified;docBar.append(s)}
+  }
+  docLeg.innerHTML=
+    `<span style="--c:${COLORS.docAdded}"><i></i>文档新增 ${fmt(docAdded)}</span>`+
+    `<span style="--c:${COLORS.docModified}"><i></i>文档改写 ${fmt(docModified)}</span>`
+
+  // Activity heatmap
+  $('#heat-range-label').textContent=state.range===1?'今天':`近 ${state.range} 天`
+  const grid=$('#heat-grid')
+  grid.replaceChildren()
+  grid.className='heat-grid'+(cur.length<=14?' compact':'')
+  const maxTot=Math.max(1,...cur.map(lineTotal))
+  for(const row of cur){
+    const t=lineTotal(row)
+    const lv=t===0?0:t<=maxTot*0.25?1:t<=maxTot*0.5?2:t<=maxTot*0.78?3:4
+    const cell=document.createElement('button')
+    cell.type='button'
+    cell.className='heat-cell'+(lv?' lv'+lv:'')+(state.pinnedDay===row.date?' sel':'')
+    cell.title=`${row.date} ${dayWeekday(row.date)} · 变更 ${fmt(t)} 行 · 文档 ${fmt(row.docAdded+row.docModified)} 行 · ${row.files} 文件 · ${row.sessions} 会话`
+    cell.onclick=()=>{state.pinnedDay=state.pinnedDay===row.date?null:row.date;render()}
+    grid.append(cell)
+  }
+
+  const peakRow=[...cur].sort((a,b)=>lineTotal(b)-lineTotal(a))[0]
+  $('#hl-peak').textContent=peakRow&&lineTotal(peakRow)>0?`${dayShort(peakRow.date)} · ${fmt(lineTotal(peakRow))} 行`:'暂无'
+  const maxFiles=Math.max(0,...cur.map(r=>r.files))
+  const maxSessions=Math.max(0,...cur.map(r=>r.sessions))
+  $('#hl-max-fs').textContent=maxFiles||maxSessions?`${fmt(maxFiles)} 文件 / ${fmt(maxSessions)} 会话`:'暂无'
+}
+
+function renderTable(cur){
+  const tbody=$('#table-body'),tfoot=$('#table-foot')
+  tbody.replaceChildren();tfoot.replaceChildren()
+
+  const pinChip=$('#pin-chip')
+  if(state.pinnedDay){
+    pinChip.hidden=false
+    pinChip.textContent=`已定位 ${state.pinnedDay} ×`
+  }else pinChip.hidden=true
+
+  $('#active-only').classList.toggle('on',state.activeOnly)
+
+  const maxByCol=Object.fromEntries(NUM_KEYS.map(k=>[k,Math.max(1,...cur.map(r=>r[k]||0))]))
+  const peakRow=[...cur].sort((a,b)=>lineTotal(b)-lineTotal(a))[0]
+  const peakDate=peakRow&&lineTotal(peakRow)>0?peakRow.date:null
+  const today=todayKey()
+
+  let rows=state.activeOnly?cur.filter(anyActivity):[...cur]
+  rows.sort((a,b)=>{
+    const k=state.sortKey
+    const cmp=k==='date'?a.date.localeCompare(b.date):(a[k]-b[k])||(a.date.localeCompare(b.date))
+    return state.sortDir==='asc'?cmp:-cmp
+  })
+
+  // Update header sort indicators
+  $$('#table-cols th').forEach(th=>{
+    const isMe=th.dataset.sort===state.sortKey
+    th.classList.toggle('sorted',isMe)
+    th.querySelector('.sort-mark').textContent=isMe?(state.sortDir==='asc'?'▲':'▼'):'↕'
+  })
+
+  if(!rows.length){
+    const tr=document.createElement('tr')
+    const td=document.createElement('td')
+    td.colSpan=8;td.style.textAlign='center';td.style.color='var(--muted)';td.style.padding='22px'
+    td.textContent='当前筛选条件下无活跃日期'
+    tr.append(td);tbody.append(tr)
+  }else{
+    for(const row of rows){
+      const tr=document.createElement('tr')
+      const idle=!anyActivity(row)
+      if(idle)tr.classList.add('idle')
+      if(state.pinnedDay===row.date)tr.classList.add('selected')
+      tr.onclick=()=>{state.pinnedDay=state.pinnedDay===row.date?null:row.date;render()}
+
+      const dateTd=document.createElement('td')
+      dateTd.innerHTML=
+        `<span class="date-cell"><span>${row.date}</span><span class="wk">${dayWeekday(row.date)}</span>`+
+        (row.date===today?'<span class="today-badge">今天</span>':'')+
+        (row.date===peakDate?'<i class="peak-dot" title="周期峰值日"></i>':'')+
+        `</span>`
+      tr.append(dateTd)
+
+      for(const k of NUM_KEYS){
+        const val=row[k]||0
+        const td=document.createElement('td')
+        if(val===0){
+          td.innerHTML='<span class="num-cell zero">0</span>'
+        }else{
+          const w=Math.max(8,Math.round(val*100/maxByCol[k]))
+          td.innerHTML=`<span class="num-cell" style="--c:${COLORS[k]}"><span>${fmt(val)}</span><span class="num-bar"><i style="width:${w}%"></i></span></span>`
+        }
+        tr.append(td)
+      }
+      tbody.append(tr)
+    }
+  }
+
+  // Totals & Daily Average footer
+  const totalTr=document.createElement('tr')
+  totalTr.innerHTML=`<td>合计（${rows.length} 天）</td>`+NUM_KEYS.map(k=>`<td>${fmt(sumKey(rows,k))}</td>`).join('')
+  tfoot.append(totalTr)
+
+  if(rows.length>1){
+    const avgTr=document.createElement('tr')
+    avgTr.className='avg-row'
+    avgTr.innerHTML=`<td>日均</td>`+NUM_KEYS.map(k=>{
+      const v=sumKey(rows,k)/rows.length
+      return `<td>${v>=10?fmt(v):v.toFixed(1).replace(/\.0$/,'')}</td>`
+    }).join('')
+    tfoot.append(avgTr)
+  }
+}
+
+function render(){
+  if(!state.latest)return
+  const {count=0,reported=0}=state.latest
+  const entries=getAllEntries()
+  const {cur,prev}=getWindow(entries)
+
+  if(state.pinnedDay&&!cur.some(r=>r.date===state.pinnedDay))state.pinnedDay=null
+
+  $$('#range-seg button').forEach(b=>b.classList.toggle('on',Number(b.dataset.range)===state.range))
+  $$('#view-seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===state.view))
+
+  renderKpis(cur,prev)
+
+  const hasData=reported>0&&cur.some(anyActivity)
+  const empty=$('#empty-state'),stage=$('#stage-grid'),table=$('#table-panel')
+  if(!hasData){
+    empty.hidden=false;stage.hidden=true;table.hidden=true
+    const act=$('#empty-action')
+    if(!reported){
+      $('#empty-msg').textContent='暂未采集到未归档会话的文件编辑记录。'
+      act.textContent='了解统计口径'
+      act.onclick=()=>$('#info-btn').click()
+    }else if(state.range<30){
+      $('#empty-msg').textContent=`最近 ${state.range} 天内暂无文件编辑记录。`
+      act.textContent='查看近 30 天'
+      act.onclick=()=>{state.range=30;render()}
+    }else{
+      $('#empty-msg').textContent='近 30 天内暂无文件编辑记录。'
+      act.textContent='切回近 7 天'
+      act.onclick=()=>{state.range=7;render()}
+    }
+  }else{
+    empty.hidden=true;stage.hidden=false;table.hidden=false
+    renderChart(cur)
+    renderInsights(cur)
+    renderTable(cur)
+  }
+
+  $('#demo-tag').hidden=!state.isDemo
+  const skipped=sumKey(cur,'skipped')
+  $('#info').textContent=reported
+    ?`已汇总 ${reported} / ${count} 个会话`+(skipped?` · ${skipped} 项差异未计入`:'')
+    :'暂无可用会话摘要'
+  $('#status').textContent=state.updatedAt
+    ?'更新于 '+new Date(state.updatedAt).toLocaleTimeString('zh-CN',{hour12:false})
+    :'按全部会话更新'
+}
+
+function buildDelimited(sep){
+  const entries=getWindow(getAllEntries()).cur
+  const rows=state.activeOnly?entries.filter(anyActivity):entries
+  const header=['日期','新增','改写','删除','文档新增','文档改写','文件数','会话数']
+  const lines=[header.join(sep)]
+  for(const r of [...rows].reverse()){
+    lines.push([r.date,r.added,r.modified,r.deleted,r.docAdded,r.docModified,r.files,r.sessions].join(sep))
+  }
+  return lines.join('\n')
+}
+
+// Event bindings
+$('#range-seg').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-range]')
+  if(!btn)return
+  state.range=Number(btn.dataset.range)
+  render()
+})
+
+$('#view-seg').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-view]')
+  if(!btn)return
+  state.view=btn.dataset.view
+  state.focusMetric=null
+  state.hiddenSeries.clear()
+  render()
+})
+
+$$('.kpi-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    const m=card.dataset.metric
+    state.view='lines'
+    state.hiddenSeries.clear()
+    state.focusMetric=state.focusMetric===m?null:m
+    render()
+  })
+})
+
+$$('.mini-kpi').forEach(tile=>{
+  tile.addEventListener('click',()=>{
+    state.view=tile.dataset.jump
+    state.focusMetric=null
+    state.hiddenSeries.clear()
+    render()
+  })
+})
+
+$('#table-cols').addEventListener('click',e=>{
+  const th=e.target.closest('th[data-sort]')
+  if(!th)return
+  const k=th.dataset.sort
+  if(state.sortKey===k)state.sortDir=state.sortDir==='desc'?'asc':'desc'
+  else{state.sortKey=k;state.sortDir='desc'}
+  render()
+})
+
+$('#active-only').addEventListener('click',()=>{state.activeOnly=!state.activeOnly;render()})
+$('#pin-chip').addEventListener('click',()=>{state.pinnedDay=null;render()})
+
+const infoBtn=$('#info-btn'),infoPop=$('#info-pop')
+infoBtn.addEventListener('click',e=>{
+  e.stopPropagation()
+  const open=infoPop.hidden
+  infoPop.hidden=!open
+  infoBtn.setAttribute('aria-expanded',String(open))
+})
+document.addEventListener('click',e=>{
+  if(!infoPop.hidden&&!infoPop.contains(e.target)&&e.target!==infoBtn){
+    infoPop.hidden=true;infoBtn.setAttribute('aria-expanded','false')
+  }
+})
+
+$('#copy-table').addEventListener('click',async ()=>{
+  const btn=$('#copy-table')
+  const tsv=buildDelimited('\t')
+  try{
+    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(tsv)
+    else throw Error('no-clipboard')
+    btn.textContent='已复制'
+  }catch{
+    const ta=document.createElement('textarea')
+    ta.value=tsv;ta.style.position='fixed';ta.style.opacity='0'
+    document.body.append(ta);ta.select();document.execCommand('copy');ta.remove()
+    btn.textContent='已复制'
+  }
+  setTimeout(()=>{btn.textContent='复制表格'},1600)
+})
+
+$('#export-csv').addEventListener('click',()=>{
+  const csv='\uFEFF'+buildDelimited(',')
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download=`工作统计-近${state.range}天-${todayKey()}.csv`
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+})
+
+// Standalone local preview fallback (only when opened directly outside DSH LivePage)
+function buildDemoPayload(){
+  const days={},now=new Date()
+  const pattern=[
+    [286,74,38,92,28,11,4],[194,52,21,64,19,8,3],[418,112,63,148,42,15,6],
+    [126,34,15,44,12,6,2],[0,0,0,0,0,0,0],[352,88,47,120,31,13,5],[245,61,29,76,22,9,4]
+  ]
+  for(let i=29;i>=0;i--){
+    const d=new Date(now);d.setDate(d.getDate()-i)
+    const k=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+    const base=pattern[(29-i)%pattern.length]
+    const wave=0.72+((i*37)%10)*0.07
+    const idle=base[0]===0&&i>2
+    days[k]=idle
+      ?{added:0,modified:0,deleted:0,docAdded:0,docModified:0,files:0,sessions:0,skipped:0}
+      :{
+        added:Math.round(base[0]*wave),
+        modified:Math.round(base[1]*wave),
+        deleted:Math.round(base[2]*wave),
+        docAdded:Math.round(base[3]*wave),
+        docModified:Math.round(base[4]*wave),
+        files:Math.max(1,Math.round(base[5]*wave)),
+        sessions:Math.max(1,Math.round(base[6]*Math.min(1.15,wave))),
+        skipped:0,
+      }
+  }
+  return {count:18,reported:18,days}
+}
+
+let resizeTimer=null
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer)
+  resizeTimer=setTimeout(()=>{if(state.latest)render()},80)
+})
+
+if(window.LivePage&&typeof window.LivePage.subscribe==='function'){
+  window.LivePage.subscribe((data,at)=>{
+    state.isDemo=false
+    state.latest=data
+    state.updatedAt=at||Date.now()
+    render()
+  })
+}else{
+  state.isDemo=true
+  state.latest=buildDemoPayload()
+  state.updatedAt=Date.now()
+  render()
+}
+</script>
+</body>
+</html>

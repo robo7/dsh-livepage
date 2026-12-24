@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活页使用指南</title>
+<style>
+  :root {
+    --paper: #f7f5f0;
+    --sheet: #ffffff;
+    --well: #f2efe9;
+    --ink: #151922;
+    --ink-2: #3c4554;
+    --muted: #6e7787;
+    --line: #e4e0d8;
+    --line-strong: #cfc9be;
+    --blue: #2255d4;
+    --blue-soft: #ecf2fe;
+    --jade: #0d826e;
+    --jade-soft: #e6f4f0;
+    --amber: #9d5509;
+    --amber-soft: #fdf2e2;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, rgba(168, 160, 146, .13) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(168, 160, 146, .13) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font: 14.5px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Page Spine & Binder Holes */
+  .sheet-wrap {
+    max-width: 960px;
+    margin: 26px auto 44px;
+    padding: 0 20px;
+  }
+  .booklet {
+    position: relative;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 22px 50px -24px rgba(21, 25, 34, .16), 0 2px 6px rgba(21, 25, 34, .04);
+    padding: 36px 42px 34px 58px;
+    overflow: hidden;
+  }
+  .booklet::before {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .holes {
+    position: absolute;
+    left: 9px;
+    top: 44px;
+    bottom: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .holes i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .09);
+  }
+
+  /* Top Meta Strip */
+  .folio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .folio-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--jade);
+  }
+  .folio-tag b {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--jade);
+    display: block;
+  }
+  .folio-nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .folio-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color .14s;
+  }
+  .folio-nav a:hover { color: var(--ink); }
+
+  /* Hero Split: Editorial Copy + Live Interactive Stage */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 32px;
+    align-items: center;
+    padding: 32px 0 34px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(28px, 3.6vw, 36px);
+    font-weight: 750;
+    letter-spacing: -.03em;
+    line-height: 1.18;
+  }
+  .hero-lead {
+    margin: 0 0 20px;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.72;
+  }
+  .hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .hero-note code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  /* Live Morph Stage */
+  .stage-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stage-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--well);
+    padding: 4px;
+    border-radius: 11px;
+  }
+  .stage-tabs button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 500 12.5px/1.2 var(--sans);
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color .16s, color .16s, box-shadow .16s;
+  }
+  .stage-tabs button:hover { color: var(--ink); }
+  .stage-tabs button.on {
+    background: var(--sheet);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(21, 25, 34, .08);
+  }
+  .stage-viewport {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    min-height: 224px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: fadeLift .22s ease;
+  }
+  @keyframes fadeLift {
+    from { opacity: .35; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .stage-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 2px;
+  }
+  .stage-foot button {
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font: 500 12px/1.2 var(--sans);
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  .stage-foot button:hover { text-decoration: underline; }
+
+  /* Demo 1: Focus Timer */
+  .demo-timer {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin: auto 0;
+  }
+  .ring-box {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    flex: none;
+  }
+  .ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--well); stroke-width: 7; }
+  .ring-fg {
+    fill: none;
+    stroke: var(--jade);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset .35s ease;
+  }
+  .ring-val {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 700 22px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+  }
+  .timer-ctrl h3 { margin: 0 0 4px; font-size: 15px; font-weight: 650; }
+  .timer-ctrl p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+  .mini-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+  .mini-btn {
+    border: 1px solid var(--line-strong);
+    background: var(--sheet);
+    color: var(--ink);
+    font: 500 12.5px/1 var(--sans);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .14s, background-color .14s, color .14s;
+  }
+  .mini-btn:hover { border-color: var(--ink); }
+  .mini-btn.solid { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .mini-btn.solid:hover { opacity: .88; }
+
+  /* Demo 2: Interactive Checklist */
+  .demo-board { display: flex; flex-direction: column; gap: 10px; }
+  .board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .board-head strong { font-weight: 650; }
+  .board-head span { font-family: var(--mono); font-size: 12px; color: var(--jade); font-weight: 600; }
+  .prog-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--well);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--jade));
+    border-radius: 999px;
+    transition: width .28s cubic-bezier(.22, 1, .36, 1);
+  }
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 13px;
+    user-select: none;
+    transition: border-color .14s, background-color .14s;
+  }
+  .task-item:hover { border-color: var(--line-strong); }
+  .task-item.done { color: var(--muted); text-decoration: line-through; background: var(--sheet); }
+  .task-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line-strong);
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-size: 11px;
+    color: #fff;
+    transition: background-color .14s, border-color .14s;
+  }
+  .task-item.done .task-box { background: var(--jade); border-color: var(--jade); }
+
+  /* Demo 3: Project Progress */
+  .demo-progress { display: flex; flex-direction: column; gap: 9px; }
+  .progress-row {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--sheet);
+    cursor: pointer;
+    font: 500 13px/1.2 var(--sans);
+    text-align: left;
+    transition: border-color .14s;
+  }
+  .progress-row:disabled { cursor: default; color: var(--ink); }
+  .progress-row:enabled:hover { border-color: var(--blue); }
+  .progress-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--blue-soft);
+    transition: width .32s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+  }
+  .progress-row span, .progress-row b { position: relative; z-index: 1; }
+  .progress-row b { font-family: var(--mono); font-size: 12.5px; color: var(--blue); font-variant-numeric: tabular-nums; }
+
+  /* Demo 4: Daily Sales */
+  .demo-live { display: flex; flex-direction: column; gap: 11px; }
+  .live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .live-num {
+    font: 700 26px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+  }
+  .spark { width: 100%; height: 44px; display: block; }
+  .live-memo {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    font: 12.5px/1.4 var(--sans);
+    color: var(--ink);
+    outline: none;
+  }
+  .live-memo:focus { border-color: var(--blue); background: var(--sheet); }
+
+  /* Section Spacing */
+  .sec {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec:last-of-type { border-bottom: 0; padding-bottom: 14px; }
+  .sec-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .sec-kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--jade);
+    letter-spacing: .06em;
+    margin-right: 10px;
+  }
+  .sec h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    display: inline;
+  }
+  .sec-hint { font-size: 13px; color: var(--muted); }
+
+  /* Prompt Studio (Mix & Match Imagination Builder) */
+  .studio {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .studio-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .studio-label {
+    width: 72px;
+    flex: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-top: 6px;
+  }
+  .chips {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    border: 1px solid var(--line-strong);
+    background: var(--sheet);
+    color: var(--ink-2);
+    font: 500 13px/1.2 var(--sans);
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .14s ease;
+  }
+  .chip:hover { border-color: var(--ink); color: var(--ink); }
+  .chip.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .chip.mod.on {
+    background: var(--jade-soft);
+    border-color: var(--jade);
+    color: var(--jade);
+    font-weight: 600;
+  }
+  .cmd-console {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #171c26;
+    color: #f3f6fc;
+  }
+  .cmd-text {
+    flex: 1;
+    min-width: 0;
+    font: 13.5px/1.6 var(--mono);
+    word-break: break-all;
+    user-select: all;
+  }
+  .cmd-text em { font-style: normal; color: #67dfc5; }
+  .copy-btn {
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .1);
+    color: #ffffff;
+    font: 600 12.5px/1 var(--sans);
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color .14s, border-color .14s, color .14s;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, .2); }
+  .copy-btn.done { background: #14967f; border-color: #14967f; }
+
+  /* Inspiration Cards Grid */
+  .inspo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .inspo {
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--sheet);
+    border-radius: 13px;
+    padding: 15px 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .inspo:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue);
+    box-shadow: 0 10px 22px -14px rgba(34, 85, 212, .25);
+  }
+  .inspo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .inspo-title { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+  .inspo-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--well);
+    color: var(--ink-2);
+  }
+  .inspo-badge.live { background: var(--jade-soft); color: var(--jade); }
+  .inspo p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .inspo-act {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  /* 3 Steps Editorial Row */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .step {
+    padding-top: 14px;
+    border-top: 2px solid var(--ink);
+  }
+  .step-no {
+    font: 700 12px/1 var(--mono);
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .step h3 { margin: 0 0 7px; font-size: 15.5px; font-weight: 650; }
+  .step p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .step code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--well);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--blue);
+  }
+
+  .share-steps .step { border-top-color: var(--jade); }
+  .share-notes { margin-top: 18px; }
+  .share-notes .trait:last-child { background: var(--amber-soft); border-color: #eadcc8; }
+
+  /* 4 Principles Grid */
+  .traits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .trait {
+    padding: 16px 18px;
+    border-radius: 13px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .trait-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .trait-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+  .trait-dot.jade { background: var(--jade); }
+  .trait-dot.amber { background: var(--amber); }
+  .trait h3 { margin: 0; font-size: 14.5px; font-weight: 650; }
+  .trait p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+  /* FAQ */
+  .faq { display: flex; flex-direction: column; gap: 8px; }
+  details {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--sheet);
+    padding: 12px 16px;
+    transition: border-color .14s;
+  }
+  details[open] { border-color: var(--line-strong); background: var(--paper); }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "+";
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--muted);
+  }
+  details[open] summary::after { content: "−"; color: var(--ink); }
+  details p { margin: 9px 0 2px; font-size: 13.5px; color: var(--ink-2); }
+
+  footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+
+  @media (max-width: 780px) {
+    .sheet-wrap { margin: 12px auto 28px; padding: 0 12px; }
+    .booklet { padding: 22px 18px 22px 22px; border-radius: 16px; }
+    .booklet::before, .holes { display: none; }
+    .hero { grid-template-columns: 1fr; gap: 22px; padding: 22px 0 24px; }
+    .inspo-grid, .steps, .traits { grid-template-columns: 1fr; }
+    .studio-label { width: 100%; padding-top: 0; }
+    .cmd-console { flex-direction: column; align-items: stretch; }
+    .copy-btn { align-self: flex-end; }
+    .demo-timer { flex-direction: column; align-items: flex-start; gap: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet-wrap">
+  <article class="booklet">
+    <div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <header class="folio">
+      <span class="folio-tag"><b></b>LIVEPAGE · 01</span>
+      <nav class="folio-nav" aria-label="页内导航">
+        <a href="#studio">灵感拼装</a>
+        <a href="#steps">三步上手</a>
+        <a href="#share">局域网分享</a>
+        <a href="#traits">放心使用</a>
+        <a href="#faq">常见疑问</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>活页使用指南</h1>
+        <p class="hero-lead">平时在对话框里聊完就滑走的清单、看板、倒计时和汇报页，现在可以做成一张随时打开、随手修改的独立活页。右边这几个小组件全是单文件 HTML 现场跑出来的——点一点，感受下活页能做什么。</p>
+        <div class="hero-note">
+          <span>在任意会话输入</span>
+          <code>/livepage 你的想法</code>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-tabs" role="tablist" aria-label="活页形态演示">
+          <button type="button" class="on" data-demo="board">任务清单</button>
+          <button type="button" data-demo="timer">专注时钟</button>
+          <button type="button" data-demo="progress">项目进度</button>
+          <button type="button" data-demo="daily">业绩日报</button>
+        </div>
+        <div class="stage-viewport" id="stage-viewport">
+          <div class="demo-board">
+            <div class="board-head">
+              <strong>本周发版前检查</strong>
+              <span>1 / 3 已完成</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:33%"></div></div>
+            <div class="task-item done"><span class="task-box">✓</span><span>确认接口字段与兼容范围</span></div>
+            <div class="task-item"><span class="task-box"></span><span>回归核心页面与移动端排版</span></div>
+            <div class="task-item"><span class="task-box"></span><span>导出汇总页发给相关同学</span></div>
+          </div>
+        </div>
+        <div class="stage-foot">
+          <span id="stage-caption">直接点击上面条目试试</span>
+          <button type="button" id="stage-to-studio">照这个生成指令 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="studio">
+      <div class="sec-top">
+        <div><span class="sec-kicker">01</span><h2>灵感拼装台</h2></div>
+        <span class="sec-hint">选个起点再按需加料，点右侧复制就能直接发给 DSH</span>
+      </div>
+
+      <div class="studio">
+        <div class="studio-row">
+          <div class="studio-label">先选场景</div>
+          <div class="chips" id="scene-chips">
+            <button type="button" class="chip on" data-scene="checklist">发版检查板</button>
+            <button type="button" class="chip" data-scene="timer">专注计时器</button>
+            <button type="button" class="chip" data-scene="progress">项目进度看板</button>
+            <button type="button" class="chip" data-scene="daily">业绩日报</button>
+            <button type="button" class="chip" data-scene="weekly">团队周报页</button>
+            <button type="button" class="chip" data-scene="decision">方案评审打分</button>
+            <button type="button" class="chip" data-scene="trip">行程与预算表</button>
+          </div>
+        </div>
+
+        <div class="studio-row">
+          <div class="studio-label">顺手加料</div>
+          <div class="chips" id="mod-chips">
+            <button type="button" class="chip mod on" data-mod="filter">带搜索与筛选</button>
+            <button type="button" class="chip mod" data-mod="mobile">兼容手机宽度</button>
+            <button type="button" class="chip mod" data-mod="json">接全局 JSON 自动更新</button>
+            <button type="button" class="chip mod" data-mod="print">适合打印与分享</button>
+            <button type="button" class="chip mod" data-mod="minimal">纸感极简配色</button>
+          </div>
+        </div>
+
+        <div class="cmd-console">
+          <div class="cmd-text" id="cmd-output"><em>/livepage</em> 帮我做一个「发版检查板」，支持勾选进度、按状态切换，带搜索与筛选。</div>
+          <button type="button" class="copy-btn" id="studio-copy">复制指令</button>
+        </div>
+      </div>
+
+      <div class="inspo-grid" id="inspo-grid">
+        <button type="button" class="inspo" data-prompt="/livepage 创建一个「项目节奏」动态进度看板，读取全局目录下的同名 JSON 文件，支持按状态筛选并保留我的临时备注">
+          <div class="inspo-top"><span class="inspo-title">项目进度跟踪板</span><span class="inspo-badge live">动态 · JSON</span></div>
+          <p>脚本或业务系统只管更新 JSON，页面自动跳进度，你选好的筛选条件不会丢。</p>
+          <span class="inspo-act">填入上方指令 →</span>
+        </button>
+
+        <button type="button" class="inspo" data-prompt="/livepage 创建一个「会话观察」动态活页，汇总全部未归档会话的 Token 用量，按输入、输出和缓存分项展示占比">
+          <div class="inspo-top"><span class="inspo-title">跨项目用量观察</span><span class="inspo-badge live">动态 · 会话</span></div>
+          <p>像旁边的「工作统计」一样，只读汇总全部未归档会话的数值指标。</p>
+          <span class="inspo-act">填入上方指令 →</span>
+        </button>
+
+        <button type="button" class="inspo" data-prompt="/livepage 帮我做一个「接口字段速查卡」，支持关键词高亮搜索和一键复制字段名，先放 10 条示例数据">
+          <div class="inspo-top"><span class="inspo-title">随手查速查卡</span><span class="inspo-badge">日常效率</span></div>
+          <p>把反复翻文档的快捷键、状态码、表字段做成一页带搜索的小卡片。</p>
+          <span class="inspo-act">填入上方指令 →</span>
+        </button>
+
+        <button type="button" class="inspo" data-prompt="/livepage 做一个「会议方案对比表」，支持给 3 个备选方案逐项打分并自动算总分，高亮推荐项">
+          <div class="inspo-top"><span class="inspo-title">方案对比打分器</span><span class="inspo-badge">团队协作</span></div>
+          <p>开会讨论不再口说无凭，现场调权重、算总分，散会直接导出 HTML 留档。</p>
+          <span class="inspo-act">填入上方指令 →</span>
+        </button>
+
+        <button type="button" class="inspo" data-prompt="/livepage 做一个「个人月度开销账本」，支持快速记一笔、按分类看环形占比，数据暂存在本机浏览器">
+          <div class="inspo-top"><span class="inspo-title">轻量个人工具</span><span class="inspo-badge">生活记录</span></div>
+          <p>记账、习惯打卡、番茄钟、倒数日，按自己顺手的样子现做现用。</p>
+          <span class="inspo-act">填入上方指令 →</span>
+        </button>
+
+        <button type="button" class="inspo" data-prompt="/livepage 给已有活页新增深色模式切换与移动端适配，保留旧版本">
+          <div class="inspo-top"><span class="inspo-title">旧活页顺手改版</span><span class="inspo-badge">持续迭代</span></div>
+          <p>先做出能用的 V1，用顺手了再随时加筛选、换配色、补图表，旧版一直都在。</p>
+          <span class="inspo-act">填入上方指令 →</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="sec" id="steps">
+      <div class="sec-top">
+        <div><span class="sec-kicker">02</span><h2>三步上手，不用记规则</h2></div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="step-no">STEP 01</span>
+          <h3>随便在哪个会话里开口</h3>
+          <p>点右上角「新建活页」，或者在手头正聊着的会话里发一句 <code>/livepage</code> 加需求，不用切项目目录。</p>
+        </div>
+        <div class="step">
+          <span class="step-no">STEP 02</span>
+          <h3>自动收进库，不满意接着改</h3>
+          <p>生成好几秒内就会自动出现在活页列表里。想调布局或加功能，点「在 DSH 中修改」，每次改版自动留底。</p>
+        </div>
+        <div class="step">
+          <span class="step-no">STEP 03</span>
+          <h3>分类整理，按需连活数据</h3>
+          <p>用「管理分类」按自己的节奏归类。自建动态页首次点「信任此版本并更新」，以后打开自动刷新，随时能暂停。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="share">
+      <div class="sec-top">
+        <div><span class="sec-kicker">03</span><h2>分享给同事，打开链接就能看</h2></div>
+        <span class="sec-hint">同一局域网 · 无需选择网卡或数据源</span>
+      </div>
+      <div class="steps share-steps">
+        <div class="step">
+          <span class="step-no">STEP 01</span>
+          <h3>打开活页，点「分享」</h3>
+          <p>先把图表、筛选条件或清单调到要展示的状态，再点活页详情顶部的「分享」。</p>
+        </div>
+        <div class="step">
+          <span class="step-no">STEP 02</span>
+          <h3>按需设密码，生成链接</h3>
+          <p>访问密码可选填，至少 4 个字符；留空就无需密码。点「生成分享链接」，复制给同一局域网内的同事。</p>
+        </div>
+        <div class="step">
+          <span class="step-no">STEP 03</span>
+          <h3>分享完，随时关掉</h3>
+          <p>点详情顶部「分享中 → 停止分享」，原链接立即失效。列表顶部「正在分享」也可以统一查看和停止服务。</p>
+        </div>
+      </div>
+      <div class="traits share-notes">
+        <div class="trait">
+          <div class="trait-head"><i class="trait-dot jade"></i><h3>保留分享时看到的内容</h3></div>
+          <p>访客看到当时的页面布局、可见文字、图表和控件状态，可以滚动、选择和复制文字。分享后内容固定，原页面后续更新及自定义交互不会同步。隐藏数据和源脚本不会随链接发送；如需展示新状态，停止后重新分享。</p>
+        </div>
+        <div class="trait">
+          <div class="trait-head"><i class="trait-dot amber"></i><h3>只在可信局域网使用</h3></div>
+          <p>分享在本机运行，接收者需处于同一网段；关闭 DSH 即停止服务。当前使用 HTTP，密码无法防止网络窃听，不要分享敏感资料，也不要复用重要账号密码。访客已经保存的内容无法收回。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="traits">
+      <div class="sec-top">
+        <div><span class="sec-kicker">04</span><h2>四个放心用的设计</h2></div>
+      </div>
+      <div class="traits">
+        <div class="trait">
+          <div class="trait-head"><i class="trait-dot"></i><h3>全局一处收齐，不来回切项目</h3></div>
+          <p>所有正式活页统一存在全局目录。今天在 A 项目做的看板，明天在 B 项目会话里照样能直接改版。</p>
+        </div>
+        <div class="trait">
+          <div class="trait-head"><i class="trait-dot"></i><h3>改版留旧底，回退零心理负担</h3></div>
+          <p>同名活页自动按 V1、V2、V3 归组。点顶栏版本下拉随时切回旧版，也能挑任意旧版作为起点继续改。</p>
+        </div>
+        <div class="trait">
+          <div class="trait-head"><i class="trait-dot jade"></i><h3>数据先信任再连接，离开就断开</h3></div>
+          <p>内置「工作统计」自动汇总全部未归档会话的编辑行数；自建动态页只对你确认过的具体版本生效，换了内容会重新询问。</p>
+        </div>
+        <div class="trait">
+          <div class="trait-head"><i class="trait-dot amber"></i><h3>单文件方便留档，删除进回收站</h3></div>
+          <p>点详情右上角「⋯ → 导出 HTML」可保存独立文件，适合离线留档；若只想让同事查看当前内容，使用顶部的「分享」即可。在详情「⋯ → 移至回收站」核对版本并确认，活页会立即从列表移除；列表顶部「回收站」可恢复。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="sec-top">
+        <div><span class="sec-kicker">05</span><h2>常见疑问</h2></div>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>活页文件存在哪里？</summary>
+          <p>默认统一放在用户目录下的 <code>~/.dsh/livepages</code>，每张活页就是一个独立的 <code>.vN.livepage.html</code> 文件，不依赖外部网站，离线也能打开。</p>
+        </details>
+        <details>
+          <summary>「全局活页」和「本机导入」有什么区别？</summary>
+          <p>全局活页保存在全局目录里，支持自动收录、多版本管理和在 DSH 会话里继续修改；「导入 HTML」保存在当前浏览器，适合快速预览手头现成的网页文件；单文件最多 10 MiB（10,485,760 字节）。</p>
+        </details>
+        <details>
+          <summary>动态活页会不会读走我的聊天正文？</summary>
+          <p>不会。动态活页只能接收明确声明过的全局 JSON 数据或未归档会话的数值统计，不会把对话正文、路径或凭据传给页面。</p>
+        </details>
+        <details>
+          <summary>同事打不开分享链接怎么办？</summary>
+          <p>先确认两台设备连在同一局域网网段，DSH 仍在运行且活页显示「分享中」。若设置了访问密码，访客还需输入密码。链接在外网、隔离网络或服务停止后无法访问；防火墙限制也可能影响访问。</p>
+        </details>
+        <details>
+          <summary>看完指南想收起来，或者误删了活页怎么办？</summary>
+          <p>示例活页可以在右上角「⋯ → 隐藏示例」单独收起，以后点「管理分类 → 恢复示例」一键找回；全局活页移至回收站后，打开列表顶部「回收站」，找到作品并点击「恢复」，即可还原全部版本。若确定不再需要，可在该记录点「彻底删除」，核对版本并再次确认；删除后不可恢复。</p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <span>全局目录：<code>~/.dsh/livepages/*.vN.livepage.html</code> · 单文件上限 10 MiB · 默认离线运行</span>
+      <span>示例活页 · 可随时在「⋯」隐藏</span>
+    </footer>
+  </article>
+</div>
+
+<script>
+const $ = s => document.querySelector(s)
+const $$ = s => [...document.querySelectorAll(s)]
+
+/* ---------- 1. Live Interactive Stage ---------- */
+const stageEl = $('#stage-viewport')
+const captionEl = $('#stage-caption')
+let currentDemo = 'board'
+let timerId = null
+let timerRemain = 25 * 60
+let timerRunning = false
+
+const boardTasks = [
+  { text: '确认接口字段与兼容范围', done: true },
+  { text: '回归核心页面与移动端排版', done: false },
+  { text: '导出汇总页发给相关同学', done: false }
+]
+
+const modules = [
+  { label: '投保表单开发', done: 4, total: 4 },
+  { label: '核保接口联调', done: 6, total: 8 },
+  { label: '出单流程回归', done: 1, total: 5 }
+]
+
+const premiums = [82000, 104000, 93000, 126000, 111000, 145000, 128000]
+let policies = 16
+let liveMemoText = ''
+
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null }
+  timerRunning = false
+}
+
+function renderStage(kind) {
+  stopTimer()
+  currentDemo = kind
+  $$('.stage-tabs button').forEach(b => b.classList.toggle('on', b.dataset.demo === kind))
+  stageEl.style.animation = 'none'
+  void stageEl.offsetWidth
+  stageEl.style.animation = ''
+
+  if (kind === 'board') {
+    captionEl.textContent = '点任意条目切换完成状态'
+    const done = boardTasks.filter(t => t.done).length
+    const pct = Math.round(done * 100 / boardTasks.length)
+    stageEl.innerHTML = ''
+    const wrap = document.createElement('div')
+    wrap.className = 'demo-board'
+    wrap.innerHTML =
+      '<div class="board-head"><strong>本周发版前检查</strong><span>' + done + ' / ' + boardTasks.length + ' 已完成</span></div>' +
+      '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>'
+    boardTasks.forEach((t, i) => {
+      const item = document.createElement('div')
+      item.className = 'task-item' + (t.done ? ' done' : '')
+      item.innerHTML = '<span class="task-box">' + (t.done ? '✓' : '') + '</span><span></span>'
+      item.lastChild.textContent = t.text
+      item.onclick = () => { boardTasks[i].done = !boardTasks[i].done; renderStage('board') }
+      wrap.append(item)
+    })
+    stageEl.append(wrap)
+    return
+  }
+
+  if (kind === 'timer') {
+    captionEl.textContent = '点击开始，体验真实倒计时'
+    const total = 25 * 60
+    const circ = 2 * Math.PI * 50
+    const draw = () => {
+      const m = String(Math.floor(timerRemain / 60)).padStart(2, '0')
+      const s = String(timerRemain % 60).padStart(2, '0')
+      const offset = circ * (1 - timerRemain / total)
+      const val = stageEl.querySelector('.ring-val')
+      const fg = stageEl.querySelector('.ring-fg')
+      const toggle = stageEl.querySelector('#tm-toggle')
+      if (val) val.textContent = m + ':' + s
+      if (fg) fg.style.strokeDashoffset = offset.toFixed(1)
+      if (toggle) toggle.textContent = timerRunning ? '暂停' : '开始专注'
+    }
+    stageEl.innerHTML =
+      '<div class="demo-timer">' +
+        '<div class="ring-box">' +
+          '<svg viewBox="0 0 116 116"><circle class="ring-bg" cx="58" cy="58" r="50"/><circle class="ring-fg" cx="58" cy="58" r="50" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="0"/></svg>' +
+          '<div class="ring-val">25:00</div>' +
+        '</div>' +
+        '<div class="timer-ctrl">' +
+          '<h3>深度工作倒计时</h3>' +
+          '<p>免装插件、免联网，点开即用。</p>' +
+          '<div class="mini-btns">' +
+            '<button type="button" class="mini-btn solid" id="tm-toggle">开始专注</button>' +
+            '<button type="button" class="mini-btn" id="tm-reset">重置</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    draw()
+    stageEl.querySelector('#tm-toggle').onclick = () => {
+      if (timerRunning) { stopTimer(); draw(); return }
+      timerRunning = true
+      draw()
+      timerId = setInterval(() => {
+        timerRemain = timerRemain > 0 ? timerRemain - 1 : total
+        draw()
+      }, 1000)
+    }
+    stageEl.querySelector('#tm-reset').onclick = () => { stopTimer(); timerRemain = total; draw() }
+    return
+  }
+
+  if (kind === 'progress') {
+    captionEl.textContent = '点模块推进一项任务'
+    stageEl.innerHTML = ''
+    const wrap = document.createElement('div')
+    wrap.className = 'demo-progress'
+    const completed = modules.reduce((sum, m) => sum + m.done, 0)
+    const total = modules.reduce((sum, m) => sum + m.total, 0)
+    wrap.innerHTML = '<div class="board-head"><strong>电子投保系统 V2.0</strong><span>总进度 ' + Math.round(completed * 100 / total) + '%</span></div>'
+    modules.forEach(opt => {
+      const pct = Math.round(opt.done * 100 / opt.total)
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'progress-row'
+      btn.innerHTML = '<i class="progress-bar" style="width:' + pct + '%"></i><span></span><b>' + opt.done + '/' + opt.total + ' · ' + pct + '%</b>'
+      btn.querySelector('span').textContent = opt.label
+      btn.disabled = opt.done === opt.total
+      btn.onclick = () => { opt.done++; renderStage('progress') }
+      wrap.append(btn)
+    })
+    if (modules.every(m => m.done === m.total)) captionEl.textContent = '全部任务已完成，可进入发布评审'
+    stageEl.append(wrap)
+    return
+  }
+
+  if (kind === 'daily') {
+    captionEl.textContent = '近 7 天首期保费 · 示例'
+    const drawLive = () => {
+      const target = 160000
+      stageEl.querySelector('#achievement').textContent = '日目标 16 万 · 达成 ' + Math.round(premiums.at(-1) * 100 / target) + '%'
+      const max = Math.max(...premiums, target)
+      const pts = premiums.map((v, i) => (i * 50 + 8) + ',' + (58 - Math.round(v * 48 / max))).join(' ')
+      const last = pts.split(' ').at(-1).split(',')
+      const poly = stageEl.querySelector('#spark-line')
+      const dot = stageEl.querySelector('#spark-dot')
+      const num = stageEl.querySelector('#live-num')
+      if (poly) poly.setAttribute('points', pts)
+      if (dot) { dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]) }
+      num.textContent = '¥' + premiums.at(-1).toLocaleString('en-US')
+      stageEl.querySelector('#policies').textContent = policies + ' 件'
+    }
+    stageEl.innerHTML =
+      '<div class="demo-live">' +
+        '<div class="board-head"><strong>寿险个险团队</strong><span id="achievement"></span></div>' +
+        '<div class="live-top">' +
+          '<div><div style="font-size:12px;color:var(--muted)">今日新单首期保费 · 承保 <span id="policies"></span></div><div class="live-num" id="live-num"></div></div>' +
+          '<button type="button" class="mini-btn solid" id="push-live">模拟承保 1 件</button>' +
+        '</div>' +
+        '<svg class="spark" viewBox="0 0 316 64" preserveAspectRatio="none">' +
+          '<polyline id="spark-line" fill="none" stroke="#2255d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle id="spark-dot" r="4" fill="#0d826e"/>' +
+        '</svg>' +
+        '<input class="live-memo" id="live-memo" placeholder="记录待补件保单和明日回访计划">' +
+      '</div>'
+    const memo = stageEl.querySelector('#live-memo')
+    memo.value = liveMemoText
+    memo.oninput = () => { liveMemoText = memo.value }
+    drawLive()
+    stageEl.querySelector('#push-live').onclick = () => {
+      premiums[premiums.length - 1] += 8000
+      policies++
+      drawLive()
+    }
+  }
+}
+
+$$('.stage-tabs button').forEach(btn => {
+  btn.onclick = () => renderStage(btn.dataset.demo)
+})
+
+const demoToScene = { board: 'checklist', timer: 'timer', progress: 'progress', daily: 'daily' }
+$('#stage-to-studio').onclick = () => {
+  selectScene(demoToScene[currentDemo] || 'checklist')
+  $('#studio').scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+/* ---------- 2. Prompt Studio ---------- */
+const scenes = {
+  checklist: '帮我做一个「发版检查板」，支持逐项勾选完成并实时显示完成百分比',
+  timer: '做一个「专注计时器」，支持 25 分钟工作、5 分钟休息切换和环形进度显示',
+  progress: '创建一个「项目进度看板」，跟踪电子投保系统 V2.0 上线进度，按投保表单开发、核保接口联调、出单流程回归展示任务数和进度条，点击模块完成一项任务，同步更新项目总进度',
+  daily: '创建一份「业绩日报」，用于寿险个险团队，展示今日承保件数、新单首期保费、保费目标达成率和近 7 天首期保费趋势，日目标 16 万元，每次模拟承保新增 1 件、首期保费 8000 元，保留跟进备注并标注示例数据',
+  weekly: '生成一份「团队周报页」，突出本周进展、关键风险和下周计划',
+  decision: '做一个「方案评审打分器」，支持给多个备选方案逐项打分并自动排序',
+  trip: '做一个「行程与预算表」，按天排列日程并自动汇总交通、住宿和餐饮开销'
+}
+
+const mods = {
+  filter: '带关键词搜索和状态筛选',
+  mobile: '同时适配手机 390px 宽度',
+  json: '读取全局目录下的同名 JSON 文件自动更新',
+  print: '排版干净方便导出 HTML 发给同事',
+  minimal: '使用纸感极简配色'
+}
+
+let activeScene = 'checklist'
+const activeMods = new Set(['filter'])
+let customPrompt = null
+
+function buildPrompt() {
+  if (customPrompt) return customPrompt
+  const extras = [...activeMods].map(k => mods[k]).filter(Boolean)
+  return '/livepage ' + scenes[activeScene] + (extras.length ? '，' + extras.join('，') : '') + '。'
+}
+
+function updatePrompt() {
+  const full = buildPrompt()
+  const rest = full.replace(/^\/livepage\s*/, '')
+  const out = $('#cmd-output')
+  out.innerHTML = '<em>/livepage</em> '
+  out.append(document.createTextNode(rest))
+}
+
+function selectScene(key) {
+  customPrompt = null
+  activeScene = key
+  $$('#scene-chips .chip').forEach(b => b.classList.toggle('on', b.dataset.scene === key))
+  updatePrompt()
+}
+
+function syncModUI() {
+  $$('#mod-chips .chip').forEach(b => b.classList.toggle('on', activeMods.has(b.dataset.mod)))
+}
+
+$$('#scene-chips .chip').forEach(b => {
+  b.onclick = () => selectScene(b.dataset.scene)
+})
+
+$$('#mod-chips .chip').forEach(b => {
+  b.onclick = () => {
+    customPrompt = null
+    const k = b.dataset.mod
+    if (activeMods.has(k)) activeMods.delete(k)
+    else activeMods.add(k)
+    syncModUI()
+    updatePrompt()
+  }
+})
+
+$$('#inspo-grid .inspo').forEach(card => {
+  card.onclick = () => {
+    customPrompt = card.dataset.prompt
+    $$('#scene-chips .chip').forEach(b => b.classList.remove('on'))
+    updatePrompt()
+    const box = $('.cmd-console')
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+})
+
+/* ---------- 3. Reliable Copy inside Sandbox Iframe ---------- */
+function copyText(text, btn, targetEl) {
+  const feedback = (label, ok) => {
+    btn.textContent = label
+    btn.classList.toggle('done', ok)
+    setTimeout(() => { btn.textContent = '复制指令'; btn.classList.remove('done') }, 2000)
+  }
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.setAttribute('readonly', '')
+  ta.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;border:0;padding:0'
+  document.body.appendChild(ta)
+  ta.focus({ preventScroll: true })
+  ta.select()
+  ta.setSelectionRange(0, text.length)
+  let copied = false
+  try { copied = document.execCommand('copy') } catch {}
+  ta.remove()
+  if (copied) {
+    feedback('已复制', true)
+    return
+  }
+  if (targetEl && window.getSelection) {
+    const range = document.createRange()
+    range.selectNodeContents(targetEl)
+    const sel = window.getSelection()
+    sel.removeAllRanges()
+    sel.addRange(range)
+  }
+  feedback('已选中，按 Ctrl/⌘+C', false)
+}
+
+$('#studio-copy').onclick = () => copyText(buildPrompt(), $('#studio-copy'), $('#cmd-output'))
+
+// Scroll within the srcdoc document; fragment URLs otherwise resolve relative to the host.
+$$('.folio-nav a[href^="#"]').forEach(link => {
+  link.addEventListener('click', event => {
+    const section = document.getElementById(link.getAttribute('href').slice(1))
+    if (!section) return
+    event.preventDefault()
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+})
+
+renderStage('board')
+updatePrompt()
+document.body.dataset.ready = '1'
+</script>
+</body>
+</html>

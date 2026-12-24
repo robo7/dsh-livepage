@@ -1,0 +1,2 @@
+return {inject:['slots','workspaces','sessions','uiWorkspace','conversation','remote','remote.skills'],apply}
+}})

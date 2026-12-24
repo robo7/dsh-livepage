@@ -1,0 +1,57 @@
+{
+  "name": "dsh-livepage",
+  "version": "0.7.0-alpha.4",
+  "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "0.2.0-rc.2 || 0.2.2-rc.5",
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "diff": "9.0.0",
+    "zod": "4.6.7"
+  },
+  "files": [
+    "client.js",
+    "index.js",
+    "changes.js",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "manage.mjs",
+    "store.mjs",
+    "limits.json",
+    "share.mjs",
+    "recycle.mjs",
+    "share-view.mjs",
+    "share-view-schema.json",
+    "icon.svg"
+  ],
+  "bundledDependencies": [
+    "diff",
+    "zod"
+  ],
+  "icon": "icon.svg"
+}

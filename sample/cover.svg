@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100vh" viewBox="0 0 700 390" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#0f172a"/>
+<stop offset="100%" stop-color="#1b2a4a"/>
+</linearGradient>
+<filter id="cardSh" x="-15%" y="-15%" width="140%" height="140%">
+<feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#060b16" flood-opacity="0.38"/>
+</filter>
+</defs>
+<rect width="700" height="390" fill="url(#bg)"/>
+<g opacity=".09" stroke="#94a3b8" stroke-width="1">
+<path d="M0 90h700M0 180h700M0 270h700M140 0v390M280 0v390M420 0v390M560 0v390"/>
+</g>
+<g transform="translate(46,112)" font-family="-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif">
+<rect x="0" y="-34" width="136" height="24" rx="12" fill="rgba(14,159,118,.2)" stroke="rgba(14,159,118,.45)"/>
+<circle cx="15" cy="-22" r="4" fill="#18c493"/>
+<text x="27" y="-17.5" font-size="12" font-weight="600" fill="#8df0d2">DSH · 全部会话</text>
+<text y="38" font-size="46" font-weight="700" letter-spacing="-1" fill="#ffffff">工作统计</text>
+<text y="84" font-size="18.5" fill="#b8c9e6">全部未归档会话的文件编辑统计</text>
+<g transform="translate(0,118)" font-size="12" font-weight="600">
+<rect width="84" height="27" rx="13.5" fill="rgba(14,159,118,.22)"/>
+<text x="42" y="18" text-anchor="middle" fill="#6ee7c8">增 / 改 / 删</text>
+<rect x="92" width="76" height="27" rx="13.5" fill="rgba(8,145,178,.24)"/>
+<text x="130" y="18" text-anchor="middle" fill="#7dd3fc">文档产出</text>
+<rect x="176" width="82" height="27" rx="13.5" fill="rgba(217,119,6,.24)"/>
+<text x="217" y="18" text-anchor="middle" fill="#fcd34d">文件 / 会话</text>
+</g>
+</g>
+<g transform="translate(382,46)" filter="url(#cardSh)">
+<rect width="276" height="296" rx="16" fill="#ffffff"/>
+<rect x="16" y="16" width="76" height="46" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+<circle cx="27" cy="30" r="3.5" fill="#0e9f76"/>
+<rect x="35" y="27" width="32" height="6" rx="3" fill="#94a3b8" opacity=".6"/>
+<rect x="24" y="42" width="44" height="10" rx="4" fill="#0f172a"/>
+<rect x="100" y="16" width="76" height="46" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+<circle cx="111" cy="30" r="3.5" fill="#2563eb"/>
+<rect x="119" y="27" width="32" height="6" rx="3" fill="#94a3b8" opacity=".6"/>
+<rect x="108" y="42" width="38" height="10" rx="4" fill="#0f172a"/>
+<rect x="184" y="16" width="76" height="46" rx="9" fill="#f8fafc" stroke="#e2e8f0"/>
+<circle cx="195" cy="30" r="3.5" fill="#e05246"/>
+<rect x="203" y="27" width="32" height="6" rx="3" fill="#94a3b8" opacity=".6"/>
+<rect x="192" y="42" width="32" height="10" rx="4" fill="#0f172a"/>
+<!-- Secondary doc/file/session pill strip -->
+<rect x="16" y="72" width="244" height="26" rx="7" fill="#f1f5f9"/>
+<circle cx="30" cy="85" r="3" fill="#0891b2"/><rect x="38" y="82" width="36" height="6" rx="3" fill="#64748b"/>
+<circle cx="94" cy="85" r="3" fill="#7c3aed"/><rect x="102" y="82" width="36" height="6" rx="3" fill="#64748b"/>
+<circle cx="158" cy="85" r="3" fill="#d97706"/><rect x="166" y="82" width="28" height="6" rx="3" fill="#64748b"/>
+<circle cx="212" cy="85" r="3" fill="#334155"/><rect x="220" y="82" width="28" height="6" rx="3" fill="#64748b"/>
+<!-- Stacked bar chart -->
+<g stroke="#eef2f6" stroke-width="1">
+<line x1="20" y1="124" x2="256" y2="124"/>
+<line x1="20" y1="156" x2="256" y2="156"/>
+<line x1="20" y1="188" x2="256" y2="188"/>
+<line x1="20" y1="220" x2="256" y2="220" stroke="#cbd5e1"/>
+</g>
+<g>
+<rect x="28" y="176" width="22" height="44" rx="3" fill="#0e9f76"/>
+<rect x="28" y="160" width="22" height="14" rx="2" fill="#2563eb"/>
+<rect x="28" y="150" width="22" height="8" rx="3" fill="#e05246"/>
+<rect x="64" y="162" width="22" height="58" rx="3" fill="#0e9f76"/>
+<rect x="64" y="144" width="22" height="16" rx="2" fill="#2563eb"/>
+<rect x="64" y="136" width="22" height="6" rx="3" fill="#e05246"/>
+<rect x="100" y="188" width="22" height="32" rx="3" fill="#0e9f76"/>
+<rect x="100" y="175" width="22" height="11" rx="2" fill="#2563eb"/>
+<rect x="136" y="144" width="22" height="76" rx="3" fill="#0e9f76"/>
+<rect x="136" y="124" width="22" height="18" rx="2" fill="#2563eb"/>
+<rect x="136" y="114" width="22" height="8" rx="3" fill="#e05246"/>
+<rect x="172" y="166" width="22" height="54" rx="3" fill="#0e9f76"/>
+<rect x="172" y="150" width="22" height="14" rx="2" fill="#2563eb"/>
+<rect x="172" y="140" width="22" height="8" rx="3" fill="#e05246"/>
+<rect x="208" y="152" width="22" height="68" rx="3" fill="#0e9f76"/>
+<rect x="208" y="132" width="22" height="18" rx="2" fill="#2563eb"/>
+<rect x="208" y="124" width="22" height="6" rx="3" fill="#e05246"/>
+</g>
+<!-- Mini table preview rows -->
+<g fill="#e2e8f0">
+<rect x="20" y="238" width="236" height="10" rx="3" fill="#f1f5f9"/>
+<rect x="20" y="256" width="54" height="7" rx="3" fill="#94a3b8"/>
+<rect x="92" y="256" width="32" height="7" rx="3" fill="#0e9f76" opacity=".65"/>
+<rect x="136" y="256" width="26" height="7" rx="3" fill="#2563eb" opacity=".65"/>
+<rect x="174" y="256" width="30" height="7" rx="3" fill="#0891b2" opacity=".65"/>
+<rect x="216" y="256" width="36" height="7" rx="3" fill="#d97706" opacity=".65"/>
+<rect x="20" y="272" width="54" height="7" rx="3" fill="#cbd5e1"/>
+<rect x="92" y="272" width="44" height="7" rx="3" fill="#0e9f76" opacity=".45"/>
+<rect x="148" y="272" width="20" height="7" rx="3" fill="#7c3aed" opacity=".55"/>
+<rect x="180" y="272" width="24" height="7" rx="3" fill="#d97706" opacity=".45"/>
+<rect x="216" y="272" width="30" height="7" rx="3" fill="#334155" opacity=".45"/>
+</g>
+</g>
+</svg>

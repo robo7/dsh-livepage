@@ -1,0 +1,79 @@
+window.__ModuleLoader__.load({id:'dsh-livepage',factory:require=>{
+const R=require('react'), h=R.createElement
+function apply(ctx){
+ function Panel(){
+  const node=R.useRef(null)
+  R.useEffect(()=>mount(node.current,ctx),[])
+  return h('div',{ref:node,style:{height:'100%',width:'100%',overflow:'auto',minHeight:0}})
+ }
+ // Use the same green as the LivePage brand mark in the 18px sidebar.
+ const Icon=()=>h('svg',{viewBox:'0 0 192 192',width:18,height:18,fill:'#00BF94','aria-hidden':true},
+   h('path',{d:'M12 51Q47 54 65 78Q47 124 45 178Q36 149 12 138Z M48 182C66 73 108 25 178 10V107C121 108 76 138 48 182Z M51 183Q100 150 149 148L142 180Q93 171 51 183Z'}))
+ ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'livepage'},Panel))
+ ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:'livepage',order:15,label:()=> '活页'},Icon))
+}
+// Match DSH's new-conversation workspace policy, but create a fresh Session so
+// choosing LivePage cannot overwrite a user's existing blank-session draft.
+async function livepageWorkspace(ctx,requested,signal){
+ const ws=ctx.workspaces.list,ss=ctx.sessions.list
+ const ready=()=>{
+  const w=ws.getSnapshot(),s=ss.getSnapshot()
+  return (w.phase===undefined||w.phase==='ready')&&(s.phase===undefined||s.phase==='ready')?{w,s}:null
+ }
+ signal.throwIfAborted()
+ let state=ready()
+ if(!state)state=await new Promise((resolve,reject)=>{
+  const stops=[];let settled=false,timer
+  const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);for(const stop of stops)stop();error?reject(error):resolve(value)}
+  const inspect=()=>{const value=ready();if(value)finish(null,value)}
+  const abort=()=>finish(signal.reason||Error('操作已取消'))
+  timer=setTimeout(()=>finish(Error('工作区正在加载，请稍后重试')),5000)
+  signal.addEventListener('abort',abort,{once:true})
+  stops.push(ws.subscribe(inspect),ss.subscribe(inspect))
+  if(signal.aborted)abort();else inspect()
+ })
+ signal.throwIfAborted()
+ const {w,s}=state,items=w.items||[],byId=s.byId||{}
+ if(requested){if(items.some(x=>x.workspaceId===requested))return requested;throw Error('所选工作区不存在')}
+ const current=items.find(x=>x.sessionIds.some(id=>(byId[id]?.retainedBy?.mainView||0)>0))
+ if(current)return current.workspaceId
+ // The native DSH fallback is most recently used, with registry order for ties.
+ let recent,latest=-Infinity
+ for(const item of items){
+  let time=-Infinity
+  for(const id of item.sessionIds){const v=byId[id]?.updatedAt;if(Number.isFinite(v))time=Math.max(time,v)}
+  if(time===-Infinity){const v=Date.parse(item.createdAt);if(Number.isFinite(v))time=v}
+  if(!recent||time>latest){recent=item;latest=time}
+ }
+ if(recent)return recent.workspaceId
+ // Use only the first-use initializer; never invent a directory or ungrouped session.
+ if(typeof ctx.workspaces.initializeDefault==='function'&&(s.ids||Object.keys(byId)).length===0){
+  const initialized=await ctx.workspaces.initializeDefault(signal)
+  signal.throwIfAborted()
+  if(initialized?.workspaceId)return initialized.workspaceId
+ }
+ throw Error('请先在 DSH 选择或创建工作区')
+}
+async function newChat(ctx,workspaceId,prompt,signal){
+ const target=await livepageWorkspace(ctx,workspaceId,signal)
+ signal.throwIfAborted()
+ const id=await ctx.sessions.create({workspaceId:target})
+ signal.throwIfAborted()
+ return ctx.sessions.using(id,{source:'controllerOperation',signal},async ref=>{
+ const catalog=await ctx.remote.skills.list({sessionId:id},signal)
+ signal.throwIfAborted()
+ if(!catalog.ok||!Array.isArray(catalog.value?.skills)||!catalog.value.skills.some(s=>s.name==='livepage'&&s.invocation?.userInvocable!==false))throw Error('当前会话未找到可用的 /livepage')
+
+ const input=ctx.conversation.input
+ if(typeof input.requestDraftInitialization!=='function'){
+   const composer=input.for(ref.binding.ctx)
+   if(composer.state.getSnapshot().draft)throw Error('新会话已有草稿，已保留')
+   composer.setDraft(prompt)
+   ctx.uiWorkspace.openSession(id)
+   return
+ }
+ const state=ctx.conversation.input.requestDraftInitialization(ref.binding,{prompt,whenDraftExists:'keep'})
+ if(state!=='applied')throw Error('未能预填技能，已保留原草稿')
+ ctx.uiWorkspace.openSession(id)
+ })
+}
