@@ -1,16 +1,19 @@
 {
   "name": "dsh-livepage",
-  "version": "0.7.0-alpha.4",
+  "version": "0.7.0-alpha.5",
   "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
   "type": "module",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json",
     "./icon": "./icon.svg"
   },
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
@@ -21,6 +24,7 @@
         "@deepseek-ai/dsh-api-session-controller",
         "@deepseek-ai/dsh-api-workspace-controller",
         "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
@@ -39,6 +43,7 @@
     "index.js",
     "changes.js",
     "cordis.patch.yml",
+    "locale/*.json",
     "SKILL.md",
     "manage.mjs",
     "store.mjs",

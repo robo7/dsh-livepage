@@ -47,7 +47,10 @@ export function listEntries(root = globalDir()) {
     let st
     try { st = fs.lstatSync(path.join(root, name)) } catch { continue }
     if (!st.isFile()) continue
-    out.push({ name, base: m[1], n: Number(m[2]), size: st.size })
+    const entry = { name, base: m[1], n: Number(m[2]), size: st.size }
+    // A work starts at V1. New versions, touches and restores must not reset it.
+    if (entry.n === 1 && Number.isFinite(st.birthtimeMs) && st.birthtimeMs >= 1) entry.createdAt = Math.trunc(st.birthtimeMs)
+    out.push(entry)
   }
   return out.sort((a, b) => a.name.localeCompare(b.name))
 }

@@ -306,53 +306,183 @@ function mount(el, ctx) {
     }
     .clear-q { padding: 2px; border-radius: 5px; color: var(--muted); }
 
-    /* Sub Nav & Filters */
-    .lib-nav {
+    /* Unified Single-Row Filter Bar (Scheme 1) */
+    .lib-bar {
       display: flex;
       align-items: center;
-      gap: 20px;
-      margin-top: 14px;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 9px 0 11px;
+      border-top: 1px solid var(--border);
       flex-wrap: wrap;
     }
-    .tabs { display: flex; align-items: center; gap: 20px; }
-    .tabs button {
-      border: 0;
-      border-radius: 0;
-      padding: 9px 0 11px;
+    .cat-area {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .cat-scroll {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      gap: 4px;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-scroll button,
+    .cat-more-btn {
+      font-size: 13px;
       color: var(--sub);
+      padding: 5px 10px;
+      border-radius: 8px;
+      flex: none;
       font-weight: 500;
-      border-bottom: 2px solid transparent;
       gap: 6px;
     }
-    .tabs button:hover { background: transparent; color: var(--ink); }
-    .tabs button.chosen {
+    .cat-scroll button:hover,
+    .cat-more-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .cat-scroll .selected,
+    .cat-scroll .selected:hover,
+    .cat-more-btn.selected,
+    .cat-more-btn.selected:hover {
       color: var(--blue);
-      border-bottom-color: var(--blue);
+      background: var(--blue-soft);
       font-weight: 600;
     }
-    .count-badge {
+    .cat-scroll small,
+    .cat-more-btn small {
       font-size: 11.5px;
+      opacity: .76;
       font-variant-numeric: tabular-nums;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--sub);
     }
-    .tabs .chosen .count-badge {
+    .cat-scroll .selected small,
+    .cat-more-btn.selected small { opacity: 1; }
+    .cat-more-wrap {
+      position: relative;
+      flex: none;
+    }
+    .cat-more-pop {
+      left: 0;
+      right: auto;
+      min-width: 196px;
+      max-height: 50vh;
+      overflow-y: auto;
+    }
+    .cat-more-item {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 7px;
+      color: var(--ink);
+      gap: 8px;
+    }
+    .cat-more-item:hover { background: var(--surface-2); }
+    .cat-more-item.selected {
       background: var(--blue-soft);
       color: var(--blue);
+      font-weight: 600;
+    }
+    .cat-more-item small {
+      margin-left: auto;
+      font-size: 11.5px;
+      opacity: .75;
+      font-variant-numeric: tabular-nums;
+    }
+    .cat-utils {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex: none;
+      margin-left: 2px;
+    }
+    .cat-util-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      color: var(--muted);
+      flex: none;
+    }
+    .cat-util-btn.dashed {
+      border: 1px dashed var(--border-strong);
+    }
+    .cat-util-btn:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
     }
     .live-dot-sm {
       width: 6px;
       height: 6px;
       border-radius: 50%;
       background: var(--jade);
+      flex: none;
     }
     .toolbar {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding-bottom: 8px;
+      margin-left: auto;
+      flex: none;
+      flex-wrap: wrap;
+    }
+    .attr-filters {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .attr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+    }
+    .attr-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+    .attr-pill .attr-num {
+      font-size: 11.5px;
+      opacity: .76;
+      font-variant-numeric: tabular-nums;
+    }
+    .attr-pill.active .attr-num { opacity: 1; }
+    #filter-live.active,
+    #filter-live.active:hover {
+      background: var(--jade-soft);
+      border-color: var(--jade-border);
+      color: var(--jade);
+      font-weight: 600;
+    }
+    #filter-fav.active,
+    #filter-fav.active:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+      font-weight: 600;
+    }
+    #filter-fav.active svg { fill: currentColor; }
+    .bar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex: none;
     }
     .filter-chip {
       display: inline-flex;
@@ -519,6 +649,14 @@ function mount(el, ctx) {
       flex-direction: column;
       gap: 7px;
     }
+    .card-heading { min-width: 0; display: grid; gap: 4px; }
+    .card-created {
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-created time { white-space: nowrap; }
     .card-title {
       font-size: 14.5px;
       font-weight: 600;
@@ -599,7 +737,7 @@ function mount(el, ctx) {
       align-items: center;
       gap: 12px;
     }
-    #cards.rows .card-title { flex: 1; min-width: 0; }
+    #cards.rows .card-heading { flex: 1; min-width: 0; }
     #cards.rows .card-meta { flex: none; gap: 10px; }
     #cards.rows .ver-pill { margin-left: 0; min-width: 68px; text-align: center; }
     #cards.rows .card-actions {
@@ -878,8 +1016,8 @@ function mount(el, ctx) {
     }
     @container (max-width: 680px) {
       .search-box { order: 8; width: 100%; }
-      .divider { display: none; }
-      .tabs { gap: 14px; }
+      .divider, .bar-sep { display: none; }
+      .lib-bar { gap: 8px; padding: 8px 0 10px; }
       .toolbar { width: 100%; justify-content: flex-end; }
       #cards.rows .card-meta .source-tag { display: none; }
       .viewer-bar { padding: 8px 10px; }
@@ -889,14 +1027,7 @@ function mount(el, ctx) {
       #cards { grid-template-columns: 1fr; }
       #canvas { padding: 6px; }
     }
-.cat-row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--border);padding:11px 0}
-.cat-scroll{min-width:0;display:flex;align-items:center;overflow-x:auto;gap:5px;scrollbar-width:thin;flex:1;padding:2px}
-.cat-row button{font-size:13px;color:var(--sub);padding:6px 10px;flex:none}
-.cat-row .selected,.cat-row .selected:hover{color:var(--blue);background:var(--blue-soft);font-weight:600}
-.cat-row small{font-size:11px;opacity:.79;font-variant-numeric:tabular-nums}
 .cat-dot{width:8px;height:8px;flex:none;border-radius:3px;display:inline-block;background:var(--dot)}
-#manage{border:1px solid var(--border);color:var(--ink)}
-#plusCat{padding:6px;border:1px dashed var(--border-strong);color:var(--sub)}
 button.type-tag{font-size:12px;gap:4px;padding:2px 7px;max-width:145px;color:var(--ink);background:color-mix(in srgb,var(--dot) 10%,var(--surface))}
 button.type-tag:hover{border-color:var(--dot);background:color-mix(in srgb,var(--dot) 17%,var(--surface))}
 button.type-tag svg{opacity:.8}
@@ -931,7 +1062,16 @@ button.type-tag svg{opacity:.8}
 #catbox .sep{border-top:1px solid var(--border);margin:10px 0}
 #catbox .arrow{font-size:16px}
 #catbox .cat-choice-list{max-height:42vh;overflow:auto}
-@container(max-width:740px){.cat-row{gap:3px;padding:7px 0}.cat-row button{padding:6px 8px}#manage{font-size:12px}#cards.rows .card-meta{flex-wrap:wrap;flex-shrink:1}button.type-tag{max-width:115px}}
+@container (max-width: 740px) {
+  #cards.rows .card-info { flex-direction: column; align-items: stretch; gap: 5px; }
+  #cards.rows .card-meta { row-gap: 4px; }
+}
+@container (max-width: 500px) {
+  #cards.rows .card { padding: 9px 8px; gap: 8px; }
+  #cards.rows .cover { width: 52px; height: 38px; }
+  #cards.rows .card-actions { gap: 1px; margin-left: 0; }
+}
+@container(max-width:740px){.cat-scroll button,.cat-more-btn{padding:5px 8px}.attr-pill{padding:4px 8px;font-size:12px}#cards.rows .card-meta{flex-wrap:wrap;flex-shrink:1}button.type-tag{max-width:115px}}
 @media(max-width:530px){#catbox{padding:16px}#catbox .line{gap:2px}#catbox .line button{padding:5px}#catbox .bar{flex-wrap:wrap}}
   </style>
 
@@ -964,23 +1104,32 @@ button.type-tag svg{opacity:.8}
           <input type="file" accept=".html,.htm" id="upload" hidden>
         </div>
 
-        <div class="lib-nav">
-          <div class="tabs" role="tablist">
-            <button type="button" id="tab-all" class="chosen" role="tab">全部活页 <span class="count-badge" id="num-all">0</span></button>
-            <button type="button" id="tab-live" role="tab"><span class="live-dot-sm"></span>动态活页 <span class="count-badge" id="num-live">0</span></button>
-            <button type="button" id="tab-recent" role="tab">最近打开</button>
-            <button type="button" id="tab-fav" role="tab">我的收藏 <span class="count-badge" id="num-fav">0</span></button>
+        <div class="lib-bar">
+          <div class="cat-area">
+            <div class="cat-scroll" id="categories" role="tablist" aria-label="活页分类"></div>
+            <div class="cat-more-wrap" id="cat-more-wrap" hidden>
+              <button type="button" id="cat-more-btn" class="cat-more-btn" aria-haspopup="menu" aria-expanded="false"></button>
+              <div class="popover cat-more-pop" id="cat-more-pop" hidden></div>
+            </div>
+            <div class="cat-utils">
+              ${bt('plusCat', 'add', '', 'cat-util-btn dashed', '新建分类')}
+              ${bt('manage', 'manage', '', 'cat-util-btn', '管理分类')}
+            </div>
           </div>
-          <div class="grow"></div>
           <div class="toolbar">
             <span class="filter-chip" id="filter-chip" hidden>
               <span id="filter-summary"></span>
               <button type="button" id="reset-filter" title="清除筛选">清除</button>
             </span>
-
-
-
-
+            <div class="attr-filters" role="group" aria-label="快捷筛选">
+              <button type="button" id="filter-live" class="attr-pill" aria-pressed="false" title="只看动态数据活页">
+                <span class="live-dot-sm"></span><span>动态</span><span class="attr-num" id="num-live">0</span>
+              </button>
+              <button type="button" id="filter-fav" class="attr-pill" aria-pressed="false" title="只看收藏的活页">
+                ${icon('star', 13)}<span>收藏</span><span class="attr-num" id="num-fav">0</span>
+              </button>
+            </div>
+            <span class="bar-sep"></span>
             <select id="sort" class="select-clean" aria-label="排序方式">
               <option value="smart">默认排序</option>
               <option value="recent">最近打开</option>
@@ -992,7 +1141,7 @@ button.type-tag svg{opacity:.8}
               ${bt('view-list', 'list', '', '', '列表视图')}
             </div>
           </div>
-        </div><div class="cat-row"><div class="cat-scroll" id="categories"></div>${bt('plusCat','add','','','新建分类')}${bt('manage','manage','管理分类')}</div>
+        </div>
       </div>
     </div>
 
@@ -1044,7 +1193,7 @@ button.type-tag svg{opacity:.8}
       <div class="menu-wrap">
         ${bt('more-btn', 'more', '', 'btn-outline btn-icon', '更多操作')}
         <div class="popover" id="more-menu" hidden>
-          <button type="button" id="menu-export" class="menu-item">${icon('down', 15)}<span>导出 HTML</span></button>
+          <button type="button" id="menu-export" class="menu-item">${icon('up', 15)}<span>导出 HTML</span></button>
           <button type="button" id="menu-copy" class="menu-item">${icon('copy', 15)}<span>复制文件路径</span></button>
           <div class="menu-sep" id="menu-sep"></div>
           <button type="button" id="menu-remove" class="menu-item danger">${icon('trash', 15)}<span id="menu-remove-label">移至回收站</span></button>
@@ -1095,7 +1244,7 @@ button.type-tag svg{opacity:.8}
   const legacyRaw = readStore(storage + 'workspace', '')
   const legacyScope = typeof legacyRaw === 'string' && legacyRaw ? legacyRaw : ''
   const localKey = id => storage + id
-  let toastTimer, tab = 'all', viewMode = readStore(storage + 'view', 'grid'), sortMode = readStore(storage + 'sort', 'smart')
+  let toastTimer, liveOnly = false, favOnly = false, viewMode = readStore(storage + 'view', 'grid'), sortMode = readStore(storage + 'sort', 'smart')
   let catalog = [], page = null, version = null, rows = [], busy = false, pending = false, lastKey = '', local = [], storeDir = '', scanAgain = false, scanEpoch = 0
   let stopLive = () => {}, manualRefreshLive = null, liveConnected = false
   let livePaused = false, prepareEpoch = 0, activeTrustKey = null, sessionGrant = null
@@ -1204,8 +1353,13 @@ button.type-tag svg{opacity:.8}
     return list
   }
 
+  function apiUrl(path) {
+    const relative = String(path).replace(/^\/+/, '')
+    return typeof document === 'undefined' ? '/' + relative : new URL(relative, document.baseURI).href
+  }
+
   async function apiGet(path, sig = signal) {
-    const r = await fetch(path, { method: 'GET', credentials: 'same-origin', cache: 'no-store', signal: sig })
+    const r = await fetch(apiUrl(path), { method: 'GET', credentials: 'same-origin', cache: 'no-store', signal: sig })
     let body = null
     try { body = await r.json() } catch {}
     if (!r.ok || !body || body.ok === false) {
@@ -1226,11 +1380,15 @@ button.type-tag svg{opacity:.8}
 
   // Keep the original base as the storage identity for existing favorites and category assignments.
   const GUIDE_BASE = 'LivePage使用指南'
+  // Birth times of the two original bundled V1 source files, retained as release
+  // metadata: rebuilding or installing the package must not give them a new date.
+  const sampleCreatedAt = Date.parse('2026-12-24T03:45:03.637Z')
+  const guideCreatedAt = Date.parse('2026-12-24T06:02:19.418Z')
   function sampleItem(previous = {}) {
-    return identify({...previous,name:'工作统计.v1.livepage.html',base:'DSH文档变更',n:1,local:true,example:true,html:sampleHTML})
+    return identify({...previous,name:'工作统计.v1.livepage.html',base:'DSH文档变更',n:1,local:true,example:true,createdAt:sampleCreatedAt,html:sampleHTML})
   }
   function guideItem(previous = {}) {
-    return identify({...previous,name:'活页使用指南.v1.livepage.html',base:GUIDE_BASE,n:1,local:true,example:true,html:guideHTML})
+    return identify({...previous,name:'活页使用指南.v1.livepage.html',base:GUIDE_BASE,n:1,local:true,example:true,createdAt:guideCreatedAt,html:guideHTML})
   }
   function defaultSamples() {
     return [guideItem(), sampleItem()]
@@ -1274,11 +1432,31 @@ button.type-tag svg{opacity:.8}
     return { invalid: true, shortLabel: '声明无效', label: '数据声明无效，未建立连接' }
   }
 
+  const timestamp = ms => Number.isFinite(ms) && ms > 0 && ms <= 8.64e15 ? Math.trunc(ms) : null
+  function importTime(a) {
+    if (timestamp(a.importedAt)) return timestamp(a.importedAt)
+    // Older importers used either the filename or the basename followed by -Date.now().
+    // Match only that exact generated key; a number in a user-supplied filename is not a date.
+    if (a.indexedImport || typeof a.name !== 'string' || typeof a.base !== 'string') return null
+    const m = a.base.match(/^(.*)-(\d{13})$/u)
+    return m && (m[1] === a.name || m[1] === a.name.replace(/\.html?$/i, '')) ? timestamp(+m[2]) : null
+  }
+  function creationLine(a) {
+    const imported = a.local && !a.example
+    const label = imported ? '导入时间' : '创建时间'
+    const ms = imported ? importTime(a) : timestamp(a.createdAt)
+    if (ms === null) return '<div class="card-created">' + label + ' 未记录</div>'
+    const d = new Date(ms), pad = n => String(n).padStart(2, '0')
+    const display = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+    const source = imported ? '加入当前浏览器的时间' : a.example ? '内置示例 V1 源文件的创建时间' : '全局目录中 V1 文件的创建时间'
+    return '<div class="card-created" title="' + source + '（本地时间）">' + label + ' <time datetime="' + d.toISOString() + '">' + display + '</time></div>'
+  }
+
   // Retrying a failed read must not reload the other previews.
   function applyCatalog(next) {
     const changed = next.length !== catalog.length || next.some((item, i) => {
       const prev = catalog[i]
-      return item.name !== prev.name || item.html !== prev.html ||
+      return item.name !== prev.name || item.html !== prev.html || item.createdAt !== prev.createdAt ||
         item.versions.length !== prev.versions.length ||
         item.versions.some((v, j) => v.name !== prev.versions[j].name)
     })
@@ -1298,15 +1476,16 @@ button.type-tag svg{opacity:.8}
       storeDir = res.dir || storeDir
       const matched = (res.entries || []).filter(f => f && typeof f.name === 'string' && pattern.test(f.name))
         .sort((a, b) => a.name.localeCompare(b.name))
-      const key = JSON.stringify(matched.map(f => [f.name, f.size]))
+      const key = JSON.stringify(matched.map(f => [f.name, f.size, timestamp(f.createdAt)]))
       if (lastKey === key && !force) {
         setSync('已同步 · 全局目录', 'ok', `自动收录全局目录下的 *.vN.livepage.html，当前共 ${catalog.length} 张活页，单文件上限 10 MiB。`)
         return
       }
-      const map = new Map()
+      const map = new Map(), firstCreated = new Map()
       let skipped = 0
       for (const f of matched) {
         const [, base, n] = f.name.match(pattern)
+        if (n === '1') firstCreated.set(base, timestamp(f.createdAt))
         if (f.size > fileLimits.htmlBytes) { skipped++; continue }
         const list = map.get(base) || []
         list.push({ name: f.name, base, n: +n, size: f.size })
@@ -1320,7 +1499,7 @@ button.type-tag svg{opacity:.8}
           const old = catalog.find(a => a.name === item.name)
           const obj = old && old.size === item.size && !force ? old : await load(item)
           if (signal.aborted||epoch!==scanEpoch) return
-          next.push({ ...obj, versions })
+          next.push({ ...obj, versions, createdAt: firstCreated.get(item.base) ?? null })
         } catch { skipped++ }
       }
       if (signal.aborted||epoch!==scanEpoch) return
@@ -1413,6 +1592,11 @@ button.type-tag svg{opacity:.8}
   function closePopovers() {
     $('#live-popover').hidden = true
     $('#more-menu').hidden = true
+    const catPop = $('#cat-more-pop')
+    if (catPop) {
+      catPop.hidden = true
+      $('#cat-more-btn')?.setAttribute('aria-expanded', 'false')
+    }
   }
 
   // Exact page content + source identity; a modified HTML version or a different
@@ -1763,15 +1947,48 @@ button.type-tag svg{opacity:.8}
     if(!manual)decide(a)
     commit()
   }
+  let lastInlineCap = 4
+  function catCap(){
+    const w = $('.lib-top')?.clientWidth || 0
+    return !w || w >= 960 ? 4 : w >= 720 ? 3 : 2
+  }
   function catRow(all){
-    const pool=all.filter(a=>tab==='all'||tab==='fav'&&meta(a).star||tab==='recent'&&meta(a).time||tab==='live'&&spec(a))
+    const pool=all.filter(a=>(!liveOnly||spec(a))&&(!favOnly||meta(a).star))
+    const hasUnc=all.some(a=>forItem(a).id===unc.id)||filter===unc.id
+    const cats=hasUnc?[...db.groups,unc]:[...db.groups]
+    lastInlineCap=catCap()
+    const inlineCats=cats.slice(0,lastInlineCap)
+    const moreCats=cats.slice(lastInlineCap)
     const bar=$('#categories')
     const pos=bar.scrollLeft
     bar.onwheel=e=>{if(bar.scrollWidth>bar.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){bar.scrollLeft+=e.deltaY;e.preventDefault()}}
-    bar.innerHTML=[{id:'',name:'全部分类'},...db.groups,unc].map(c=>
-      '<button data-cat="'+c.id+'" aria-pressed="'+(filter===c.id)+'" class="'+(filter===c.id?'selected':'')+'">'+(c.id?dot(c):'')+esc(c.name)+(c.id?'<small>'+pool.filter(a=>forItem(a).id===c.id).length+'</small>':'')+'</button>').join('')
+    bar.innerHTML=[{id:'',name:'全部'},...inlineCats].map(c=>{
+      const cnt=c.id?pool.filter(a=>forItem(a).id===c.id).length:pool.length
+      return '<button type="button" role="tab" data-cat="'+c.id+'" aria-selected="'+(filter===c.id)+'" class="'+(filter===c.id?'selected':'')+'">'+(c.id?dot(c):'')+esc(c.name)+'<small>'+cnt+'</small></button>'
+    }).join('')
     bar.scrollLeft=pos
-    bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;render()})
+    bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;closePopovers();render()})
+
+    const moreWrap=$('#cat-more-wrap'),moreBtn=$('#cat-more-btn'),morePop=$('#cat-more-pop')
+    moreWrap.hidden=!moreCats.length
+    if(!moreCats.length){
+      morePop.hidden=true
+      moreBtn.setAttribute('aria-expanded','false')
+      return
+    }
+    const activeMore=moreCats.find(c=>c.id===filter)
+    moreBtn.classList.toggle('selected',!!activeMore)
+    if(activeMore){
+      const cnt=pool.filter(a=>forItem(a).id===activeMore.id).length
+      moreBtn.innerHTML=dot(activeMore)+'<span class="clip">'+esc(activeMore.name)+'</span><small>'+cnt+'</small>'+icon('downCat',12)
+    }else{
+      moreBtn.innerHTML='<span>更多 +'+moreCats.length+'</span>'+icon('downCat',12)
+    }
+    morePop.innerHTML=moreCats.map(c=>{
+      const cnt=pool.filter(a=>forItem(a).id===c.id).length
+      return '<button type="button" class="cat-more-item'+(filter===c.id?' selected':'')+'" data-cat="'+c.id+'">'+dot(c)+'<span class="clip">'+esc(c.name)+'</span><small>'+cnt+'</small></button>'
+    }).join('')
+    morePop.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;closePopovers();render()})
   }
   function box(title,desc,html,wide=false){
     dlg.classList.toggle('wide',wide)
@@ -1797,14 +2014,14 @@ button.type-tag svg{opacity:.8}
     }catch(e){if(strict)throw e}
   }
   async function sharePost(action, payload){
-    const r=await fetch('/livepage-api/share/'+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal})
+    const r=await fetch(apiUrl('/livepage-api/share/'+action),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal})
     let out=null
     try{out=await r.json()}catch{}
     if(!r.ok||!out?.ok)throw Error(out?.message||(r.status===404?'分享功能需要加载新版 DSH 宿主':'分享操作失败 ('+r.status+')'))
     return out
   }
   async function trashPost(action,payload){
-    const r=await fetch('/livepage-api/trash/'+action,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal})
+    const r=await fetch(apiUrl('/livepage-api/trash/'+action),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal})
     let out=null
     try{out=await r.json()}catch{}
     if(!r.ok||!out?.ok)throw Error(out?.message||(r.status===404?'回收站接口未就绪，请加载新版 DSH':'回收站操作失败，请刷新核对'))
@@ -2016,7 +2233,7 @@ button.type-tag svg{opacity:.8}
     $('#editCat').onsubmit=e=>{
       e.preventDefault()
       const name=$('#catName').value.trim(),words=$('#words').value.trim()
-      if(!name||[...db.groups,unc,{name:'全部分类'}].some(x=>x!==c&&norm(x.name)===norm(name)))return $('#warn').textContent='请填写不重复的分类名称。'
+      if(!name||[...db.groups,unc,{name:'全部'},{name:'全部分类'}].some(x=>x!==c&&norm(x.name)===norm(name)))return $('#warn').textContent='请填写不重复的分类名称。'
       const obj=c||{id:crypto.randomUUID()}
       Object.assign(obj,{name,words,color})
       if(!c)db.groups.push(obj)
@@ -2057,11 +2274,15 @@ button.type-tag svg{opacity:.8}
     for(const a of all)if(!record(a)||(!record(a).manual&&record(a).version!==a.n)){decide(a);dirty=true}
     if(dirty)persist()
     catRow(all)
-    const liveItems = all.filter(x => !!spec(x))
-    const favItems = all.filter(x => !!meta(x).star)
-    $('#num-all').textContent = all.length
+    const catPool = all.filter(x => !filter || forItem(x).id === filter)
+    const liveItems = catPool.filter(x => !!spec(x))
+    const favItems = catPool.filter(x => !!meta(x).star)
     $('#num-live').textContent = liveItems.length
     $('#num-fav').textContent = favItems.length
+    $('#filter-live').classList.toggle('active', liveOnly)
+    $('#filter-live').setAttribute('aria-pressed', String(liveOnly))
+    $('#filter-fav').classList.toggle('active', favOnly)
+    $('#filter-fav').setAttribute('aria-pressed', String(favOnly))
 
     const q = $('#query').value.trim().toLowerCase()
     const typeVal = filter
@@ -2069,15 +2290,14 @@ button.type-tag svg{opacity:.8}
     $('#search-kbd').hidden = !!q
 
     rows = all.filter(x => {
-      if (tab === 'live' && !spec(x)) return false
-      if (tab === 'fav' && !meta(x).star) return false
-      if (tab === 'recent' && !meta(x).time) return false
+      if (liveOnly && !spec(x)) return false
+      if (favOnly && !meta(x).star) return false
       if (typeVal && forItem(x).id !== typeVal) return false
       if (q && !(x.title + ' ' + x.base + ' ' + forItem(x).name).toLowerCase().includes(q)) return false
       return true
     })
 
-    const activeSort = tab === 'recent' ? 'recent' : sortMode
+    const activeSort = sortMode
     rows.sort((a, b) => {
       if (activeSort === 'recent') return (meta(b).time || 0) - (meta(a).time || 0) || a.title.localeCompare(b.title, 'zh')
       if (activeSort === 'version') return b.n - a.n || a.title.localeCompare(b.title, 'zh')
@@ -2085,9 +2305,10 @@ button.type-tag svg{opacity:.8}
       return Number(!!spec(b)) - Number(!!spec(a)) || Number(!!meta(b).star) - Number(!!meta(a).star) || b.n - a.n || a.title.localeCompare(b.title, 'zh')
     })
 
-    const hasFilter = !!q || !!typeVal
-    $('#filter-chip').hidden = !hasFilter
-    if (hasFilter) $('#filter-summary').textContent = `找到 ${rows.length} / ${all.length}`
+    const filterDims = (q ? 1 : 0) + (typeVal ? 1 : 0) + (liveOnly ? 1 : 0) + (favOnly ? 1 : 0)
+    const showFilterChip = !!q || filterDims >= 2
+    $('#filter-chip').hidden = !showFilterChip
+    if (showFilterChip) $('#filter-summary').textContent = `找到 ${rows.length} / ${all.length}`
 
     resizeObs.disconnect()
     const cards = $('#cards')
@@ -2097,15 +2318,14 @@ button.type-tag svg{opacity:.8}
     if (!rows.length) {
       let msg = '全局目录还没有活页。', btnText = '新建活页', btnId = 'empty-create'
       if (all.length) {
-        if (hasFilter) { msg = '没有符合当前筛选条件的活页。'; btnText = '清除筛选'; btnId = 'empty-reset' }
-        else if (tab === 'fav') { msg = '还没有收藏的活页。'; btnText = '查看全部活页'; btnId = 'empty-all' }
-        else if (tab === 'recent') { msg = '最近还没有打开过活页。'; btnText = '查看全部活页'; btnId = 'empty-all' }
-        else if (tab === 'live') { msg = '还没有动态数据活页。'; btnText = '新建活页'; btnId = 'empty-create' }
+        if (q || filterDims >= 2) { msg = '没有符合当前筛选条件的活页。'; btnText = '清除筛选'; btnId = 'empty-reset' }
+        else if (favOnly) { msg = '还没有收藏的活页。'; btnText = '查看全部活页'; btnId = 'empty-reset' }
+        else if (liveOnly) { msg = '还没有动态数据活页。'; btnText = '新建活页'; btnId = 'empty-create' }
+        else if (typeVal) { msg = '当前分类还没有活页。'; btnText = '查看全部活页'; btnId = 'empty-reset' }
       }
-      cards.innerHTML = `<div class="empty"><div class="empty-ico">${icon(hasFilter ? 'search' : 'folder', 24)}</div><p>${msg}</p><button type="button" id="${btnId}" class="${btnId === 'empty-create' ? 'btn-primary' : 'btn-outline'}">${btnText}</button></div>`
+      cards.innerHTML = `<div class="empty"><div class="empty-ico">${icon(filterDims ? 'search' : 'folder', 24)}</div><p>${msg}</p><button type="button" id="${btnId}" class="${btnId === 'empty-create' ? 'btn-primary' : 'btn-outline'}">${btnText}</button></div>`
       on('#empty-create', () => start())
-      on('#empty-reset', () => { $('#query').value = ''; filter = ''; render() })
-      on('#empty-all', () => switchTab('all'))
+      on('#empty-reset', resetFilters)
       return
     }
 
@@ -2121,7 +2341,10 @@ button.type-tag svg{opacity:.8}
           ${sp ? `<div class="cover-badges"><span class="live-badge"><i></i>${esc(sp.shortLabel)}</span></div>` : ''}
         </div>
         <div class="card-info">
-          <div class="card-title clip" title="${esc(a.title)}">${esc(a.title)}</div>
+          <div class="card-heading">
+            <div class="card-title clip" title="${esc(a.title)}">${esc(a.title)}</div>
+            ${creationLine(a)}
+          </div>
           <div class="card-meta">
 <button type="button" title="调整分类" class="type-tag adjust" style="--dot:${c.color}">${label(c)}</button>
             ${sp ? `<span class="row-live-pill">${esc(sp.shortLabel)}</span>` : ''}
@@ -2316,7 +2539,7 @@ button.type-tag svg{opacity:.8}
   })
 
   root.addEventListener('click', e => {
-    if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap')) closePopovers()
+    if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap') && !e.target.closest('.cat-more-wrap')) closePopovers()
   })
 
   async function start(edit = false, target = page, ver = version) {
@@ -2357,18 +2580,34 @@ button.type-tag svg{opacity:.8}
       await persistImport(item)
       if(signal.aborted)return
       local.unshift(item)
-      $('#query').value='';filter=''
-      if(!page)switchTab('all')
+      $('#query').value='';filter='';liveOnly=false;favOnly=false
+      if(!page)render()
       notify('已导入到当前浏览器（不写入全局目录）')
     } catch { if(!signal.aborted)notify('浏览器存储不可用或空间不足，未能导入') }
   }
 
-  function switchTab(next) {
-    tab = next
-    for (const k of ['all', 'live', 'recent', 'fav']) $('#tab-' + k).classList.toggle('chosen', k === next)
+  function resetFilters() {
+    $('#query').value = ''
+    filter = ''
+    liveOnly = false
+    favOnly = false
+    closePopovers()
     render()
   }
-  for (const k of ['all', 'live', 'recent', 'fav']) on('#tab-' + k, () => switchTab(k))
+  on('#filter-live', () => { liveOnly = !liveOnly; render() })
+  on('#filter-fav', () => { favOnly = !favOnly; render() })
+  on('#cat-more-btn', e => {
+    e.stopPropagation()
+    const pop = $('#cat-more-pop')
+    const willOpen = pop.hidden
+    closePopovers()
+    pop.hidden = !willOpen
+    $('#cat-more-btn').setAttribute('aria-expanded', String(willOpen))
+  })
+  const barResizeObs = new ResizeObserver(() => {
+    if (!page && catCap() !== lastInlineCap) catRow([...local, ...catalog])
+  })
+  barResizeObs.observe($('.lib-top'))
 
   function applyView(mode) {
     viewMode = mode
@@ -2386,13 +2625,13 @@ button.type-tag svg{opacity:.8}
   $('#query').oninput = render
   on('#clear-q', () => { $('#query').value = ''; $('#query').focus(); render() })
 
-  on('#reset-filter', () => { $('#query').value = ''; filter = ''; render() })
+  on('#reset-filter', resetFilters)
   on('#refresh', () => scan(true))
 
   // Keyboard shortcuts: '/' focuses search, 'Esc' closes popovers or returns from viewer
   const onKey = e => {if(dlg.open||el.hidden)return
     if (e.key === 'Escape') {
-      if (!$('#live-popover').hidden || !$('#more-menu').hidden) { closePopovers(); return }
+      if (!$('#live-popover').hidden || !$('#more-menu').hidden || !$('#cat-more-pop').hidden) { closePopovers(); return }
       if (page) { closeViewer(true); return }
       if ($('#query').value) { $('#query').value = ''; render(); return }
     }
@@ -2423,6 +2662,7 @@ button.type-tag svg{opacity:.8}
     life.abort()
     clearInterval(listTimer)
     resizeObs.disconnect()
+    barResizeObs.disconnect()
     themeObserver.disconnect()
     clearTimeout(toastTimer)
     root.replaceChildren()

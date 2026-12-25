@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 import {globalDir,listEntries,readHtml,readData,MAX_HTML_BYTES} from './store.mjs'
 import {changes,measure} from './changes.js'
-import {apply,registerStoreRoutes,API_PATHS} from './index.js'
+import {apply,parseSkillFile,registerStoreRoutes,API_PATHS} from './index.js'
 
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'lp-global-'))
 const wsA=path.join(root,'projectA'),wsB=path.join(root,'projectB'),storeDir=path.join(root,'shared-livepages'),dshHome=path.join(root,'custom-dsh-home')
@@ -36,6 +36,11 @@ fs.writeFileSync(draftA,'<html><title>跨项目</title><body>v1</body></html>')
 assert.equal(cmd(wsA,'create','作品','测试.tmp').version,1)
 assert.ok(fs.existsSync(path.join(storeDir,'作品.v1.livepage.html')))
 assert.ok(!fs.existsSync(path.join(wsA,'livepages')))
+const firstFile=path.join(storeDir,'作品.v1.livepage.html')
+const birth=Math.trunc(fs.statSync(firstFile).birthtimeMs)||undefined
+const firstCreated=()=>listEntries(storeDir).find(r=>r.name==='作品.v1.livepage.html').createdAt
+assert.equal(firstCreated(),birth)
+
 
 const draftB=path.join(wsB,'draft2.tmp')
 fs.writeFileSync(draftB,'<html><title>跨项目</title><body>v2</body></html>')
@@ -73,6 +78,11 @@ assert.match(failCmd(wsB,'restore',conflictId),/同名/)
 const conflictRev2=cmd(wsB,'inspect','冲突品').revision
 cmd(wsB,'delete','冲突品',conflictRev2,'--confirmed')
 assert.equal(cmd(wsA,'restore',id).restored.length,2)
+assert.equal(firstCreated(),birth,'adding V2 and recycling/restoring leaves the V1 date intact')
+assert.equal(listEntries(storeDir).find(r=>r.name==='作品.v2.livepage.html').createdAt,undefined)
+fs.utimesSync(firstFile,new Date('2031-01-01'),new Date('2031-01-01'))
+assert.equal(firstCreated(),birth,'mtime is never the creation date')
+
 
 // Bundled sample works with create/update from any cwd.
 const sampleHtml=fs.readFileSync(new URL('./sample/工作统计.v1.livepage.html',import.meta.url))
@@ -167,6 +177,7 @@ try{
  const listRes=await call('list',{headers:ok})
  assert.equal(listRes.status,200)
  assert.equal(listRes.body.ok,true)
+ assert.equal(listRes.body.entries.find(e=>e.name==='作品.v1.livepage.html').createdAt,birth)
  assert.equal(listRes.body.dir,path.resolve(storeDir))
  assert.ok(!listRes.body.entries.some(e=>e.name.endsWith('.json')))
 
@@ -193,12 +204,25 @@ try{
  else process.env.LIVEPAGE_DIR=prevEnvDir
 }
 
-// Full plugin apply registers projections, skill and web routes.
+// Skill frontmatter parsing supports both LF and CRLF line endings.
 {
- let routeCount=0
+ const lf=parseSkillFile('---\nname: livepage\ndescription: 示例描述\n---\n\n# 标题\n正文\n')
+ const crlf=parseSkillFile('---\r\nname: livepage\r\ndescription: "示例描述"\r\n---\r\n\r\n# 标题\r\n正文\r\n')
+ assert.equal(lf.description,'示例描述')
+ assert.equal(lf.content,'# 标题\n正文')
+ assert.equal(crlf.description,'示例描述')
+ assert.equal(crlf.content,'# 标题\r\n正文')
+}
+
+// Full plugin apply registers projections, bundled skill provider (rank 600) and web routes.
+{
+ let routeCount=0,registeredProvider=null
  const ctx={
   sessionProjections:{register:p=>{assert.equal(p,changes)}},
-  skills:{register:s=>{assert.equal(s.name,'livepage');assert.ok(s.content.startsWith('\n# 活页'))}},
+  skills:{
+   registerProvider:factory=>{registeredProvider=factory({signal:new AbortController().signal,invalidate:()=>{}});return()=>{}},
+   register:()=>{throw Error('should prefer registerProvider when available')},
+  },
   inject:(deps,fn)=>{assert.deepEqual(deps,['webServer','connection']);fn({
    connection:{requestRejection:()=>401},
    webServer:{register:r=>{routeCount++;return()=>{}}},
@@ -207,13 +231,38 @@ try{
  }
  await apply(ctx)
  assert.equal(routeCount,12)
+ assert.equal(registeredProvider.name,'dsh-livepage')
+ const list=await registeredProvider.list({})
+ assert.equal(list.length,1)
+ assert.equal(list[0].name,'livepage')
+ assert.equal(list[0].rank,600)
+ assert.equal(list[0].source,'bundled')
+ assert.equal(list[0].provider,'dsh-livepage')
+ assert.deepEqual(list[0].invocation,{modelInvocable:true,userInvocable:true})
+ const loaded=await registeredProvider.get(list[0],{})
+ assert.equal(loaded.name,'livepage')
+ assert.ok(loaded.content.startsWith('# 活页'))
 }
 
-// Line-count projection accuracy, doc/file/session dimensions, retention and privacy.
+// Legacy host fallback: when registerProvider is absent, falls back to skills.register.
+{
+ let legacySkill=null
+ await apply({
+  sessionProjections:{register:p=>{assert.equal(p,changes)}},
+  skills:{register:s=>{legacySkill=s}},
+  inject:()=>{},
+ })
+ assert.equal(legacySkill.name,'livepage')
+ assert.ok(legacySkill.content.startsWith('# 活页'))
+}
+
+// Line-count projection accuracy, reference stability, doc/file/session dimensions, retention and privacy.
 assert.deepEqual(measure('a\nb\nc\nd\ne\nf','a\nB\nC\nz\nd\nf'),{added:1,modified:2,deleted:1,skipped:0})
 assert.deepEqual(measure('a\nb\nc','b\nc\nd'),{added:1,modified:0,deleted:1,skipped:0})
 assert.deepEqual(measure('a\r\nb\r\n','a\nb\n'),{added:0,modified:0,deleted:0,skipped:0})
 let st=changes.init()
+assert.equal(changes.apply(st,{type:'turn/end',data:{}}),st,'turn/end with empty pending must return same state reference')
+const view0=changes.wire.view(st)
 function applyEvent(type,data,time=Date.now(),surfaceOp='append'){
  st=changes.apply(st,{type,data,time,surfaceOp})
  changes.stateSchema.parse(st)
@@ -222,7 +271,12 @@ const baseTime=Date.now()
 const callEv={callId:'w',name:'write',arguments:JSON.stringify({filePath:'docs/secret-plan.md',content:'abc\nsecond\n'})}
 const createEv={message:{source:{callId:'w'}},meta:{operation:'create',diffs:[]}}
 applyEvent('tool/call',callEv,baseTime)
+assert.equal(changes.wire.view(st),view0,'internal pending change must preserve wire.view reference')
 applyEvent('tool/result',createEv,baseTime)
+const view1=changes.wire.view(st)
+assert.notEqual(view1,view0,'days change must produce a new wire.view reference')
+applyEvent('turn/end',{},baseTime)
+assert.equal(changes.wire.view(st),view1,'turn/end clearing pending must preserve wire.view reference')
 applyEvent('tool/result',createEv,baseTime,'replace')
 applyEvent('tool/call',callEv,baseTime)
 applyEvent('tool/result',{...createEv,error:{code:'failed'}},baseTime)

@@ -10,7 +10,7 @@ const fs = require('node:fs'), assert = require('node:assert/strict')
     await p.route('https://livepage-test.invalid/**', async r => { interceptedNavigation++; await r.abort() })
     await p.route('http://localhost/', r => r.fulfill({ contentType: 'text/html', body: '<div id="app" style="height:800px"></div>' }))
     await p.goto('http://localhost/')
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/./client.js', 'utf8')
     await p.addScriptTag({ content: code.slice(code.indexOf('const sampleHTML='), code.lastIndexOf('return {inject:')) })
     await p.evaluate(() => {
       const html = (title, declaration, script, extra = '') => '<!doctype html><html><title>' + title + '</title><body><div id="out">none</div>' + extra + (declaration ? '<script id="livepage" type="application/json">' + JSON.stringify(declaration) + '</script>' : '') + '<script>' + script + '</script></body></html>'

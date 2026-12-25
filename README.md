@@ -4,14 +4,14 @@
 
 Turn your ideas into tools you can use anytime. Describe what you need in chat to create your own LivePage. Whether it’s a project dashboard, a daily sales report, an interactive chart, or a handy everyday tool, you can open it anytime, customize it as you go, keep it up to date, and share it with colleagues in one click.
 
-## 安装 0.7.0-alpha.4
+## 安装 0.7.0-alpha.5
 
-[下载安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.4/dsh-livepage-0.7.0-alpha.4.tgz)，在下载目录运行下方命令。
+[下载安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.5/dsh-livepage-0.7.0-alpha.5.tgz)，在下载目录运行下方命令。
 
 面向 DSH Web 0.2.0-rc.2 与 0.2.2-rc.5。使用 Node.js 22.19 和 pnpm。安装后需重启对应的 DSH Web（同时加载新版宿主 `index.js` 路由与客户端 `client.js`）。
 
 ```sh
-dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.4.tgz
+dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.5.tgz
 ```
 
 ## 存储模型：一个全局目录，不按项目选择
@@ -62,7 +62,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 
 ## 宿主只读接口与安全边界
 
-`plugin/index.js` 在宿主 `webServer` 上注册了三个**只读 GET** 接口，供浏览器读取全局目录（不再借用某个工作区会话的 `workspaceFiles`）：
+`index.js` 在宿主 `webServer` 上注册了三个**只读 GET** 接口，供浏览器读取全局目录（不再借用某个工作区会话的 `workspaceFiles`）：
 
 - `GET /livepage-api/list`：返回全局目录路径和符合命名规则的 HTML 版本元数据。
 - `GET /livepage-api/file?name=<file>`：读取指定 `<名称>.v<N>.livepage.html`（≤10 MiB（10,485,760 字节））。
@@ -93,10 +93,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 npm ci --ignore-scripts
 node start.cjs
 node test.mjs
-node scan-test.cjs
-node sample-name-test.cjs
-node auto-update-test.cjs
-node share-test.mjs
+for f in *-test.cjs *-test.mjs; do node "$f" || exit 1; done
 npm pack
 ```
 

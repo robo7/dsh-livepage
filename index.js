@@ -69,9 +69,52 @@ export function registerStoreRoutes(webCtx) {
   }
 }
 
+const BUNDLED_SKILL_RANK = 600
+const DEFAULT_SKILL_DESCRIPTION = '管理活页 · 全局存储、创建、修改、回收、恢复与动态数据订阅'
+
+export function parseSkillFile(raw) {
+  const text = String(raw || '').replace(/^\uFEFF/u, '')
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(text)
+  if (!frontmatter) return { description: DEFAULT_SKILL_DESCRIPTION, content: text.trim() }
+  const descLine = frontmatter[1].split(/\r?\n/u).find(line => /^\s*description\s*:/u.test(line))
+  const parsedDesc = descLine
+    ? descLine.replace(/^\s*description\s*:\s*/u, '').trim().replace(/^(['"])([\s\S]*)\1$/u, '$2').trim()
+    : ''
+  return {
+    description: parsedDesc || DEFAULT_SKILL_DESCRIPTION,
+    content: text.slice(frontmatter[0].length).trim(),
+  }
+}
+
 export async function apply(ctx) {
   await ctx.sessionProjections.register(changes)
-  const path = fileURLToPath(new URL('./SKILL.md', import.meta.url))
-  ctx.skills.register({ name: 'livepage', description: '管理活页 · 全局存储、创建、修改、回收、恢复与动态数据订阅', source: 'bundled', path, resourceBase: { kind: 'directory', path: fileURLToPath(new URL('.', import.meta.url)) }, content: readFileSync(path, 'utf8').split('---\n').slice(2).join('---\n') })
+  const skillPath = fileURLToPath(new URL('./SKILL.md', import.meta.url))
+  const resourceBase = { kind: 'directory', path: fileURLToPath(new URL('.', import.meta.url)) }
+  const parsed = parseSkillFile(readFileSync(skillPath, 'utf8'))
+  if (typeof ctx.skills.registerProvider === 'function') {
+    const providerName = 'dsh-livepage'
+    const summary = {
+      name: 'livepage',
+      description: parsed.description,
+      invocation: { modelInvocable: true, userInvocable: true },
+      source: 'bundled',
+      provider: providerName,
+      path: skillPath,
+      resourceBase,
+    }
+    ctx.skills.registerProvider(() => ({
+      name: providerName,
+      async list() {
+        return [{ ...summary, rank: BUNDLED_SKILL_RANK, locator: skillPath }]
+      },
+      async get(candidate) {
+        if (candidate?.name !== 'livepage') return undefined
+        const latest = parseSkillFile(readFileSync(skillPath, 'utf8'))
+        return { ...summary, description: latest.description, content: latest.content }
+      },
+    }))
+  } else {
+    ctx.skills.register({ name: 'livepage', description: parsed.description, source: 'bundled', path: skillPath, resourceBase, content: parsed.content })
+  }
   ctx.inject(['webServer', 'connection'], webCtx => { registerStoreRoutes(webCtx); const shares=registerShareRoutes(webCtx); registerRecycleRoutes(webCtx,{shares}) })
 }

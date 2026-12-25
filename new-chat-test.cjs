@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const code=fs.readFileSync(__dirname+'/client.base','utf8')
+const code=fs.readFileSync(__dirname+'/./client.base','utf8')
 const {livepageWorkspace,newChat}=new Function(code.slice(code.indexOf('// Match DSH'))+'\nreturn {livepageWorkspace,newChat}')()
 const signal=new AbortController().signal
 const a={workspaceId:'a',sessionIds:['sa'],createdAt:'2026-12-21T00:00:00Z'},b={workspaceId:'b',sessionIds:['sb'],createdAt:'2026-12-22T00:00:00Z'}

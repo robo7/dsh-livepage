@@ -1,15 +1,16 @@
 window.__ModuleLoader__.load({id:'dsh-livepage',factory:require=>{
 const R=require('react'), h=R.createElement
+function Panel({mountPanel}){
+ const node=R.useRef(null)
+ R.useEffect(()=>mountPanel(node.current),[mountPanel])
+ return h('div',{ref:node,style:{height:'100%',width:'100%',overflow:'auto',minHeight:0}})
+}
+// Use the same green as the LivePage brand mark and honor the host sidebar's requested icon size.
+const Icon=({size=18}={})=>h('svg',{viewBox:'0 0 192 192',width:size,height:size,fill:'#00BF94','aria-hidden':true},
+  h('path',{d:'M12 51Q47 54 65 78Q47 124 45 178Q36 149 12 138Z M48 182C66 73 108 25 178 10V107C121 108 76 138 48 182Z M51 183Q100 150 149 148L142 180Q93 171 51 183Z'}))
 function apply(ctx){
- function Panel(){
-  const node=R.useRef(null)
-  R.useEffect(()=>mount(node.current,ctx),[])
-  return h('div',{ref:node,style:{height:'100%',width:'100%',overflow:'auto',minHeight:0}})
- }
- // Use the same green as the LivePage brand mark in the 18px sidebar.
- const Icon=()=>h('svg',{viewBox:'0 0 192 192',width:18,height:18,fill:'#00BF94','aria-hidden':true},
-   h('path',{d:'M12 51Q47 54 65 78Q47 124 45 178Q36 149 12 138Z M48 182C66 73 108 25 178 10V107C121 108 76 138 48 182Z M51 183Q100 150 149 148L142 180Q93 171 51 183Z'}))
- ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'livepage'},Panel))
+ const mountPanel=el=>mount(el,ctx)
+ ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'livepage',inject:()=>({mountPanel})},Panel))
  ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:'livepage',order:15,label:()=> '活页'},Icon))
 }
 // Match DSH's new-conversation workspace policy, but create a fresh Session so

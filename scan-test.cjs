@@ -21,7 +21,7 @@ async function waitFrameText(p, selector, expected) {
     const p = await browser.newPage()
     await p.route('http://localhost/', r => r.fulfill({ contentType: 'text/html', body: '<div id="app" style="height:800px"></div>' }))
     await p.goto('http://localhost/')
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/./client.js', 'utf8')
     await p.addScriptTag({ content: code.slice(code.indexOf('const sampleHTML='), code.lastIndexOf('return {inject:')) })
 
     const checks = await p.evaluate(async () => {
@@ -31,6 +31,7 @@ async function waitFrameText(p, selector, expected) {
 
       const html = (title, body = '') => `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body>${body}</body></html>`
       const jsonPage = `<!doctype html><html><head><title>跨项目数据</title></head><body><div id="out">none</div><script id="livepage" type="application/json">{"v":1,"source":"json"}<\/script><script>window.LivePage.subscribe(d=>{document.querySelector('#out').textContent=JSON.stringify(d)})<\/script></body></html>`
+      let firstStamp = Date.parse('2025-04-08T12:34:56Z')
       const store = new Map([
         ['Alpha周报.v1.livepage.html', html('Alpha周报', 'a1')],
         ['Beta报表.v1.livepage.html', html('Beta报表', 'b1')],
@@ -48,7 +49,7 @@ async function waitFrameText(p, selector, expected) {
           else {
             const entries = [...store.keys()].filter(n => FILE_RE.test(n)).map(name => {
               const m = name.match(FILE_RE)
-              return { name, base: m[1], n: +m[2], size: enc.encode(store.get(name)).length }
+              return { name, base: m[1], n: +m[2], size: enc.encode(store.get(name)).length, createdAt: name==='Alpha周报.v1.livepage.html'?firstStamp:(+m[2]>1?firstStamp+86400000:undefined) }
             })
             entries.push({ name: '超大文件.v1.livepage.html', base: '超大文件', n: 1, size: 10*1024*1024+1 })
             payload = { ok: true, dir: '/Users/test/.dsh/livepages', entries }
@@ -94,13 +95,24 @@ async function waitFrameText(p, selector, expected) {
       eq('cards from multiple project names shown together', titles().includes('Alpha周报') && titles().includes('Beta报表') && titles().includes('工作统计') && titles().includes('活页使用指南'))
       eq('create and import enabled without workspace', !$('#create').disabled && !$('#import').disabled)
       eq('import icon points into tray', $('#import svg path').getAttribute('d').startsWith('M12 4v11.5'))
-      eq('export icon unchanged', $('#menu-export svg path').getAttribute('d').startsWith('M12 4v11.5'))
       let capturedPrompt
       window.newChat=async (_ctx,_workspace,prompt)=>{ capturedPrompt=prompt }
       $('#create').click()
       await tick(30)
       eq('create prefills only the skill and requested text with trailing space', capturedPrompt==='/livepage 我想创建一个活页，关于 ')
 
+      const article = name => $$('.card').find(c => c.querySelector('.card-title').textContent === name)
+      const cardTime = name => article(name)?.querySelector('.card-created time')?.dateTime
+      eq('V1 birth stamp shown as a machine-readable local date', cardTime('Alpha周报') === new Date(firstStamp).toISOString() && /创建时间 \d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(article('Alpha周报').querySelector('.card-created').textContent))
+      eq('old hosts do not acquire a fake date', article('Beta报表').querySelector('.card-created').textContent==='创建时间 未记录')
+      eq('bundled sample dates are stable', cardTime('工作统计')==='2026-12-24T03:45:03.637Z' && cardTime('活页使用指南')==='2026-12-24T06:02:19.418Z')
+      $('#view-list').click()
+      eq('creation stamp visible in row view', $('#cards').classList.contains('rows') && article('Alpha周报').querySelector('.card-created time').getBoundingClientRect().width>0)
+      $('#view-grid').click()
+      firstStamp+=60000
+      for (const fn of timers5s) fn()
+      await tick(120)
+      eq('date-only change reaches the card without a manual refresh', cardTime('Alpha周报')===new Date(firstStamp).toISOString())
       const alphaIframe = $$('.card').find(c => c.querySelector('.card-title').textContent === 'Alpha周报').querySelector('iframe')
       failList = true
       $('#refresh').click()
@@ -149,6 +161,7 @@ async function waitFrameText(p, selector, expected) {
           store.set('Alpha周报.v2.livepage.html', html('Alpha周报V2', 'a2'))
           $('#refresh').click()
           await tick(120)
+          const stableCreation=cardTime('Alpha周报V2')===new Date(firstStamp).toISOString()
           $$('.card').find(c => c.querySelector('.card-title').textContent === 'Alpha周报V2').click()
           await tick(80)
           const sel = $('#versions')
@@ -157,6 +170,7 @@ async function waitFrameText(p, selector, expected) {
           sel.dispatchEvent(new Event('change'))
           await tick(150)
           return [
+            { label: 'a new version keeps the original work creation time', ok: stableCreation },
             { label: 'version dropdown shows V2 and V1', ok: twoVersions },
             { label: 'switching to V1 loads historical HTML from global API', ok: $('#title').textContent === 'Alpha周报' && !$('#history-banner').hidden },
           ]
@@ -174,6 +188,17 @@ async function waitFrameText(p, selector, expected) {
     assert((await p.evaluate(() => window.__t.getDataCalls())) > beforeRetry, 'manual retry fetched global data again')
 
     for (const c of await p.evaluate(() => window.__t.testVersions())) checks.push(c)
+
+    // Open the real More menu and export the selected historical version.
+    await p.locator('#more-btn').click()
+    const exportButton = p.getByRole('button', { name: '导出 HTML', exact: true })
+    await exportButton.waitFor({ state: 'visible' })
+    const exportPath = await exportButton.locator('svg path').getAttribute('d')
+    const importPath = await p.locator('#import svg path').getAttribute('d')
+    checks.push({ label: 'export arrow points out of the tray; import still points into it', ok: exportPath.startsWith('M12 15.5V4') && importPath.startsWith('M12 4v11.5') })
+    const [download] = await Promise.all([p.waitForEvent('download'), exportButton.click()])
+    const content = fs.readFileSync(await download.path(), 'utf8')
+    checks.push({ label: 'export retains the selected HTML filename and contents', ok: download.suggestedFilename() === 'Alpha周报.v1.livepage.html' && content === '<!doctype html><html><head><meta charset="utf-8"><title>Alpha周报</title></head><body>a1-updated-longer</body></html>' })
 
     for (const c of checks) assert(c.ok, 'FAILED: ' + c.label)
     console.log('OK', checks.length + 3, 'global scan, auto-refresh, JSON subscription and version assertions')

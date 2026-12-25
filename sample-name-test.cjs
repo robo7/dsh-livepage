@@ -6,7 +6,7 @@ const { chromium } = loadPlaywright()
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/./client.js', 'utf8')
     for (const mode of ['fresh', 'global-existing', 'legacy-migration', 'hidden', 'legacy-hidden', 'old-default', 'existing-example', 'docs-in-use', 'manual-docs', 'deleted-after-upgrade']) {
       const p = await browser.newPage()
       try {
@@ -96,14 +96,14 @@ const { chromium } = loadPlaywright()
         if(mode!=='deleted-after-upgrade'){
           await category.click()
           assert.equal(await cards.count(),expected==='示例活页'?2:1,'actual category filter includes guide and work stats')
-          await p.locator('#categories button').filter({hasText:'全部分类'}).click()
+          await p.locator('#categories button[data-cat=""]').click()
         }
         if(mode==='old-default'||mode==='existing-example')assert.equal(await p.locator('#categories button').filter({hasText:'文档统计'}).count(),0,'unused old default retired')
         if(mode==='docs-in-use'){
           await p.locator('#categories button').filter({hasText:'文档统计'}).click()
           assert.equal(await cards.count(),1)
           assert.equal(await p.locator('.card-title').innerText(),'其他工作文档')
-          await p.locator('#categories button').filter({hasText:'全部分类'}).click()
+          await p.locator('#categories button[data-cat=""]').click()
         }
         if(mode==='existing-example'){
           const migrated=await p.evaluate(()=>JSON.parse(localStorage.getItem('livepage:v1:'+location.origin+':categories:global')))
@@ -153,6 +153,8 @@ const { chromium } = loadPlaywright()
           await guideDetail.locator('.ring-val', { hasText: '25:00' }).waitFor({ timeout: 4000 })
           await guideDetail.locator('#scene-chips button', { hasText: '方案评审打分' }).evaluate(el => el.click())
           await guideDetail.locator('#cmd-output', { hasText: '方案评审打分器' }).waitFor({ timeout: 4000 })
+          await guideDetail.locator('#inspo-grid .inspo', { hasText: '代码库架构讲解' }).evaluate(el => el.click())
+          assert.equal(await guideDetail.locator('#cmd-output').innerText(), '/livepage 制作一个讲解页面，说明这个代码库的整体架构是如何运作的')
           await guideDetail.locator('#studio-copy').evaluate(el => el.click())
           await guideDetail.locator('#studio-copy', { hasText: /已复制|已选中/ }).waitFor({ timeout: 4000 })
           // Hide single sample and verify it stays hidden until restored in category manager.

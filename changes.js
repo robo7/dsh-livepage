@@ -74,6 +74,16 @@ export function measure(oldText,newText){
   return out
 }
 
+const viewCache=new WeakMap()
+function viewDays(state){
+  let cached=viewCache.get(state.days)
+  if(!cached){
+    cached={days:state.days}
+    viewCache.set(state.days,cached)
+  }
+  return cached
+}
+
 export const changes={
   key:'livepageLines',stateVersion:2,
   stateSchema:z.object({
@@ -84,7 +94,7 @@ export const changes={
   init:()=>({days:{},filesByDay:{},pending:{}}),
   apply(state,event){
     const data=event.data
-    if(event.type==='turn/end')return {...state,pending:{}}
+    if(event.type==='turn/end')return Object.keys(state.pending).length?{...state,pending:{}}:state
     if(event.type==='tool/call'&&typeof data?.callId==='string'){
       try{
         const args=typeof data.arguments==='string'?JSON.parse(data.arguments):data.arguments
@@ -173,5 +183,5 @@ export const changes={
     }
     return {days:history,filesByDay,pending}
   },
-  wire:{viewSchema:z.object({days}),view:state=>({days:state.days}),summary:true}
+  wire:{viewSchema:z.object({days}),view:viewDays,summary:true}
 }
