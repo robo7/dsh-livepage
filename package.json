@@ -2,6 +2,22 @@
   "name": "dsh-livepage",
   "version": "0.7.0-alpha.5",
   "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
+  "homepage": "https://github.com/robo7/dsh-livepage#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robo7/dsh-livepage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/robo7/dsh-livepage/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "livepage",
+    "活页"
+  ],
   "type": "module",
   "main": "./index.js",
   "exports": {

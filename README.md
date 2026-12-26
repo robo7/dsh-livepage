@@ -6,13 +6,19 @@ Turn your ideas into tools you can use anytime. Describe what you need in chat t
 
 ## 安装 0.7.0-alpha.5
 
-[下载安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.5/dsh-livepage-0.7.0-alpha.5.tgz)，在下载目录运行下方命令。
+推荐从 npm 安装：
 
-面向 DSH Web 0.2.0-rc.2 与 0.2.2-rc.5。使用 Node.js 22.19 和 pnpm。安装后需重启对应的 DSH Web（同时加载新版宿主 `index.js` 路由与客户端 `client.js`）。
+```sh
+dsh plugin --profile web add dsh-livepage
+```
+
+也可以[下载安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.5/dsh-livepage-0.7.0-alpha.5.tgz)，在下载目录运行：
 
 ```sh
 dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.5.tgz
 ```
+
+面向 DSH Web 0.2.0-rc.2 与 0.2.2-rc.5。使用 Node.js 22.19 和 pnpm。安装后需重启对应的 DSH Web（同时加载新版宿主 `index.js` 路由与客户端 `client.js`）。
 
 ## 存储模型：一个全局目录，不按项目选择
 
