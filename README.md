@@ -7,16 +7,15 @@ Turn your ideas into tools you can use anytime.</p>
 
 在对话里描述需求，生成一张能点击、能更新的页面。今天做的项目看板，明天从侧栏打开就能接着用。想加筛选、换图表，回到对话里说一句，旧版本也会保留。
 
-<table>
-<tr>
-<td width="50%"><img src="docs/images/progress.png" alt="电子投保系统项目看板，三个模块，总进度 65%"></td>
-<td width="50%"><img src="docs/images/daily.png" alt="寿险团队业绩日报，展示保费、承保件数和七日趋势"></td>
-</tr>
-<tr>
-<td><strong>项目进度</strong>　点击模块，更新完成比例。</td>
-<td><strong>业绩日报</strong>　模拟承保，观察目标达成率。</td>
-</tr>
-</table>
+<sub>界面预览 · 0.7.0-alpha.8 开发版，使用模拟数据。工作统计与活页灵感中心为内置示例，其余四张为演示作品。</sub>
+
+**活页库**　从侧栏打开所有作品，按分类、收藏或关键词找到想用的那一张。
+
+![活页库全景，包含搜索、分类、回收站、导入、新建和六张活页卡片](docs/images/library.png)
+
+**打开一张活页**　以经营月报为例，左侧是日期和机构筛选，右侧展示目标达成率、每日业绩和机构排名。顶部可以切换历史版本、预览手机布局、分享或继续修改。
+
+![华南区经营月报完整工作区，包含版本选择、预览、分享和修改工具栏](docs/images/workspace.png)
 
 <details>
 <summary>English · Quick start</summary>
@@ -65,16 +64,9 @@ dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.5.tgz
 /livepage 给「发版检查板」增加负责人和截止日期，支持只看未完成项，保留原来的任务。
 ```
 
-<details>
-<summary>查看检查板示例</summary>
-
-<img src="docs/images/board.png" width="600" alt="发版检查板示例，三项任务已完成一项">
-
-</details>
-
 ## 使用示例
 
-下列指令可以直接复制到会话中。截图来自内置演示，使用模拟数据，实际生成的布局会随模型和输入变化。
+下列指令可以直接复制到会话中。实际生成的布局会随模型和输入变化。
 
 ### 跟进项目进度
 
@@ -117,7 +109,7 @@ dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.5.tgz
 
 ### 从会话整理工作汇报
 
-在「工作统计」中打开「工作汇报」，按周或按月整理会话。可以删改预选摘录，核对目标模型后再确认发送，也可以直接在本地编写。周报和月报分别保存草稿。
+在「工作统计」中打开「工作汇报」，按周或按月整理会话。可以删改预选摘录，核对目标模型后再确认发送，也可以直接在本地编写。周报和月报分别保存草稿，也可以将汇报另存为活页。
 
 <details>
 <summary>查看工作月报截图（模拟会话与模型）</summary>
