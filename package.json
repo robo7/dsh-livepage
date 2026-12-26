@@ -1,6 +1,6 @@
 {
   "name": "dsh-livepage",
-  "version": "0.7.0-alpha.5",
+  "version": "0.7.0-alpha.9",
   "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
   "homepage": "https://github.com/robo7/dsh-livepage#readme",
   "repository": {
@@ -47,7 +47,7 @@
     }
   },
   "engines": {
-    "dsh": "0.2.0-rc.2 || 0.2.2-rc.5",
+    "dsh": "0.2.0-rc.2 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.2.3-alpha.3 || 0.2.3-alpha.4 || 0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1 || 0.4.0-alpha.2",
     "node": ">=22.13"
   },
   "dependencies": {
@@ -66,6 +66,8 @@
     "limits.json",
     "share.mjs",
     "recycle.mjs",
+    "weekly.mjs",
+    "web-auth.mjs",
     "share-view.mjs",
     "share-view-schema.json",
     "icon.svg"
@@ -74,5 +76,10 @@
     "diff",
     "zod"
   ],
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "scripts": {
+    "build": "node start.cjs",
+    "test": "node test.mjs && node new-chat-test.cjs && node weekly-test.mjs && node web-auth-test.mjs",
+    "test:browser": "node scan-test.cjs && node sample-name-test.cjs && node weekly-browser.cjs && node auto-update-test.cjs && node source-view-test.cjs && node share-test.mjs && node recycle-test.mjs && node purge-test.mjs && node import-size-test.cjs"
+  }
 }

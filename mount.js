@@ -8,6 +8,7 @@ function mount(el, ctx) {
 
   const icons = {downCat:'M6 9l6 6 6-6',manage:'M3 7h6m4 0h8M3 17h10m4 0h4M9 4v6m8 4v6',
     add: 'M12 4.5v15M4.5 12h15',
+    document: 'M5 3h9l5 5v13H5zM14 3v6h5M9 12h6M9 16h4',
     folder: 'M2.5 6.5a2 2 0 0 1 2-2h5.2l1.8 2.4h8a2 2 0 0 1 2 2v8.6a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z',
     up: 'M12 15.5V4m-4.5 4.5L12 4l4.5 4.5M4 15.5v3a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-3',
     down: 'M12 4v11.5m-4.5-4.5L12 15.5l4.5-4.5M4 15.5v3a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-3',
@@ -31,7 +32,8 @@ function mount(el, ctx) {
     alert: 'M12 3.5 21 19.5H3zM12 9.5v4.5M12 16.8h.01',
     history: 'M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4.5v4.2h4.2M12 8v4.2l2.8 1.8',
     share: 'M8 12l8-5m-8 5 8 5M8 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0m0 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-    plug: 'M9 3v4M15 3v4M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0zM12 16v5'
+    plug: 'M9 3v4M15 3v4M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0zM12 16v5',
+    code: 'M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15'
   }
   const icon = (n, w = 16) =>
     `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[n] || ''}"/></svg>`
@@ -55,52 +57,56 @@ function mount(el, ctx) {
       font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       color: var(--ink);
       background: var(--bg);
-      --bg: #f6f7f9;
+      --bg: #f4f7f9;
       --surface: #ffffff;
-      --surface-2: #f1f3f7;
-      --ink: #141923;
-      --sub: #556074;
-      --muted: #727e92;
-      --border: #e2e6ee;
-      --border-strong: #cdd4e0;
-      --blue: #2e60e5;
-      --blue-hover: #214fc9;
-      --blue-soft: #edf2fe;
-      --jade: #09816a;
-      --jade-soft: #e6f5f1;
-      --jade-border: #b3e1d6;
-      --amber: #9f5207;
-      --amber-soft: #fef5e6;
-      --amber-border: #f3ce88;
+      --surface-2: #edf2f6;
+      --ink: #132433;
+      --sub: #4a5f72;
+      --muted: #6c8092;
+      --border: #dce5ec;
+      --border-strong: #c5d3de;
+      --blue: #067b68;
+      --blue-hover: #056354;
+      --blue-soft: #e3f5ef;
+      --jade: #067b68;
+      --jade-soft: #e3f5ef;
+      --jade-border: #a9decb;
+      --ocean: #036c9c;
+      --ocean-soft: #e3f4fc;
+      --amber: #9b5408;
+      --amber-soft: #fef6e8;
+      --amber-border: #f0cf95;
       --danger: #c72c3b;
       --danger-soft: #fdf0f1;
-      --shadow-sm: 0 1px 2px rgba(17, 25, 40, .05);
-      --shadow-md: 0 8px 24px -6px rgba(17, 32, 68, .12), 0 2px 6px -2px rgba(17, 32, 68, .05);
-      --shadow-pop: 0 14px 36px -8px rgba(15, 23, 42, .18), 0 0 0 1px var(--border);
+      --shadow-sm: 0 1px 2px rgba(15, 32, 48, .05);
+      --shadow-md: 0 8px 24px -6px rgba(15, 32, 48, .12), 0 2px 6px -2px rgba(15, 32, 48, .05);
+      --shadow-pop: 0 14px 36px -8px rgba(12, 24, 38, .18), 0 0 0 1px var(--border);
     }
     :host([data-night]) {
-      --bg: #15171c;
-      --surface: #1e2128;
-      --surface-2: #272b35;
-      --ink: #eef1f6;
-      --sub: #a5afc2;
-      --muted: #808b9f;
-      --border: #2f3441;
-      --border-strong: #41485a;
-      --blue: #6490ff;
-      --blue-hover: #7ca2ff;
-      --blue-soft: rgba(100, 144, 255, .15);
-      --jade: #38cba9;
-      --jade-soft: rgba(56, 203, 169, .14);
-      --jade-border: rgba(56, 203, 169, .34);
+      --bg: #10151c;
+      --surface: #171e27;
+      --surface-2: #202935;
+      --ink: #ecf2f8;
+      --sub: #a5b5c6;
+      --muted: #7d8fa2;
+      --border: #283443;
+      --border-strong: #39485b;
+      --blue: #20b496;
+      --blue-hover: #2bc9aa;
+      --blue-soft: rgba(32, 180, 150, .15);
+      --jade: #20b496;
+      --jade-soft: rgba(32, 180, 150, .15);
+      --jade-border: rgba(32, 180, 150, .36);
+      --ocean: #45b3e5;
+      --ocean-soft: rgba(69, 179, 229, .15);
       --amber: #f4b65b;
       --amber-soft: rgba(244, 182, 91, .14);
       --amber-border: rgba(244, 182, 91, .34);
       --danger: #f5737f;
       --danger-soft: rgba(245, 115, 127, .14);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .24);
-      --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, .42);
-      --shadow-pop: 0 16px 38px -8px rgba(0, 0, 0, .55), 0 0 0 1px var(--border);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+      --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, .45);
+      --shadow-pop: 0 16px 38px -8px rgba(0, 0, 0, .58), 0 0 0 1px var(--border);
     }
     * { box-sizing: border-box; }
     button, input, select { font: inherit; color: inherit; }
@@ -154,6 +160,13 @@ function mount(el, ctx) {
       box-shadow: var(--shadow-sm);
     }
     .btn-outline:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+    .btn-outline.active,
+    .btn-outline.active:hover:not(:disabled) {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+      font-weight: 600;
+    }
     .btn-icon { padding: 7px; color: var(--sub); }
     .btn-icon:hover:not(:disabled) { color: var(--ink); }
     .btn-xs { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
@@ -535,8 +548,19 @@ function mount(el, ctx) {
     }
     #cards {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(min(256px, 100%), 1fr));
+      gap: 16px;
+    }
+    #cards:not(.rows) .card-info {
+      padding: 10px 12px;
+      gap: 6px;
+    }
+    #cards:not(.rows) .card-created { display: none; }
+    #cards:not(.rows) .card-meta {
+      white-space: nowrap;
+    }
+    #cards:not(.rows) .type-tag {
+      min-width: 0;
     }
     .card {
       position: relative;
@@ -579,12 +603,72 @@ function mount(el, ctx) {
     :host([data-night]) .card:hover .cover iframe { filter: none; }
     .cover-badges {
       position: absolute;
-      top: 10px;
+      bottom: 10px;
       left: 10px;
       display: flex;
       gap: 6px;
       pointer-events: none;
     }
+    .fresh-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--ocean);
+      box-shadow: 0 2px 8px rgba(3, 108, 156, .28);
+    }
+    .search-wrap { position: relative; }
+    .recent-pop { left: 0; right: auto; min-width: 240px; }
+    .recent-head { font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 4px 8px 6px; }
+    .skel-bar {
+      height: 12px;
+      border-radius: 6px;
+      margin: 8px 0;
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: skelMove 1.3s infinite linear;
+    }
+    @keyframes skelMove { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+    .pop-json-helper {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 7px;
+    }
+    .pop-json-helper small { font-size: 11.5px; color: var(--muted); }
+    .pop-json-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pop-json-btns button { flex: 1; font-size: 12px; padding: 5px 8px; }
+    .source-diff {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--surface);
+      font: 12.5px/1.62 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 10px 0;
+    }
+    .diff-line {
+      display: grid;
+      grid-template-columns: 44px 44px 20px 1fr;
+      padding: 1px 14px 1px 8px;
+      white-space: pre;
+    }
+    .diff-line .dln {
+      color: var(--muted);
+      text-align: right;
+      padding-right: 8px;
+      user-select: none;
+    }
+    .diff-line.add { background: rgba(6, 123, 104, .12); }
+    .diff-line.add .dmk { color: var(--jade); font-weight: 700; }
+    .diff-line.del { background: rgba(199, 44, 59, .11); }
+    .diff-line.del .dmk { color: var(--danger); font-weight: 700; }
+    :host([data-night]) .diff-line.add { background: rgba(32, 180, 150, .18); }
+    :host([data-night]) .diff-line.del { background: rgba(245, 115, 127, .16); }
+    .diff-empty { padding: 28px 18px; color: var(--sub); font-family: inherit; }
     .live-badge {
       display: inline-flex;
       align-items: center;
@@ -978,6 +1062,115 @@ function mount(el, ctx) {
       display: block;
     }
 
+    __WEEKLY_CSS__
+    /* HTML Source View */
+    #source-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 12px;
+    }
+    .source-shell {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .source-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .source-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-size: 12.5px;
+      color: var(--sub);
+    }
+    .source-meta strong {
+      font: 600 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--ink);
+    }
+    #source-stats {
+      flex: none;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .source-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+    .source-trunc {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-bottom: 1px solid var(--amber-border);
+      flex-wrap: wrap;
+    }
+    .source-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      background: var(--surface);
+      font: 12.5px/1.62 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      tab-size: 2;
+    }
+    .source-scroll:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: -2px;
+    }
+    .source-gutter {
+      margin: 0;
+      padding: 12px 10px 12px 12px;
+      min-width: 46px;
+      text-align: right;
+      color: var(--muted);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      user-select: none;
+      flex: none;
+      position: sticky;
+      left: 0;
+      font: inherit;
+    }
+    .source-code {
+      margin: 0;
+      padding: 12px 16px;
+      flex: 1;
+      min-width: 0;
+      white-space: pre;
+      color: var(--ink);
+      font: inherit;
+      user-select: text;
+    }
+    .source-scroll.wrap .source-gutter { display: none; }
+    .source-scroll.wrap .source-code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -1007,11 +1200,10 @@ function mount(el, ctx) {
     #toast button:hover { background: rgba(255, 255, 255, .24); }
 
     /* Responsive Container Queries */
-    @container (min-width: 1360px) {
-      #cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @container (min-width: 501px) and (max-width: 570px) {
+      #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @container (max-width: 920px) {
-      #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .search-box { width: 170px; }
     }
     @container (max-width: 680px) {
@@ -1022,10 +1214,11 @@ function mount(el, ctx) {
       #cards.rows .card-meta .source-tag { display: none; }
       .viewer-bar { padding: 8px 10px; }
       .seg-viewport { display: none; }
+      #source-toggle span { display: none; }
     }
     @container (max-width: 500px) {
       #cards { grid-template-columns: 1fr; }
-      #canvas { padding: 6px; }
+      #canvas, #source-view { padding: 6px; }
     }
 .cat-dot{width:8px;height:8px;flex:none;border-radius:3px;display:inline-block;background:var(--dot)}
 button.type-tag{font-size:12px;gap:4px;padding:2px 7px;max-width:145px;color:var(--ink);background:color-mix(in srgb,var(--dot) 10%,var(--surface))}
@@ -1061,6 +1254,44 @@ button.type-tag svg{opacity:.8}
 #catbox .suggestion{padding:12px;background:var(--blue-soft);color:var(--blue);border-radius:10px;font-size:13px;margin:10px 0;overflow-wrap:anywhere}
 #catbox .sep{border-top:1px solid var(--border);margin:10px 0}
 #catbox .arrow{font-size:16px}
+#catbox:has(#trash-list,#trash-loading){width:min(720px,94vw)}
+#catbox:has(#trash-list) .head h2{display:flex;align-items:center;gap:10px}
+#catbox .trash-count{font-size:13px;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px;letter-spacing:0}
+.trash-tools{position:relative;margin:12px 0}
+.trash-tools svg{position:absolute;left:12px;top:12px;color:var(--muted);pointer-events:none}
+#catbox #trash-search{padding:9px 12px 9px 36px;background:var(--bg);border-color:var(--border)}
+#trash-list{max-height:calc(86dvh - 195px);min-height:80px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--border)}
+.trash-row{padding:15px 2px;display:grid;align-items:center;gap:10px 13px;grid-template-columns:36px minmax(0,1fr) auto}
+.trash-row + .trash-row{border-top:1px solid var(--border)}
+.trash-row:last-child{padding-bottom:5px}
+.trash-doc{width:36px;height:41px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);color:var(--sub)}
+.trash-name{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.trash-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-top:3px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.trash-id{color:var(--muted);font-size:11.5px}
+.trash-toggle{padding:2px 0;color:var(--blue);gap:3px}
+.trash-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.trash-actions button{padding:6px 10px;font-size:13px}
+.trash-restore{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.trash-restore:hover:not(:disabled){background:var(--blue);color:var(--surface)}
+.trash-remove{color:var(--sub)}
+.trash-remove:hover:not(:disabled){color:var(--danger)}
+.trash-files,.trash-row .field-error{grid-column:2/-1}
+.trash-files{padding:6px 12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--sub)}
+.trash-files div{padding:5px 0;overflow-wrap:anywhere}
+.trash-files b{color:var(--blue);display:inline-block;min-width:36px;margin-right:8px}
+.trash-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:38px 0}
+.trash-empty svg{color:var(--muted);margin-bottom:5px}
+.trash-empty span{font-size:13px;color:var(--sub)}
+#catbox .trash-confirm-files{overflow-wrap:anywhere;font-size:13px}
+#catbox .trash-confirm-files .line{display:block;padding:9px 0}
+@media(max-width:640px){
+  .trash-row{grid-template-columns:30px minmax(0,1fr);gap:7px 10px;align-items:start}
+  .trash-doc{width:30px;height:35px}
+  .trash-actions{grid-column:2}
+  .trash-meta{gap:3px 9px}
+  .trash-files,.trash-row .field-error{grid-column:1/-1}
+  #trash-list{max-height:calc(86dvh - 218px)}
+}
 #catbox .cat-choice-list{max-height:42vh;overflow:auto}
 @container (max-width: 740px) {
   #cards.rows .card-info { flex-direction: column; align-items: stretch; gap: 5px; }
@@ -1091,12 +1322,15 @@ button.type-tag svg{opacity:.8}
             <button type="button" id="refresh" class="sync-refresh" title="重新扫描目录" aria-label="重新扫描目录">${icon('reload', 14)}</button>
           </div>
           <div class="grow"></div>
-          <label class="search-box">
-            ${icon('search', 15)}
-            <input id="query" type="text" placeholder="搜索活页或分类" autocomplete="off">
-            <button type="button" id="clear-q" class="clear-q" hidden title="清除搜索" aria-label="清除搜索">${icon('close', 13)}</button>
-            <span class="kbd" id="search-kbd">/</span>
-          </label>
+          <div class="search-wrap">
+            <label class="search-box">
+              ${icon('search', 15)}
+              <input id="query" type="text" placeholder="搜索活页或分类" autocomplete="off">
+              <button type="button" id="clear-q" class="clear-q" hidden title="清除搜索" aria-label="清除搜索">${icon('close', 13)}</button>
+              <span class="kbd" id="search-kbd">/</span>
+            </label>
+            <div class="popover recent-pop" id="recent-pop" hidden></div>
+          </div>
           <button id="share-manage" type="button" class="btn-outline" hidden>${icon('share')}<span>正在分享</span></button>
           ${bt('trash', 'trash', '回收站', 'btn-outline', '查看并恢复已移至回收站的活页')}
           ${bt('import', 'down', '导入 HTML', 'btn-outline', '导入本地 HTML 到当前浏览器')}
@@ -1170,6 +1404,14 @@ button.type-tag svg{opacity:.8}
             <button type="button" id="pop-disconnect" class="btn-outline">暂停更新</button>
             <button type="button" id="pop-revoke" class="btn-outline" style="color:var(--danger)" hidden>撤销信任</button>
           </div>
+          <div class="pop-json-helper" id="pop-json-helper" hidden>
+            <small>外部脚本写入同名 .data.json 即可自动刷新</small>
+            <div class="pop-json-btns">
+              <button type="button" id="pop-copy-json-path" class="btn-outline">复制路径</button>
+              <button type="button" id="pop-copy-json-node" class="btn-outline">Node 脚本</button>
+              <button type="button" id="pop-copy-json-sh" class="btn-outline">Shell 脚本</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1181,6 +1423,7 @@ button.type-tag svg{opacity:.8}
       </div>
       ${bt('run', 'reload', '', 'btn-icon', '重新运行页面')}
       ${bt('full', 'max', '', 'btn-icon', '全屏查看')}
+      <button id="source-toggle" type="button" class="btn-outline" aria-pressed="false" title="查看 HTML 源码" aria-label="查看 HTML 源码">${icon('code')}<span>源码</span></button>
 
       <span class="tip-wrap align-right" id="file-info-wrap">
         <button type="button" class="tip-btn" aria-label="文件信息">i</button>
@@ -1194,6 +1437,7 @@ button.type-tag svg{opacity:.8}
         ${bt('more-btn', 'more', '', 'btn-outline btn-icon', '更多操作')}
         <div class="popover" id="more-menu" hidden>
           <button type="button" id="menu-export" class="menu-item">${icon('up', 15)}<span>导出 HTML</span></button>
+          <button type="button" id="menu-copy-html" class="menu-item">${icon('code', 15)}<span>复制 HTML 源码</span></button>
           <button type="button" id="menu-copy" class="menu-item">${icon('copy', 15)}<span>复制文件路径</span></button>
           <div class="menu-sep" id="menu-sep"></div>
           <button type="button" id="menu-remove" class="menu-item danger">${icon('trash', 15)}<span id="menu-remove-label">移至回收站</span></button>
@@ -1227,7 +1471,38 @@ button.type-tag svg{opacity:.8}
 
     <div id="canvas">
       <div class="frame-shell">
+        <div id="weekly-tabs" hidden>
+          <button id="stats-open" class="active">统计概览</button><button id="weekly-open">工作汇报</button>
+          <small>汇报需手动生成，不随统计页分享</small>
+        </div>
+        <div id="weekly" hidden></div>
         <iframe id="page" title="活页预览" sandbox="allow-scripts" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+
+    <div id="source-view" hidden>
+      <div class="source-shell">
+        <div class="source-bar">
+          <div class="source-meta clip">
+            <strong id="source-filename" class="clip"></strong>
+            <span id="source-stats"></span>
+          </div>
+          <div class="source-actions">
+            <button type="button" id="source-diff" class="btn-outline btn-xs" aria-pressed="false" hidden>对比上一版</button>
+            <button type="button" id="source-wrap" class="btn-outline btn-xs" aria-pressed="false">自动换行</button>
+            <button type="button" id="source-copy" class="btn-primary btn-xs">${icon('copy', 14)}<span>复制源码</span></button>
+            <button type="button" id="source-close" class="btn-outline btn-xs">返回预览</button>
+          </div>
+        </div>
+        <div id="source-trunc-bar" class="source-trunc" hidden>
+          <span id="source-trunc-msg"></span>
+          <button type="button" id="source-show-all" class="btn-outline btn-xs">加载全部</button>
+        </div>
+        <div class="source-scroll" id="source-scroll" tabindex="0" aria-label="HTML 源码内容">
+          <pre class="source-gutter" id="source-gutter" aria-hidden="true"></pre>
+          <pre class="source-code" id="source-code"></pre>
+        </div>
+        <div class="source-diff" id="source-diff-view" hidden tabindex="0" aria-label="与上一版本差异对比"></div>
       </div>
     </div>
   </section>
@@ -1249,7 +1524,12 @@ button.type-tag svg{opacity:.8}
   let stopLive = () => {}, manualRefreshLive = null, liveConnected = false
   let livePaused = false, prepareEpoch = 0, activeTrustKey = null, sessionGrant = null
   let shares = [], shareNetworks = [], shareUiEpoch = 0, sharesEpoch = 0
-  let capturePort=null, captureListener=null, capturePending=null
+  let capturePort=null, captureListener=null, capturePending=null, guideChatListener=null
+  let sourceOpen = false, sourceWrap = false, sourceExpanded = false, sourceDiff = false, sourceCopyTimer
+  const freshBases = new Set()
+  const diffCache = new Map()
+  const SOURCE_PREVIEW_LIMIT = 512 * 1024
+  const SOURCE_GUTTER_MAX_LINES = 50000
   const revokedKeys = new Set()
 
   function writeStore(k, v) {
@@ -1280,7 +1560,7 @@ button.type-tag svg{opacity:.8}
     if (tip && $('#sync-tip').textContent !== tip) $('#sync-tip').textContent = tip
   }
 
-  const writeLocal = list => writeStore(localKey(scopeId),list.filter(a=>!a.indexedImport))
+  const writeLocal = list => writeStore(localKey(scopeId),list.filter(a=>!a.indexedImport).map(a=>a.example?{...a,html:undefined}:a))
   async function importStorage(mode, operation) {
     const database=await new Promise((resolve,reject)=>{
       const req=indexedDB.open('dsh-livepage:imports:v1',1)
@@ -1314,12 +1594,21 @@ button.type-tag svg{opacity:.8}
 
   const on = (sel, fn) => { const n = $(sel); if (n) n.onclick = fn }
 
+  function pushIframeTheme() {
+    if (!version?.example) return
+    const frame = $('#page')
+    try { frame?.contentWindow?.postMessage({ kind: 'livepage-theme', dark: el.hasAttribute('data-night') }, '*') } catch {}
+  }
+
   function syncTheme() {
     const night = document.documentElement.classList.contains('dark') ||
       (() => { const c = getComputedStyle(el.parentNode || document.body).color.match(/\d+/g); return !!c && +c[0] > 170 })()
     const prev = el.hasAttribute('data-night')
     el.toggleAttribute('data-night', night)
-    if (prev !== night && !page) render()
+    if (prev !== night) {
+      pushIframeTheme()
+      if (!page) render()
+    }
   }
   syncTheme()
 
@@ -1388,7 +1677,7 @@ button.type-tag svg{opacity:.8}
     return identify({...previous,name:'工作统计.v1.livepage.html',base:'DSH文档变更',n:1,local:true,example:true,createdAt:sampleCreatedAt,html:sampleHTML})
   }
   function guideItem(previous = {}) {
-    return identify({...previous,name:'活页使用指南.v1.livepage.html',base:GUIDE_BASE,n:1,local:true,example:true,createdAt:guideCreatedAt,html:guideHTML})
+    return identify({...previous,name:'活页灵感中心.v1.livepage.html',base:GUIDE_BASE,n:1,local:true,example:true,createdAt:guideCreatedAt,html:guideHTML})
   }
   function defaultSamples() {
     return [guideItem(), sampleItem()]
@@ -1503,7 +1792,8 @@ button.type-tag svg{opacity:.8}
         } catch { skipped++ }
       }
       if (signal.aborted||epoch!==scanEpoch) return
-      const fresh = lastKey && next.filter(x => !catalog.some(a => a.name === x.name)).length
+      const freshItems = lastKey ? next.filter(x => !catalog.some(a => a.name === x.name)) : []
+      for (const fi of freshItems) freshBases.add(fi.base)
       lastKey = skipped ? '' : key
       applyCatalog(next)
       setSync(
@@ -1511,7 +1801,14 @@ button.type-tag svg{opacity:.8}
         skipped ? 'warn' : 'ok',
          `自动收录全局目录下的 *.vN.livepage.html，当前共 ${catalog.length} 张全局活页${skipped ? `，${skipped} 项超限或读取失败` : ''}。单文件上限 10 MiB。`
       )
-      if (fresh) notify(`已自动收录 ${fresh} 项更新`)
+      if (freshItems.length) {
+        const first = freshItems[0]
+        notify(
+          freshItems.length === 1 ? `已自动收录「${first.title}」` : `已自动收录 ${freshItems.length} 项更新`,
+          '立即打开',
+          () => openPage(first)
+        )
+      }
     } catch (e) {
       if (!signal.aborted&&epoch===scanEpoch) setSync('读取失败', 'warn', `${e.message || '读取失败'}（可在全局目录创建活页后重试）`)
     } finally {
@@ -1528,7 +1825,7 @@ button.type-tag svg{opacity:.8}
     return identify({ ...item, html })
   }
 
-  function sandbox(s, preview) {
+  function sandbox(s, preview, fallbackInfo = null) {
     const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; script-src " + (preview ? "'none'" : "'unsafe-inline'")
     const head = '<!doctype html><meta http-equiv="Content-Security-Policy" content="' + csp + '"><style>body{margin:0}</style>'
     if (!preview) return head + s.replace(/<meta\s+[^>]*http-equiv\s*=\s*["']?refresh[^>]*>/gi, '')
@@ -1537,6 +1834,15 @@ button.type-tag svg{opacity:.8}
     tpl.content.querySelectorAll('script,meta,iframe,object,embed,link,base,noscript,template,foreignObject,animate,set').forEach(e => e.remove())
     for (const node of tpl.content.querySelectorAll('*')) {
       for (const attr of [...node.attributes]) if (/^on/i.test(attr.name)) node.removeAttribute(attr.name)
+    }
+    if (fallbackInfo) {
+      const clone = tpl.content.cloneNode(true)
+      clone.querySelectorAll('title,style').forEach(e => e.remove())
+      const textLen = (clone.textContent || '').replace(/\s+/g, '').length
+      const hasVisual = !!clone.querySelector('svg,img,canvas,table,hr')
+      if (!textLen && !hasVisual) {
+        return head + '<style>html,body{height:100%;overflow:hidden;margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#ffffff 0%,#eef4f8 100%);color:#132433}.fb{height:100%;padding:48px 54px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}.band{width:84px;height:10px;border-radius:99px;background:' + esc(fallbackInfo.color || '#067b68') + '}.ttl{font-size:44px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sub{font-size:24px;color:#5c7082;margin-top:12px}.meta{display:flex;justify-content:space-between;font:600 22px/1 ui-monospace,monospace;color:#6c8092}</style><div class="fb"><div class="band"></div><div><div class="ttl">' + esc(fallbackInfo.title) + '</div><div class="sub">动态脚本渲染页 · 点开查看完整界面</div></div><div class="meta"><span>' + esc(fallbackInfo.cat) + '</span><span>V' + fallbackInfo.n + '</span></div></div>'
+      }
     }
     return head + '<style>html{overflow:hidden}body{pointer-events:none}</style>' + tpl.innerHTML
   }
@@ -1592,6 +1898,8 @@ button.type-tag svg{opacity:.8}
   function closePopovers() {
     $('#live-popover').hidden = true
     $('#more-menu').hidden = true
+    const recPop = $('#recent-pop')
+    if (recPop) recPop.hidden = true
     const catPop = $('#cat-more-pop')
     if (catPop) {
       catPop.hidden = true
@@ -1653,6 +1961,8 @@ button.type-tag svg{opacity:.8}
   function clearShareCapture(){
     if(captureListener)window.removeEventListener('message',captureListener)
     captureListener=null
+    if(guideChatListener)window.removeEventListener('message',guideChatListener)
+    guideChatListener=null
     capturePort?.close()
     capturePort=null
     if(capturePending){const p=capturePending;capturePending=null;clearTimeout(p.timer);p.reject(Error('页面已切换，请重新分享'))}
@@ -1674,8 +1984,23 @@ button.type-tag svg{opacity:.8}
       }
     }
     window.addEventListener('message',captureListener,{signal})
+    let hostBridge = ''
+    if (version?.example) {
+      const darkNow = el.hasAttribute('data-night')
+      hostBridge += '<script>(()=>{const apply=d=>{document.documentElement.dataset.theme=d?"dark":"light";const h=document.getElementById("help");if(h)h.dataset.theme=d?"dark":"light"};apply(' + JSON.stringify(darkNow) + ');window.addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.kind==="livepage-theme")apply(!!e.data.dark)})})()<\/script>'
+      if (version.base === GUIDE_BASE && version.html === guideHTML) {
+        const chatNonce = crypto.randomUUID()
+        guideChatListener = e => {
+          if (e.source !== frame.contentWindow || e.data?.kind !== 'livepage-create-chat' || e.data?.nonce !== chatNonce) return
+          const text = typeof e.data.prompt === 'string' ? e.data.prompt.slice(0, 12000) : ''
+          if (text.trim()) void startWithPrompt(text)
+        }
+        window.addEventListener('message', guideChatListener, { signal })
+        hostBridge += '<script>(()=>{window.LivePageHost=Object.freeze({createChat(prompt){parent.postMessage({kind:"livepage-create-chat",nonce:' + JSON.stringify(chatNonce) + ',prompt:String(prompt||"")},"*")}})})()<\/script>'
+      }
+    }
     const bridge='<script>'+shareCaptureScript+';shareViewCapture('+JSON.stringify(nonce)+','+JSON.stringify(shareViewSchema)+','+JSON.stringify(fileLimits)+');<\/script>'
-    frame.srcdoc=sandbox(bridge+html,false)
+    frame.srcdoc=sandbox(bridge+hostBridge+html,false)
   }
   async function captureView(a){
     const end=Date.now()+2500
@@ -1745,6 +2070,7 @@ button.type-tag svg{opacity:.8}
         $('#pop-source').textContent = m.sourceText
         $('#pop-mode').textContent = trigger
         $('#pop-time').textContent = lastTime || '等待首次数据'
+        $('#pop-json-helper').hidden = m.source !== 'json'
         $('#error-banner').hidden = ok
         if (!ok) $('#error-msg').textContent = msg
       }
@@ -1991,6 +2317,7 @@ button.type-tag svg{opacity:.8}
     morePop.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;closePopovers();render()})
   }
   function box(title,desc,html,wide=false){
+    dlg.setAttribute('aria-label',title)
     dlg.classList.toggle('wide',wide)
     dlg.innerHTML='<div class="head flex"><h2 class="grow">'+esc(title)+'</h2>'+bt('quit','close','','','关闭')+'</div><p>'+esc(desc)+'</p>'+html
     on('#quit',()=>dlg.close())
@@ -2028,10 +2355,10 @@ button.type-tag svg{opacity:.8}
     return out
   }
   let trashUiEpoch=0
-  const trashVersionList=files=>'<div class="cat-choice-list">'+files.map(name=>'<div class="line">'+esc(name)+'</div>').join('')+'</div>'
+  const trashVersionList=files=>'<div class="cat-choice-list trash-confirm-files">'+files.map(name=>'<div class="line">'+esc(name)+'</div>').join('')+'</div>'
   async function confirmRecycle(a){
     const seq=++trashUiEpoch,current=()=>!signal.aborted&&dlg.open&&seq===trashUiEpoch
-    box('移至回收站',a.title,'<p id="trash-inspecting">正在核对所有版本…</p>')
+    box('移至回收站',a.title,'<div id="trash-inspecting"><p>正在核对所有版本…</p><div class="skel-bar" style="width:78%"></div><div class="skel-bar" style="width:52%"></div></div>')
     try{
       const result=await apiGet('/livepage-api/trash/inspect?base='+encodeURIComponent(a.base))
       if(!current()||!$('#trash-inspecting')||page!==a)return
@@ -2055,7 +2382,7 @@ button.type-tag svg{opacity:.8}
     }catch(e){if(current()&&$('#trash-inspecting'))box('移至回收站',a.title,'<p class="danger">'+esc(e.message)+'</p>')}
   }
   const trashRecordLabel=record=>{const date=new Date(record.recycledAt);return (Number.isFinite(date.getTime())?date.toLocaleString('zh-CN',{hour12:false})+' · ':'')+'编号 '+record.id.slice(0,8)}
-  async function confirmPurge(record){
+  async function confirmPurge(record,query){
     const seq=++trashUiEpoch,current=()=>!signal.aborted&&dlg.open&&seq===trashUiEpoch
     box('彻底删除','正在核对这条回收记录。','<p id="trash-purge-loading">正在读取版本…</p>')
     try{
@@ -2065,7 +2392,7 @@ button.type-tag svg{opacity:.8}
       const title=data.files[0].match(pattern)[1]
       box('彻底删除','将永久删除回收站中「'+title+'」的全部 '+data.files.length+' 个版本。',
         '<p class="share-note">'+esc(trashRecordLabel(data))+'</p><p class="danger" role="note"><b>此操作不可恢复。</b> 请确认以下版本不再需要。全局目录中的同名活页和数据文件不会被删除。</p>'+trashVersionList(data.files)+'<p id="trash-purge-error" class="field-error" role="alert" hidden></p><div class="bar"><button id="trash-purge-cancel" class="btn-outline">取消</button><button id="trash-purge-confirm" class="btn-primary" style="background:var(--danger);border-color:var(--danger)">确认彻底删除</button></div>')
-      on('#trash-purge-cancel',()=>void showTrash())
+      on('#trash-purge-cancel',()=>void showTrash(query))
       on('#trash-purge-confirm',async()=>{
         if(!current())return
         const button=$('#trash-purge-confirm');button.disabled=true;button.textContent='正在删除…'
@@ -2074,27 +2401,98 @@ button.type-tag svg{opacity:.8}
           const result=await trashPost('purge',{id:record.id,revision:data.revision})
           if(signal.aborted)return
           if(result.id!==record.id||!Array.isArray(result.purged)||result.purged.length!==data.files.length)throw Error('无法确认删除结果，请刷新核对')
-          if(current()&&$('#trash-purge-confirm'))void showTrash()
+          if(current()&&$('#trash-purge-confirm'))void showTrash(query)
           notify('已彻底删除该回收记录')
-        }catch(e){if(!signal.aborted){if(current()&&button.isConnected){const error=$('#trash-purge-error');error.textContent=e.message;error.hidden=false;error.scrollIntoView({block:'nearest'});cancel.disabled=false;button.textContent='重新核对';button.disabled=false;button.onclick=()=>void confirmPurge(record)}else notify(e.message)}}
+        }catch(e){if(!signal.aborted){if(current()&&button.isConnected){const error=$('#trash-purge-error');error.textContent=e.message;error.hidden=false;error.scrollIntoView({block:'nearest'});cancel.disabled=false;button.textContent='重新核对';button.disabled=false;button.onclick=()=>void confirmPurge(record,query)}else notify(e.message)}}
       })
     }catch(e){
       if(current()&&$('#trash-purge-loading')){
         box('彻底删除','无法核对回收记录','<p class="danger">'+esc(e.message)+'</p><div class="bar"><button id="trash-purge-back" class="btn-outline">返回回收站</button></div>')
-        on('#trash-purge-back',()=>void showTrash())
+        on('#trash-purge-back',()=>void showTrash(query))
       }
     }
   }
-  async function showTrash(){
+  function trashRow(record, i) {
+    const title = record.files[0].match(pattern)[1]
+    const date = new Date(record.recycledAt)
+    const stamp = Number.isFinite(+date)
+      ? date.toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false })
+      : '时间未记录'
+    return `<article class="trash-row" data-trash-id="${esc(record.id)}">
+      <div class="trash-doc">${icon('document', 22)}</div>
+      <div>
+        <div class="trash-name">${esc(title)}</div>
+        <div class="trash-meta">
+          <span>${esc(stamp)} 移入</span>
+          <button class="trash-toggle" aria-expanded="false" aria-controls="trash-files-${i}">${record.files.length} 个版本 ${icon('downCat',13)}</button>
+          <span class="trash-id">编号 ${esc(record.id.slice(0,8))}</span>
+        </div>
+      </div>
+      <div class="trash-actions flex">
+        <button id="trash-restore-${i}" class="trash-restore">${icon('history',15)}恢复</button>
+        <button id="trash-purge-${i}" class="trash-remove">彻底删除</button>
+      </div>
+      <div class="trash-files" id="trash-files-${i}" hidden></div>
+      <p id="trash-restore-error-${i}" class="field-error" role="alert" hidden></p>
+    </article>`
+  }
+  function renderTrash(records, query) {
+    const search = records.length ? `<div class="trash-tools">${icon('search')}
+      <input id="trash-search" type="search" aria-label="搜索活页名称或编号" placeholder="搜索活页名称或编号" value="${esc(query)}">
+    </div>` : ''
+    const empty = `<div class="trash-empty">${icon('trash',36)}<b>回收站为空。</b><span>移入回收站的活页和历史版本会显示在这里。</span></div>`
+    box('回收站', records.length ? '恢复活页时，将一并恢复所有历史版本。' : '',
+      search + `<div id="trash-list">${records.length ? records.map(trashRow).join('') : empty}
+        <div class="trash-empty" id="trash-missing" hidden>${icon('search',30)}<b>没有匹配的活页</b>
+          <button class="btn-outline" id="trash-clear">清除搜索</button>
+        </div>
+      </div>`)
+    if (!records.length) return
+    const input = $('#trash-search')
+    const rows = $$('#trash-list .trash-row')
+    const count = document.createElement('span')
+    count.className = 'trash-count'
+    count.setAttribute('role','status')
+    $('#catbox h2').append(count)
+    function filter() {
+      const term = input.value.trim().toLowerCase()
+      let found = 0
+      rows.forEach((row, i) => {
+        const record = records[i]
+        row.hidden = !record.files[0].match(pattern)[1].toLowerCase().includes(term) && !record.id.includes(term)
+        if (!row.hidden) found++
+      })
+      count.textContent = term ? found + ' / ' + records.length : String(records.length)
+      $('#trash-missing').hidden = !!found
+      $('#trash-list').scrollTop = 0
+    }
+    input.oninput = filter
+    on('#trash-clear', () => { input.value = ''; filter(); input.focus() })
+    filter()
+    rows.forEach((row, i) => {
+      const toggle = row.querySelector('.trash-toggle')
+      const files = row.querySelector('.trash-files')
+      toggle.onclick = () => {
+        if (!files.childElementCount) {
+          files.innerHTML = [...records[i].files].reverse().map(name =>
+            '<div><b>V' + name.match(pattern)[2] + '</b>' + esc(name) + '</div>').join('')
+        }
+        files.hidden = !files.hidden
+        toggle.setAttribute('aria-expanded', String(!files.hidden))
+      }
+    })
+  }
+  async function showTrash(query=''){
     const seq=++trashUiEpoch,current=()=>!signal.aborted&&dlg.open&&seq===trashUiEpoch
-    box('回收站','可恢复全部历史版本，也可彻底删除不再需要的记录。','<p id="trash-loading">正在读取回收站…</p>')
+    box('回收站','可恢复全部历史版本，也可彻底删除不再需要的记录。','<div id="trash-loading"><p>正在读取回收站…</p><div class="skel-bar" style="width:82%"></div><div class="skel-bar" style="width:56%"></div></div>')
     try{
       const result=await apiGet('/livepage-api/trash')
       if(!current()||!$('#trash-loading'))return
       if(!Array.isArray(result.records))throw Error('回收站记录无效')
       const records=result.records.filter(x=>typeof x.id==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x.id)&&Array.isArray(x.files)&&x.files.length&&x.files.every(f=>typeof f==='string'&&pattern.test(f)))
-      box('回收站','可恢复全部历史版本，也可彻底删除不再需要的记录。','<div id="trash-list">'+(records.length?records.map((x,i)=>'<div class="share-entry" data-trash-id="'+esc(x.id)+'"><b>'+esc(x.files[0].match(pattern)[1])+'</b><p class="share-note">'+x.files.length+' 个版本 · '+esc(trashRecordLabel(x))+'</p>'+trashVersionList(x.files)+'<p id="trash-restore-error-'+i+'" class="field-error" role="alert" hidden></p><div class="bar"><button id="trash-restore-'+i+'" class="btn-outline">恢复</button><button id="trash-purge-'+i+'" class="btn-outline danger">彻底删除</button></div></div>').join(''):'<p>回收站为空。</p>')+'</div>')
-      records.forEach((x,i)=>on('#trash-purge-'+i,()=>void confirmPurge(x)))
+      records.sort((a,b)=>(Date.parse(b.recycledAt)||0)-(Date.parse(a.recycledAt)||0))
+      renderTrash(records,query)
+      records.forEach((x,i)=>on('#trash-purge-'+i,()=>void confirmPurge(x,$('#trash-search').value)))
       records.forEach((x,i)=>on('#trash-restore-'+i,async()=>{
         const button=$('#trash-restore-'+i);button.disabled=true
         try{
@@ -2102,7 +2500,7 @@ button.type-tag svg{opacity:.8}
           if(signal.aborted)return
           if(!Array.isArray(restored.restored)||!restored.restored.length)throw Error('无法确认恢复结果，请刷新核对')
           scanEpoch++;lastKey='';void scan(true);notify('已恢复活页及历史版本')
-          if(current()&&$('#trash-list'))void showTrash()
+          if(current()&&$('#trash-list'))void showTrash($('#trash-search').value)
         }catch(e){if(!signal.aborted){if(current()&&button.isConnected){button.disabled=false;const error=$('#trash-restore-error-'+i);error.textContent=e.message;error.hidden=false;error.scrollIntoView({block:'nearest'})}else notify(e.message)}}
       }))
     }catch(e){if(current()&&$('#trash-loading'))box('回收站','读取失败','<p class="danger">'+esc(e.message)+'</p>')}
@@ -2138,8 +2536,13 @@ button.type-tag svg{opacity:.8}
   async function showShareDialog(a){
     if(!a||signal.aborted)return
     closePopovers()
+    if(sourceOpen){
+      setSourceView(false)
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+      if(!a||version!==a||signal.aborted)return
+    }
     const seq=++shareUiEpoch, current=()=>seq===shareUiEpoch&&!signal.aborted&&dlg.open&&version===a
-    box('局域网分享',a.title,'<p id="share-loading">正在读取本机分享服务…</p>')
+    box('局域网分享',a.title,'<div id="share-loading"><p>正在读取本机分享服务…</p><div class="skel-bar" style="width:74%"></div><div class="skel-bar" style="width:48%"></div></div>')
     let state
     try{state=await refreshShares(true)}catch(e){
       if(current()&&$('#share-loading'))box('局域网分享',a.title,'<p class="danger">无法连接分享服务：'+esc(e.message)+'</p>')
@@ -2179,7 +2582,7 @@ button.type-tag svg{opacity:.8}
   }
   async function showShareManager(){
     const seq=++shareUiEpoch
-    box('局域网分享管理','查看并停止正在运行的本机分享服务。','<p id="share-loading">正在读取本机分享服务…</p>')
+    box('局域网分享管理','查看并停止正在运行的本机分享服务。','<div id="share-loading"><p>正在读取本机分享服务…</p><div class="skel-bar" style="width:74%"></div><div class="skel-bar" style="width:48%"></div></div>')
     try{
       const state=await refreshShares(true)
       if(signal.aborted||seq!==shareUiEpoch||!dlg.open||!$('#share-loading'))return
@@ -2302,7 +2705,7 @@ button.type-tag svg{opacity:.8}
       if (activeSort === 'recent') return (meta(b).time || 0) - (meta(a).time || 0) || a.title.localeCompare(b.title, 'zh')
       if (activeSort === 'version') return b.n - a.n || a.title.localeCompare(b.title, 'zh')
       if (activeSort === 'name') return a.title.localeCompare(b.title, 'zh')
-      return Number(!!spec(b)) - Number(!!spec(a)) || Number(!!meta(b).star) - Number(!!meta(a).star) || b.n - a.n || a.title.localeCompare(b.title, 'zh')
+      return Number(!!meta(b).star) - Number(!!meta(a).star) || Number(!!spec(b)) - Number(!!spec(a)) || b.n - a.n || a.title.localeCompare(b.title, 'zh')
     })
 
     const filterDims = (q ? 1 : 0) + (typeVal ? 1 : 0) + (liveOnly ? 1 : 0) + (favOnly ? 1 : 0)
@@ -2335,10 +2738,12 @@ button.type-tag svg{opacity:.8}
       const verCount = a.versions?.length || 1
       const c=forItem(a)
 
+      const isFresh = freshBases.has(a.base)
+
       return `<article tabindex="0" class="card${starred ? ' starred' : ''}" data-i="${i}">
         <div class="cover">
           <iframe tabindex="-1" loading="lazy" sandbox="" referrerpolicy="no-referrer" title="${esc(a.title)} 预览"></iframe>
-          ${sp ? `<div class="cover-badges"><span class="live-badge"><i></i>${esc(sp.shortLabel)}</span></div>` : ''}
+          ${sp || isFresh ? `<div class="cover-badges">${sp ? `<span class="live-badge"><i></i>${esc(sp.shortLabel)}</span>` : ''}${isFresh ? '<span class="fresh-badge">刚更新</span>' : ''}</div>` : ''}
         </div>
         <div class="card-info">
           <div class="card-heading">
@@ -2361,11 +2766,12 @@ button.type-tag svg{opacity:.8}
 
     cards.querySelectorAll('article').forEach((card, i) => {
       const a = rows[i]
+      const c = forItem(a)
       const cv = card.querySelector('.cover')
       const iframe = cv.querySelector('iframe')
       resizeObs.observe(cv)
       iframe.onload = () => iframe.classList.add('ready')
-      iframe.srcdoc = sandbox(a.example?exampleCover(a):a.html, true)
+      iframe.srcdoc = sandbox(a.example ? exampleCover(a) : a.html, true, a.example ? null : { title: a.title, cat: c.name, color: c.color, n: a.n })
 
       card.querySelector('.adjust').onclick=e=>{e.stopPropagation();choose(a)}
       card.onclick = () => openPage(a)
@@ -2387,24 +2793,271 @@ button.type-tag svg{opacity:.8}
     })
   }
 
+  function formatBytes(n) {
+    if (n < 1024) return `${n} B`
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`
+    return `${(n / (1024 * 1024)).toFixed(2)} MiB`
+  }
+
+  function countLines(text) {
+    if (!text) return 0
+    const end = text.endsWith('\n') ? text.length - 1 : text.length
+    if (end <= 0) return 1
+    let count = 1, idx = 0
+    while ((idx = text.indexOf('\n', idx)) !== -1 && idx < end) {
+      count++
+      idx++
+    }
+    return count
+  }
+
+  function buildGutter(n) {
+    if (n <= 0) return ''
+    const out = new Array(n)
+    for (let i = 0; i < n; i++) out[i] = String(i + 1)
+    return out.join('\n')
+  }
+
+  function resetSourceCopyBtn() {
+    clearTimeout(sourceCopyTimer)
+    const btn = $('#source-copy')
+    if (btn) btn.innerHTML = `${icon('copy', 14)}<span>复制源码</span>`
+  }
+
+  function prevVersionEntry() {
+    if (!page?.versions || page.versions.length < 2 || !version) return null
+    const idx = page.versions.findIndex(v => v.n === version.n)
+    return idx >= 0 && idx + 1 < page.versions.length ? page.versions[idx + 1] : null
+  }
+
+  function computeLineDiff(oldText, newText) {
+    const a = String(oldText || '').split('\n'), b = String(newText || '').split('\n')
+    if (a.length * b.length > 2_500_000) return null
+    const n = a.length, m = b.length
+    let start = 0
+    while (start < n && start < m && a[start] === b[start]) start++
+    let endA = n - 1, endB = m - 1
+    while (endA >= start && endB >= start && a[endA] === b[endB]) { endA--; endB-- }
+    const midA = a.slice(start, endA + 1), midB = b.slice(start, endB + 1)
+    const rows = []
+    for (let i = 0; i < start; i++) rows.push({ t: 'eq', o: i + 1, n: i + 1, s: a[i] })
+    const r = midA.length, c = midB.length
+    if (r * c <= 1_200_000) {
+      const dp = Array.from({ length: r + 1 }, () => new Uint32Array(c + 1))
+      for (let i = r - 1; i >= 0; i--) {
+        for (let j = c - 1; j >= 0; j--) {
+          dp[i][j] = midA[i] === midB[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+        }
+      }
+      let i = 0, j = 0
+      while (i < r && j < c) {
+        if (midA[i] === midB[j]) { rows.push({ t: 'eq', o: start + i + 1, n: start + j + 1, s: midA[i] }); i++; j++ }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { rows.push({ t: 'del', o: start + i + 1, n: '', s: midA[i] }); i++ }
+        else { rows.push({ t: 'add', o: '', n: start + j + 1, s: midB[j] }); j++ }
+      }
+      while (i < r) { rows.push({ t: 'del', o: start + i + 1, n: '', s: midA[i] }); i++ }
+      while (j < c) { rows.push({ t: 'add', o: '', n: start + j + 1, s: midB[j] }); j++ }
+    } else {
+      for (let i = 0; i < r; i++) rows.push({ t: 'del', o: start + i + 1, n: '', s: midA[i] })
+      for (let j = 0; j < c; j++) rows.push({ t: 'add', o: '', n: start + j + 1, s: midB[j] })
+    }
+    for (let k = 0; k < n - 1 - endA; k++) {
+      rows.push({ t: 'eq', o: endA + 2 + k, n: endB + 2 + k, s: a[endA + 1 + k] })
+    }
+    return rows
+  }
+
+  async function renderSourceDiff(prev) {
+    const view = $('#source-diff-view')
+    const curVer = version
+    view.innerHTML = '<div class="diff-empty">正在加载上一版 V' + prev.n + ' 进行对比…</div>'
+    try {
+      const cacheKey = `${page.base}:${prev.n}->${curVer.n}`
+      let prevHtml = diffCache.get(prev.name)
+      if (typeof prevHtml !== 'string') {
+        const loaded = await load(prev)
+        prevHtml = loaded.html
+        diffCache.set(prev.name, prevHtml)
+      }
+      if (!sourceOpen || !sourceDiff || version !== curVer || signal.aborted) return
+      const rows = computeLineDiff(prevHtml, curVer.html)
+      if (!rows) {
+        view.innerHTML = '<div class="diff-empty">文件行数过大，暂不支持浏览器端逐行对比，请复制或导出查看。</div>'
+        return
+      }
+      let adds = 0, dels = 0
+      const changedIdx = new Set()
+      rows.forEach((r, idx) => {
+        if (r.t === 'add') adds++
+        if (r.t === 'del') dels++
+        if (r.t !== 'eq') for (let k = Math.max(0, idx - 3); k <= Math.min(rows.length - 1, idx + 3); k++) changedIdx.add(k)
+      })
+      $('#source-stats').textContent = `对比 V${prev.n} → V${curVer.n} · +${adds} / -${dels} 行`
+      if (!adds && !dels) {
+        view.innerHTML = '<div class="diff-empty">与 V' + prev.n + ' 源码内容完全一致。</div>'
+        return
+      }
+      let lastShown = -1
+      const out = []
+      rows.forEach((r, idx) => {
+        if (!changedIdx.has(idx)) return
+        if (lastShown >= 0 && idx > lastShown + 1) out.push('<div class="diff-line"><span class="dln">…</span><span class="dln">…</span><span class="dmk"></span><span style="color:var(--muted)">省略 ' + (idx - lastShown - 1) + ' 行未改动内容</span></div>')
+        lastShown = idx
+        const mk = r.t === 'add' ? '+' : r.t === 'del' ? '-' : ' '
+        out.push('<div class="diff-line ' + (r.t === 'eq' ? '' : r.t) + '"><span class="dln">' + r.o + '</span><span class="dln">' + r.n + '</span><span class="dmk">' + mk + '</span><span>' + esc(r.s) + '</span></div>')
+      })
+      view.innerHTML = out.join('')
+    } catch {
+      if (sourceOpen && sourceDiff && version === curVer && !signal.aborted) {
+        view.innerHTML = '<div class="diff-empty">无法读取上一版本进行对比。</div>'
+      }
+    }
+  }
+
+  function renderSourceView() {
+    if (!version || !sourceOpen) return
+    const html = String(version.html ?? '')
+    const bytes = new TextEncoder().encode(html).length
+    const totalLines = countLines(html)
+    const prev = prevVersionEntry()
+    if (!prev) sourceDiff = false
+    const diffBtn = $('#source-diff')
+    diffBtn.hidden = !prev
+    if (prev) {
+      diffBtn.textContent = sourceDiff ? `返回纯源码` : `对比 V${prev.n}`
+      diffBtn.classList.toggle('active', sourceDiff)
+      diffBtn.setAttribute('aria-pressed', String(sourceDiff))
+    }
+    $('#source-filename').textContent = version.name
+    $('#source-stats').textContent = `${totalLines} 行 · ${formatBytes(bytes)}`
+    $('#source-scroll').hidden = sourceDiff
+    $('#source-diff-view').hidden = !sourceDiff
+    $('#source-wrap').hidden = sourceDiff
+    if (sourceDiff && prev) {
+      $('#source-trunc-bar').hidden = true
+      void renderSourceDiff(prev)
+      return
+    }
+    const truncated = !sourceExpanded && html.length > SOURCE_PREVIEW_LIMIT
+    const shown = truncated ? html.slice(0, SOURCE_PREVIEW_LIMIT) : html
+    const shownLines = truncated ? countLines(shown) : totalLines
+    $('#source-trunc-bar').hidden = !truncated
+    if (truncated) {
+      $('#source-trunc-msg').textContent = `文件较大（${formatBytes(bytes)}），当前预览前 512K 字符；复制源码会复制完整 HTML。`
+    }
+    $('#source-code').textContent = shown
+    const hideGutter = sourceWrap || shownLines > SOURCE_GUTTER_MAX_LINES
+    $('#source-gutter').hidden = hideGutter
+    $('#source-gutter').textContent = hideGutter ? '' : buildGutter(shownLines)
+    $('#source-scroll').classList.toggle('wrap', sourceWrap)
+    $('#source-wrap').classList.toggle('active', sourceWrap)
+    $('#source-wrap').setAttribute('aria-pressed', String(sourceWrap))
+  }
+
+  function setSourceView(open) {
+    sourceOpen = !!open
+    if (!sourceOpen) {
+      sourceExpanded = false
+      sourceDiff = false
+      $('#source-code').textContent = ''
+      $('#source-gutter').textContent = ''
+      $('#source-diff-view').innerHTML = ''
+      $('#source-trunc-bar').hidden = true
+      resetSourceCopyBtn()
+    }
+    $('#canvas').hidden = sourceOpen
+    $('#source-view').hidden = !sourceOpen
+    const toggle = $('#source-toggle')
+    toggle.classList.toggle('active', sourceOpen)
+    toggle.setAttribute('aria-pressed', String(sourceOpen))
+    const tip = sourceOpen ? '返回页面预览' : '查看 HTML 源码'
+    toggle.title = tip
+    toggle.setAttribute('aria-label', tip)
+    $('#wide').disabled = sourceOpen
+    $('#narrow').disabled = sourceOpen
+    $('#run').disabled = sourceOpen
+    if (sourceOpen) {
+      renderSourceView()
+      $('#source-scroll').scrollTop = 0
+      $('#source-scroll').scrollLeft = 0
+    }
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(text); return true } catch {}
+    }
+    const prev = document.activeElement
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none'
+    document.body.append(ta)
+    try {
+      ta.focus({ preventScroll: true })
+      ta.select()
+      ta.setSelectionRange(0, text.length)
+      return !!document.execCommand?.('copy')
+    } catch {
+      return false
+    } finally {
+      ta.remove()
+      if (prev && typeof prev.focus === 'function') prev.focus({ preventScroll: true })
+    }
+  }
+
+  async function copyHtmlSource(triggerBtn = null) {
+    if (!version || typeof version.html !== 'string') return
+    const html = version.html
+    const ok = await copyText(html)
+    if (signal.aborted) return
+    if (!ok) {
+      notify('复制失败，请手动选中源码或使用导出 HTML')
+      return
+    }
+    const bytes = new TextEncoder().encode(html).length
+    notify(`已复制 HTML 源码（${formatBytes(bytes)}）`)
+    if (triggerBtn && triggerBtn === $('#source-copy') && sourceOpen) {
+      clearTimeout(sourceCopyTimer)
+      triggerBtn.innerHTML = `${icon('check', 14)}<span>已复制</span>`
+      sourceCopyTimer = setTimeout(resetSourceCopyBtn, 1800)
+    }
+  }
+
+  const weekly=weeklyPanel({
+    ctx,$,$$,on,esc,icon,apiUrl,copyText,notify,readStore,writeStore,storage,signal,
+    onSavedLivepage(baseName, ver) {
+      scanEpoch++; lastKey = ''
+      void scan(true)
+      notify(`已另存为活页「${baseName}」V${ver || 1}`, '立即打开', async () => {
+        await scan(true)
+        const target = catalog.find(x => x.base === baseName)
+        if (target) openPage(target)
+      })
+    },
+  })
   function openPage(a) {
+    freshBases.delete(a.base)
+    weekly.open(a.example && a.html===sampleHTML)
     livePaused = false
     activeTrustKey = null
     sessionGrant = null
     page = { ...a }
     version = a
+    setSourceView(false)
     $('#lib').hidden = true
     $('#viewer').hidden = false
     el.scrollTop = 0
     prefs[itemKey(a)] = { ...meta(a), time: Date.now() }
     writeStore(storage + 'prefs', prefs)
     const versions = a.versions || [a]
-    $('#versions').innerHTML = versions.map((t, idx) => `<option value="${t.n}">V${t.n}${idx === 0 && versions.length > 1 ? ' · 最新' : ''}</option>`).join('')
+    $('#versions').innerHTML = versions.map((t, idx) => `<option value="${t.n}">V${t.n}${idx === 0 && versions.length > 1 ? ' · 最新' : ''}${t.size ? ' · ' + formatBytes(t.size) : ''}</option>`).join('')
     $('#versions').hidden = versions.length <= 1
     $('#menu-copy').hidden = !!a.local
     $('#menu-remove-label').textContent = a.example?'隐藏示例':a.local ? '移除本地导入' : '移至回收站'
     $('#edit').disabled = !!a.local
     $('#edit').hidden = !!a.local
+    $('#page').setAttribute('allow', a.example && a.html === guideHTML ? 'clipboard-write; fullscreen' : 'clipboard-write')
     runPage()
   }
 
@@ -2421,11 +3074,21 @@ button.type-tag svg{opacity:.8}
     $('#edit').title = page.local ? '仅全局活页文件支持在 DSH 会话中修改' : `在新会话中修改 ${version.name}`
     const fullFile = storeDir ? storeDir.replace(/[\\/]+$/, '') + '/' + version.name : version.name
     const pathText = page.example ? '示例活页' : page.local ? `本机浏览器导入 · ${version.name}` : fullFile
-    const extra = page.example ? (page.base === GUIDE_BASE ? '面向新手的功能介绍与常用指令，隐藏示例不影响全局目录文件。' : '按全部未归档会话汇总最近的文本变更，隐藏示例不影响全局目录文件。') : page.local ? '仅存在当前浏览器，未写入全局目录。' : '修改将打开 DSH 会话；移至回收站可在当前页面确认并恢复。'
+    const extra = page.example ? (page.base === GUIDE_BASE ? '六个可试玩模板、创建指令及使用指南，隐藏示例不影响全局目录文件。' : '统计未归档会话的文本变更。工作汇报由插件单独提供，不包含在导出或分享的统计页中，隐藏示例不影响全局目录文件。') : page.local ? '仅存在当前浏览器，未写入全局目录。' : '修改将打开 DSH 会话；移至回收站可在当前页面确认并恢复。'
     $('#file-info-pop').textContent = `${pathText}。${extra}`
+    resetSourceCopyBtn()
+    if (sourceOpen) {
+      sourceExpanded = false
+      renderSourceView()
+      $('#source-scroll').scrollTop = 0
+      $('#source-scroll').scrollLeft = 0
+    }
   }
 
   function closeViewer(rescan = true) {
+    if ($('#weekly').dataset.dirty && !window.confirm('汇报有未保存的更改，确定放弃并返回列表？')) return
+    weekly.close()
+    setSourceView(false)
     clearShareCapture()
     shareUiEpoch++
     prepareEpoch++
@@ -2464,7 +3127,13 @@ button.type-tag svg{opacity:.8}
   })
   on('#back', () => closeViewer(true))
   on('#run', () => { runPage(); notify('已重新运行当前页面') })
-  on('#full', () => $('.frame-shell').requestFullscreen().catch(() => notify('当前环境不支持全屏')))
+  on('#full', () => $(sourceOpen ? '.source-shell' : '.frame-shell').requestFullscreen().catch(() => notify('当前环境不支持全屏')))
+  on('#source-toggle', () => { closePopovers(); setSourceView(!sourceOpen) })
+  on('#source-close', () => setSourceView(false))
+  on('#source-diff', () => { sourceDiff = !sourceDiff; renderSourceView() })
+  on('#source-wrap', () => { sourceWrap = !sourceWrap; renderSourceView() })
+  on('#source-copy', () => void copyHtmlSource($('#source-copy')))
+  on('#source-show-all', () => { sourceExpanded = true; renderSourceView() })
 
   for (const mode of ['wide', 'narrow']) {
     on('#' + mode, () => {
@@ -2483,6 +3152,23 @@ button.type-tag svg{opacity:.8}
   on('#pop-retry', () => { closePopovers(); manualRefreshLive?.(); notify('已重新读取数据') })
   on('#pop-disconnect', pauseUpdates)
   on('#pop-revoke', revokeTrust)
+  on('#pop-copy-json-path', async () => {
+    if (!version) return
+    const p = (storeDir ? storeDir.replace(/[\\/]+$/, '') : '~/.dsh/livepages') + '/' + version.base + '.data.json'
+    notify((await copyText(p)) ? '已复制数据文件路径' : p)
+  })
+  on('#pop-copy-json-node', async () => {
+    if (!version) return
+    const f = (storeDir ? storeDir.replace(/[\\/]+$/, '') : '~/.dsh/livepages') + '/' + version.base + '.data.json'
+    const script = `import fs from 'node:fs'\nconst file = ${JSON.stringify(f)}\nconst data = { updatedAt: new Date().toISOString() }\nfs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2))\nfs.renameSync(file + '.tmp', file)\n`
+    notify((await copyText(script)) ? '已复制 Node.js 原子写入脚本' : '复制失败')
+  })
+  on('#pop-copy-json-sh', async () => {
+    if (!version) return
+    const base = version.base
+    const script = `DIR="\${LIVEPAGE_DIR:-\${DSH_HOME:-$HOME/.dsh}/livepages}"\nmkdir -p "$DIR"\ncat <<'EOF' > "$DIR/${base}.data.json.tmp"\n{"updatedAt":"$(date -Iseconds)"}\nEOF\nmv "$DIR/${base}.data.json.tmp" "$DIR/${base}.data.json"\n`
+    notify((await copyText(script)) ? '已复制 Shell 原子写入脚本' : '复制失败')
+  })
   on('#revoke-trust', revokeTrust)
   on('#error-retry', () => { manualRefreshLive?.(); notify('正在重试读取数据…') })
   on('#error-disconnect', pauseUpdates)
@@ -2500,6 +3186,10 @@ button.type-tag svg{opacity:.8}
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 5000)
     notify(`已导出 ${version.name}`)
+  })
+  on('#menu-copy-html', () => {
+    closePopovers()
+    void copyHtmlSource()
   })
   on('#menu-copy', async () => {
     closePopovers()
@@ -2539,8 +3229,22 @@ button.type-tag svg{opacity:.8}
   })
 
   root.addEventListener('click', e => {
-    if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap') && !e.target.closest('.cat-more-wrap')) closePopovers()
+    if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap') && !e.target.closest('.cat-more-wrap') && !e.target.closest('.search-wrap')) closePopovers()
   })
+
+  async function startWithPrompt(promptText) {
+    if (pending) return
+    pending = true
+    $('#create').disabled = true
+    try {
+      await newChat(ctx, undefined, promptText, signal)
+    } catch (e) {
+      if (!signal.aborted) notify('新建会话失败 · ' + e.message)
+    } finally {
+      pending = false
+      if (!signal.aborted) $('#create').disabled = false
+    }
+  }
 
   async function start(edit = false, target = page, ver = version) {
     if (pending || (edit && !target)) return
@@ -2622,16 +3326,35 @@ button.type-tag svg{opacity:.8}
 
   $('#sort').value = sortMode
   $('#sort').onchange = e => { sortMode = e.target.value; writeStore(storage + 'sort', sortMode); render() }
-  $('#query').oninput = render
-  on('#clear-q', () => { $('#query').value = ''; $('#query').focus(); render() })
+  function renderRecentPop() {
+    const pop = $('#recent-pop')
+    if (!pop) return
+    if ($('#query').value.trim()) { pop.hidden = true; return }
+    const recent = [...local, ...catalog]
+      .filter(a => Number(meta(a).time) > 0)
+      .sort((a, b) => (meta(b).time || 0) - (meta(a).time || 0))
+      .slice(0, 3)
+    if (!recent.length) { pop.hidden = true; return }
+    pop.innerHTML = '<div class="recent-head">最近打开</div>' + recent.map((a, i) =>
+      `<button type="button" class="cat-more-item" data-recent="${i}">${dot(forItem(a))}<span class="clip">${esc(a.title)}</span><small>V${a.n}</small></button>`
+    ).join('')
+    pop.hidden = false
+    pop.querySelectorAll('[data-recent]').forEach(btn => {
+      btn.onclick = () => { closePopovers(); openPage(recent[+btn.dataset.recent]) }
+    })
+  }
+  $('#query').onfocus = renderRecentPop
+  $('#query').oninput = () => { $('#recent-pop').hidden = true; render() }
+  on('#clear-q', () => { $('#query').value = ''; $('#query').focus(); render(); renderRecentPop() })
 
   on('#reset-filter', resetFilters)
   on('#refresh', () => scan(true))
 
-  // Keyboard shortcuts: '/' focuses search, 'Esc' closes popovers or returns from viewer
+  // Keyboard shortcuts: '/' focuses search, 'Esc' closes popovers, source view, or returns from viewer
   const onKey = e => {if(dlg.open||el.hidden)return
     if (e.key === 'Escape') {
-      if (!$('#live-popover').hidden || !$('#more-menu').hidden || !$('#cat-more-pop').hidden) { closePopovers(); return }
+      if (!$('#live-popover').hidden || !$('#more-menu').hidden || !$('#cat-more-pop').hidden || !$('#recent-pop').hidden) { closePopovers(); return }
+      if (page && sourceOpen) { setSourceView(false); return }
       if (page) { closeViewer(true); return }
       if ($('#query').value) { $('#query').value = ''; render(); return }
     }
@@ -2665,6 +3388,7 @@ button.type-tag svg{opacity:.8}
     barResizeObs.disconnect()
     themeObserver.disconnect()
     clearTimeout(toastTimer)
+    clearTimeout(sourceCopyTimer)
     root.replaceChildren()
   }
 }

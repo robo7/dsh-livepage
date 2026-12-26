@@ -34,6 +34,34 @@
     --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+  html[data-theme="dark"] {
+    --bg: #10151c;
+    --surface: #171e27;
+    --surface-sub: #1e2733;
+    --ink: #ecf2f8;
+    --ink-2: #a9b9ca;
+    --muted: #7f91a5;
+    --faint: #334254;
+    --line: #283443;
+    --line-strong: #39485b;
+    --added: #20b496;
+    --added-soft: rgba(32, 180, 150, .16);
+    --modified: #5893ff;
+    --modified-soft: rgba(88, 147, 255, .16);
+    --deleted: #f2746b;
+    --deleted-soft: rgba(242, 116, 107, .16);
+    --doc-added: #38bde0;
+    --doc-added-soft: rgba(56, 189, 224, .16);
+    --doc-mod: #a682ff;
+    --doc-mod-soft: rgba(166, 130, 255, .16);
+    --files: #f0ab48;
+    --files-soft: rgba(240, 171, 72, .16);
+    --sessions: #9bb0c4;
+    --sessions-soft: rgba(155, 176, 196, .16);
+  }
+  html[data-theme="dark"] .seg { background: #1f2936; }
+  html[data-theme="dark"] .delta.up { color: #38d3b3; }
+  html[data-theme="dark"] .delta.down { color: #f68c83; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {

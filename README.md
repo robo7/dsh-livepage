@@ -3,11 +3,11 @@
 <p align="center"><strong>把你的想法变成随时可用的工具。</strong><br>
 Turn your ideas into tools you can use anytime.</p>
 
-<p align="center"><a href="#快速开始">快速开始</a>　·　<a href="#使用示例">使用示例</a>　·　<a href="#新版预览">新版预览</a>　·　<a href="docs/guide.md">使用手册</a></p>
+<p align="center"><a href="#支持版本">支持版本</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#使用示例">使用示例</a>　·　<a href="#功能展示">功能展示</a>　·　<a href="docs/guide.md">使用手册</a></p>
 
 在对话里描述需求，生成一张能点击、能更新的页面。今天做的项目看板，明天从侧栏打开就能接着用。想加筛选、换图表，回到对话里说一句，旧版本也会保留。
 
-<sub>界面预览 · 0.7.0-alpha.8 开发版，使用模拟数据。工作统计与活页灵感中心为内置示例，其余四张为演示作品。</sub>
+<sub>界面展示使用模拟数据。工作统计与活页灵感中心为内置示例，其余四张为演示作品。</sub>
 
 **活页库**　从侧栏打开所有作品，按分类、收藏或关键词找到想用的那一张。
 
@@ -22,7 +22,7 @@ Turn your ideas into tools you can use anytime.</p>
 
 Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share a read-only snapshot over your local network.
 
-Install the published plugin with `dsh plugin --profile web add dsh-livepage`, then restart DSH Web. The gallery and weekly or monthly reports shown in the preview are not included in the published alpha.5 package.
+LivePage 0.7.0-alpha.9 supports 13 tested DSH Web versions, including 0.3.0-rc.5. Support for 0.4.0-alpha.1 and alpha.2 is experimental. See the [compatibility table](#支持版本). Restart DSH Web after installation.
 
 Try this prompt in a conversation.
 
@@ -32,26 +32,36 @@ Try this prompt in a conversation.
 
 </details>
 
+## 支持版本
+
+**活页 0.7.0-alpha.9** 已在以下 13 个 DSH Web 版本完成安装和主要功能回归。
+
+| DSH Web | 支持情况 |
+| --- | --- |
+| `0.2.0-rc.2`、`0.2.2-rc.5` | 保留支持 |
+| `0.2.3-alpha.2`、`0.2.3-alpha.3`、`0.2.3-alpha.4` | 支持 |
+| `0.3.0-alpha.1`、`0.3.0-rc.1` 至 `0.3.0-rc.5` | 支持，推荐 `0.3.0-rc.5` |
+| `0.4.0-alpha.1`、`0.4.0-alpha.2` | 实验性支持 |
+
+`0.2.3-alpha.1` 在测试时因宿主依赖报错，未列入支持范围。验证使用 macOS、Node.js 24.24.0 和 pnpm 11.21.0。详见[兼容性回归记录](docs/compatibility.md)。
+
 ## 快速开始
 
-安装前请准备 Node.js 22.19 和 pnpm。当前 npm 版为 `0.7.0-alpha.5`，适配 DSH Web `0.2.0-rc.2` 和 `0.2.2-rc.5`。
+准备好 Node.js 和 pnpm。新版 DSH 要求 Node.js `^24.22.3 || >=26.13.1`。
+
+下载 [GitHub 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.9/dsh-livepage-0.7.0-alpha.9.tgz)，进入下载目录后运行
 
 ```sh
-dsh plugin --profile web add dsh-livepage
+dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.9.tgz
 ```
 
-<details>
-<summary>从 GitHub 下载安装包</summary>
-
-下载 [dsh-livepage-0.7.0-alpha.5.tgz](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.5/dsh-livepage-0.7.0-alpha.5.tgz)，进入下载目录后运行
+也可以在 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions) 确认版本后指定安装
 
 ```sh
-dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.5.tgz
+dsh plugin --profile web add dsh-livepage@0.7.0-alpha.9
 ```
 
-</details>
-
-**安装后重启 DSH Web**，打开侧栏的「活页」。可以先到「活页使用指南」试玩，也可以在任意项目会话中直接发送下面的指令。
+**安装后重启 DSH Web**，打开侧栏的「活页」。可以先到「活页灵感中心」试玩，也可以在任意项目会话中直接发送下面的指令。
 
 ```text
 /livepage 创建「发版检查板」，列出接口兼容检查、移动端回归、回滚方案演练。
@@ -92,9 +102,7 @@ dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.5.tgz
 显示每项得分对总分的贡献，方便会上解释结果。
 ```
 
-## 新版预览
-
-> **开发版 0.7.0-alpha.8** · 以下功能尚未包含在 npm 和 GitHub 发布的 alpha.5 安装包中。
+## 功能展示
 
 ### 活页灵感中心
 

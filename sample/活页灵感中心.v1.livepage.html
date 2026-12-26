@@ -1,0 +1,6431 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>活页灵感中心</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #172b39;
+      background: #f7f9fb;
+      font:
+        14px/1.65 'PingFang SC',
+        'Microsoft Yahei',
+        sans-serif;
+      --c: #067b68;
+      --p: #e3f6ef;
+      --line: #dde6eb;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      background: white;
+      padding: 8px 14px;
+      border-radius: 9px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: var(--c);
+      color: var(--c);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .main,
+    .main:hover {
+      background: var(--c);
+      color: white;
+      border-color: var(--c);
+      font-weight: 600;
+    }
+    .main:hover {
+      filter: brightness(1.09);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    nav,
+    main {
+      width: min(1180px, 94%);
+      margin: auto;
+    }
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      min-height: 70px;
+      padding: 12px 0;
+    }
+    nav b {
+      font-size: 20px;
+    }
+    .right {
+      margin-left: auto;
+    }
+    .plain {
+      border: 0;
+      background: transparent;
+      color: #516578;
+      padding: 6px;
+    }
+    .hero {
+      margin: 28px 0 21px;
+    }
+    h1 {
+      font-size: 29px;
+      letter-spacing: -1px;
+    }
+    small,
+    .sub {
+      color: #647789;
+      font-size: 13px;
+    }
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .menu button {
+      padding: 16px 4px 14px;
+      line-height: 1.45;
+      font-weight: 600;
+      border-radius: 14px;
+    }
+    .menu svg {
+      display: block;
+      margin: 0 auto 9px;
+      width: 58px;
+      height: 44px;
+    }
+    .menu button.active,
+    .menu button:hover {
+      border-color: var(--a);
+      background: var(--b);
+      color: var(--a);
+    }
+    .menu .active {
+      box-shadow: inset 0 0 0 1px var(--a);
+    }
+    .work {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      overflow: hidden;
+      background: white;
+      min-height: 485px;
+    }
+    .side {
+      padding: 30px 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 19px;
+    }
+    .side h2 {
+      font-size: 24px;
+      letter-spacing: -0.6px;
+    }
+    .side p {
+      color: #627385;
+      margin-top: 7px;
+    }
+    .side label {
+      display: block;
+      margin: 12px 0 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .side select,
+    .side input,
+    .side textarea,
+    .wide {
+      width: 100%;
+    }
+    .side input[type='range'] {
+      padding: 0;
+      accent-color: var(--c);
+    }
+    .actions {
+      margin-top: auto;
+      display: grid;
+      gap: 9px;
+    }
+    .actions .main {
+      padding: 11px;
+    }
+    .studio {
+      background-color: var(--p);
+      background-image: radial-gradient(#20385418 0.9px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 17px 26px 27px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .tools {
+      margin: 0 0 13px;
+    }
+    .tools b {
+      color: var(--c);
+      font-size: 13px;
+    }
+    .tools button {
+      font-size: 13px;
+    }
+    .view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .screen {
+      background: white;
+      border-radius: 15px;
+      padding: 23px 26px;
+      box-shadow: 0 10px 26px #192e4711;
+      overflow: hidden;
+    }
+    .screen h3 {
+      font-size: 18px;
+    }
+    .metric {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 22px 0;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+    .metric div + div {
+      border-left: 1px solid var(--line);
+      padding-left: 20px;
+    }
+    .metric b {
+      display: block;
+      font: 600 28px/1.4 Arial;
+      color: var(--c);
+      overflow-wrap: anywhere;
+    }
+    .chart {
+      display: grid;
+      gap: 13px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 68px 1fr 50px;
+      gap: 9px;
+      align-items: center;
+      padding: 1px;
+      border: 0;
+      text-align: left;
+      font-size: 13px;
+    }
+    .bar span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .rail {
+      background: #edf2f5;
+      height: 16px;
+      border-radius: 4px;
+      position: relative;
+    }
+    .rail i {
+      background: var(--c);
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+    }
+    .rail em {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      border-left: 2px solid #ee9544;
+    }
+    .legend {
+      margin: 0 0 15px;
+    }
+    .legend small {
+      font-size: 12px;
+    }
+    .accent {
+      color: var(--c);
+    }
+    .foot {
+      padding: 18px 0 28px;
+    }
+    dialog {
+      width: min(540px, 94%);
+      padding: 24px;
+      border: 0;
+      border-radius: 18px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #0a203975;
+      backdrop-filter: blur(3px);
+    }
+    textarea {
+      display: block;
+      resize: vertical;
+      width: 100%;
+      margin: 10px 0;
+    }
+    dialog p {
+      margin: 12px 0;
+    }
+    .view:fullscreen {
+      background: var(--p);
+      padding: 5vw;
+      overflow: auto;
+    }
+    .view:fullscreen .screen {
+      width: min(1200px, 100%);
+      margin: auto;
+    }
+    .slide {
+      padding: 32px;
+      min-height: 355px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+      background: #122649;
+      color: white;
+      gap: 20px;
+    }
+    .slide h2 {
+      font-size: clamp(24px, 3vw, 44px);
+      line-height: 1.23;
+      margin: 15px 0;
+    }
+    .slide p {
+      opacity: 0.82;
+    }
+    .slide small {
+      color: inherit;
+    }
+    .slide.light {
+      background: white;
+      color: #152a4b;
+    }
+    .slide.green {
+      background: #104c46;
+    }
+    .slide svg {
+      width: 100%;
+    }
+    .slidebar {
+      margin-top: 13px;
+    }
+    .diagram {
+      position: relative;
+      max-width: 740px;
+      width: 100%;
+      margin: auto;
+      aspect-ratio: 2;
+    }
+    .diagram svg {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+    }
+    .node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 13px;
+      padding: 7px 13px;
+      white-space: nowrap;
+      box-shadow: 0 3px 6px #1e34530d;
+    }
+    .note {
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: var(--p);
+      margin-top: 16px;
+      overflow-wrap: anywhere;
+    }
+    .night {
+      background: #101f37;
+      color: white;
+    }
+    .night .node {
+      border-radius: 40px;
+      background: #203954;
+      border-color: #456583;
+    }
+    .night .main {
+      background: #7dd8d0;
+      color: #102537;
+    }
+    .night .node:hover {
+      color: #acefe9;
+    }
+    .night .note {
+      background: #203550;
+    }
+    .night small {
+      color: #b1c9e0;
+    }
+    .token {
+      border: 0;
+      background: var(--p);
+      color: var(--c);
+      padding: 5px 10px;
+    }
+    .token.main {
+      background: var(--c);
+      color: white;
+    }
+    .rangeval {
+      float: right;
+      color: var(--c);
+    }
+    .screen details {
+      margin-top: 15px;
+    }
+    .screen summary {
+      cursor: pointer;
+    }
+    .side textarea {
+      font-size: 13px;
+    }
+    .view .sub {
+      margin-top: 12px;
+    }
+    iframe {
+      width: 100%;
+      border: 0;
+      height: calc(100dvh - 76px);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 980px) {
+      .menu {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .menu button {
+        padding: 10px 3px;
+      }
+      .menu svg {
+        height: 32px;
+        margin-bottom: 5px;
+      }
+      .work {
+        grid-template-columns: 250px 1fr;
+      }
+      .studio {
+        padding: 12px;
+      }
+      .screen {
+        padding: 18px;
+      }
+      .side {
+        padding: 20px;
+      }
+      .metric b {
+        font-size: 21px;
+      }
+      .node {
+        padding: 4px 7px;
+        font-size: 11px;
+      }
+      .diagram {
+        aspect-ratio: 1.65;
+      }
+    }
+    @media (max-width: 760px) {
+      .work {
+        display: flex;
+        flex-direction: column;
+      }
+      .side {
+        gap: 10px;
+      }
+      .side p {
+        margin: 0;
+      }
+      .actions {
+        display: flex;
+      }
+      .actions button {
+        flex: 1;
+      }
+      .hero {
+        margin: 14px 0;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .menu {
+        gap: 6px;
+      }
+      .menu button {
+        font-size: 12px;
+      }
+      .studio {
+        padding: 10px;
+      }
+      .tools {
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .screen {
+        padding: 14px;
+      }
+      .metric div + div {
+        padding-left: 7px;
+      }
+      .metric small {
+        font-size: 11px;
+      }
+      .metric b {
+        font-size: 18px;
+      }
+      .slide {
+        grid-template-columns: 1fr;
+      }
+      .slide svg {
+        max-height: 155px;
+      }
+      .diagram {
+        aspect-ratio: 1.2;
+      }
+      .node {
+        font-size: 10px;
+        padding: 4px;
+      }
+      .hero small,
+      nav small {
+        display: none;
+      }
+      .side h2 {
+        font-size: 21px;
+      }
+      .bar {
+        grid-template-columns: 54px 1fr 43px;
+      }
+      .row {
+        gap: 7px;
+      }
+      .metric {
+        margin: 12px 0;
+      }
+      .view:fullscreen {
+        padding: 8px;
+      }
+      .view:fullscreen .slide {
+        grid-template-columns: 1fr;
+      }
+      .side label {
+        margin: 6px 0 0;
+      }
+    }
+    .menu {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .hero {
+      margin: 18px 0 14px;
+    }
+    .menu button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 5px;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .menu svg {
+      margin: 0;
+      width: 48px;
+      height: 40px;
+    }
+    .work {
+      grid-template-columns: 285px 1fr;
+    }
+    .side {
+      padding: 23px;
+      gap: 14px;
+    }
+    .side label:first-child {
+      margin-top: 0;
+    }
+    .studio {
+      padding: 15px 20px 20px;
+    }
+    .tools {
+      margin-bottom: 10px;
+    }
+    .view {
+      container-type: inline-size;
+    }
+    .view:fullscreen {
+      container-type: normal;
+    }
+    body:has(.mapbox) {
+      --c: #644ac7 !important;
+      --p: #efedfb !important;
+    }
+    .mapbox,
+    .compare {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: center;
+      box-shadow: 0 5px 18px #2d30500c;
+    }
+    .maphead {
+      padding: 17px 22px;
+      border-bottom: 1px solid #e7ebf1;
+    }
+    .maphead h3 {
+      font-size: 17px;
+    }
+    .maphead small {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .maphead small:before {
+      content: '';
+      height: 3px;
+      width: 22px;
+      background: var(--c);
+      border-radius: 3px;
+    }
+    .network {
+      flex: 1;
+      min-height: 320px;
+      position: relative;
+      background:
+        radial-gradient(#dce1ef 0.8px, transparent 1px) 0 0/16px 16px,
+        #fafbff;
+    }
+    .network > svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+    .flow {
+      stroke-dasharray: 5 9;
+      animation: move 1s linear infinite;
+    }
+    @keyframes move {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .svc {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 13.5%;
+      padding: 10px 0 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #d8dfed;
+      box-shadow: 0 3px 5px #344f7810;
+      font-weight: 600;
+      border-radius: 13px;
+      color: #526880;
+    }
+    .svc svg {
+      display: block;
+      margin: 0 auto 5px;
+      width: 26px;
+      height: 26px;
+      color: var(--ic);
+    }
+    .svc.part {
+      border-color: #ae9ce8;
+      color: #423579;
+    }
+    .svc.focus,
+    .svc.focus:hover {
+      background: #6549cb;
+      border-color: #6146c2;
+      color: white;
+      box-shadow:
+        0 0 0 5px #e3ddfb,
+        0 6px 12px #533fa633;
+    }
+    .svc.focus svg {
+      color: white;
+    }
+    .svc:hover {
+      border-color: var(--c);
+    }
+    .svc sup {
+      position: absolute;
+      right: -7px;
+      top: -7px;
+      border-radius: 50%;
+      background: #eee9ff;
+      color: #6343c1;
+      font: 600 11px/19px Arial;
+      width: 21px;
+      border: 1px solid white;
+    }
+    .mapfoot {
+      border-top: 1px solid var(--line);
+      padding: 17px 20px;
+    }
+    .mapfoot b {
+      color: var(--c);
+    }
+    .mapfoot span {
+      font-size: 13px;
+    }
+    .steps {
+      margin: 12px 0;
+      position: relative;
+    }
+    .steps:before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 16px;
+      border-left: 2px solid #e4e4f0;
+    }
+    .steps button {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+      border: none;
+      width: 100%;
+      padding: 5px 6px;
+      background: none;
+      font-size: 13px;
+    }
+    .steps i {
+      font: 600 11px/21px Arial;
+      width: 21px;
+      border-radius: 50%;
+      background: #edf1f6;
+      color: #647389;
+    }
+    .steps .current {
+      background: #f2effe;
+      color: var(--c);
+      font-weight: 600;
+    }
+    .steps .current i {
+      background: var(--c);
+      color: white;
+    }
+    .steps button:hover {
+      background: #f6f6fb;
+    }
+    .steps span {
+      margin-left: auto;
+      font-size: 12px;
+    }
+    .stepactions {
+      display: flex;
+      gap: 8px;
+    }
+    .stepactions button {
+      flex: 1;
+      font-size: 13px;
+      padding: 7px;
+    }
+    .stepactions .play {
+      background: var(--p);
+      color: var(--c);
+      border-color: transparent;
+    }
+    body:has(.compare) {
+      --c: #aa4d20 !important;
+      --p: #fff1e6 !important;
+    }
+    .compare {
+      display: block;
+      padding: 22px 26px;
+    }
+    .compare h3 {
+      font-size: 18px;
+    }
+    .compare .route {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .compare .route small {
+      margin-left: auto;
+    }
+    .compare .nums {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 14px;
+      margin: 19px 0 23px;
+    }
+    .nums b {
+      display: block;
+      font: 600 32px/1.45 Arial;
+      letter-spacing: -1px;
+    }
+    .nums b span {
+      font: 500 13px sans-serif;
+      color: #52647b;
+      margin-left: 5px;
+    }
+    .nums > div + div {
+      border-left: 1px solid var(--line);
+      padding-left: 22px;
+    }
+    .nums em {
+      font: 500 12px/1.6 sans-serif;
+      color: #627385;
+    }
+    .nums .down {
+      color: #067661;
+    }
+    .nums .up {
+      color: #b45023;
+    }
+    .gantt {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+    .gantt .row {
+      gap: 15px;
+    }
+    .key:before {
+      display: inline-block;
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #325b86;
+      margin-right: 6px;
+    }
+    .key.test:before {
+      background: #f3a14a;
+    }
+    .axis,
+    .lane {
+      display: grid;
+      grid-template-columns: 80px 1fr 60px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .axis {
+      margin-top: 14px;
+    }
+    .axis div {
+      display: flex;
+      justify-content: space-between;
+      color: #788797;
+      font: 12px Arial;
+    }
+    .lane > div {
+      background: linear-gradient(90deg, #e7ebf1 1px, transparent 1px) 0 0/25% 100%;
+      border-right: 1px solid #e7ebf1;
+      padding: 10px 0;
+      display: flex;
+    }
+    .lane b {
+      text-align: right;
+    }
+    .lane i {
+      background: #325b86;
+      height: 32px;
+      color: white;
+      font: 600 13px/32px Arial;
+      text-align: center;
+      border-radius: 6px 0 0 6px;
+      overflow: hidden;
+    }
+    .lane i + i {
+      background: #f3a14a;
+      color: #553412;
+      border-radius: 0 6px 6px 0;
+    }
+    .lane.base i {
+      background: #a5b9ce;
+      color: #193654;
+    }
+    .lane.base i + i {
+      background: #ffdab0;
+      color: #754417;
+    }
+    .balance {
+      padding: 14px 16px;
+      margin: 15px 0 8px;
+      border-radius: 10px;
+      background: #fff5eb;
+      color: #78421d;
+    }
+    .compare details {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #566a80;
+    }
+    .rangeval {
+      font: 600 15px Arial;
+    }
+    .presets {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .presets button {
+      font-size: 12px;
+      flex: 1;
+      padding: 6px 2px;
+    }
+    .presets button:hover {
+      background: var(--p);
+    }
+    .side:has(.presets) input[type='range'] {
+      display: block;
+      margin: 7px 0 12px;
+    }
+    .side:has(.presets) label {
+      margin-top: 8px;
+    }
+    @media (max-width: 980px) {
+      .work {
+        grid-template-columns: 244px 1fr;
+      }
+      .studio {
+        padding: 11px;
+      }
+      .side {
+        padding: 18px;
+      }
+      .menu button {
+        font-size: 14px;
+        gap: 5px;
+      }
+      .menu svg {
+        width: 35px;
+      }
+    }
+    @container (max-width:610px) {
+      .svc {
+        width: 15%;
+        font-size: 11px;
+      }
+      .svc svg {
+        width: 21px;
+        height: 21px;
+      }
+      .nums b {
+        font-size: 24px;
+      }
+      .nums > div + div {
+        padding-left: 10px;
+      }
+      .compare {
+        padding: 15px;
+      }
+      .axis,
+      .lane {
+        grid-template-columns: 57px 1fr 45px;
+      }
+      .maphead,
+      .mapfoot {
+        padding: 13px;
+      }
+      .compare .nums {
+        gap: 6px;
+      }
+      .nums b span {
+        font-size: 11px;
+        margin-left: 2px;
+      }
+      .compare .route {
+        gap: 4px;
+      }
+    }
+    @media (max-width: 760px) {
+      .menu {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .menu button {
+        padding: 10px 4px;
+        font-size: 13px;
+      }
+      .menu svg {
+        height: 29px;
+      }
+      .side {
+        padding: 15px;
+      }
+      .steps {
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+      }
+      .steps:before,
+      .steps span {
+        display: none;
+      }
+      .steps button {
+        width: auto;
+        padding: 4px;
+        gap: 3px;
+        font-size: 11px;
+      }
+      .steps i {
+        width: 16px;
+        line-height: 16px;
+      }
+      .network {
+        min-height: 275px;
+      }
+      .svc {
+        font-size: 10px;
+        width: 15.5%;
+        padding: 8px 0;
+      }
+      .svc svg {
+        width: 18px;
+        height: 18px;
+      }
+      .maphead small {
+        font-size: 11px;
+      }
+      .mapfoot {
+        display: grid;
+        gap: 3px;
+      }
+      .nums b {
+        font-size: 20px;
+      }
+      .nums em,
+      .nums small {
+        font-size: 11px;
+      }
+      .compare .route {
+        flex-wrap: wrap;
+      }
+      .compare h3 {
+        font-size: 16px;
+      }
+      .axis,
+      .lane {
+        font-size: 11px;
+        grid-template-columns: 49px 1fr 38px;
+      }
+      .gantt .row {
+        gap: 7px;
+      }
+      .gantt small {
+        font-size: 11px;
+      }
+      .balance {
+        font-size: 13px;
+      }
+      .side .actions button {
+        padding: 8px 4px;
+      }
+      .tools small {
+        font-size: 11px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow {
+        animation: none;
+      }
+    }
+    .dash {
+      padding: 20px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      --warn: #b65220;
+      --mint: #0c8876;
+    }
+    .dash h3 {
+      font-size: 17px;
+    }
+    .dash .row {
+      gap: 8px;
+    }
+    .dash .row button {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .dash .row .light {
+      color: #086856;
+      background: #eaf7f1;
+      border-color: transparent;
+    }
+    .score {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 0.98fr;
+      align-items: center;
+      gap: 14px;
+      margin: 17px 0 18px;
+    }
+    .score > div {
+      min-width: 0;
+    }
+    .score > div + div {
+      border-left: 1px solid var(--line);
+      padding-left: 17px;
+    }
+    .score b {
+      font: 600 clamp(18px, 3.45cqw, 29px) / 1.4 Arial;
+      display: block;
+      letter-spacing: -0.7px;
+      overflow-wrap: anywhere;
+    }
+    .score small {
+      font-size: 12px;
+    }
+    .score b i {
+      font: 400 14px Arial;
+      color: #85939b;
+      letter-spacing: 0;
+    }
+    .gauge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--c);
+    }
+    .gauge svg {
+      width: clamp(44px, 8.5cqw, 74px);
+      flex-shrink: 0;
+    }
+    .gauge > div {
+      min-width: 0;
+    }
+    .signal {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      background: #f0f7f5;
+      border: 1px solid #e2f1ec;
+      color: #2d524c;
+      border-radius: 9px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .signal svg {
+      width: 20px;
+      flex-shrink: 0;
+      color: var(--c);
+    }
+    .signal b {
+      color: #006956;
+    }
+    .signal button {
+      padding: 0 2px;
+      margin-left: auto;
+      color: #067b68;
+      border: 0;
+      background: none;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .dash .chartTitle {
+      margin: 19px 0 11px;
+      gap: 9px;
+    }
+    .chartTitle strong {
+      font-size: 15px;
+    }
+    .chartTitle .switch {
+      padding: 3px;
+      background: #f0f4f6;
+      border-radius: 8px;
+      display: flex;
+    }
+    .dash .switch button {
+      border: none;
+      background: transparent;
+      color: #526678;
+      line-height: 1.4;
+    }
+    .dash .switch .sel {
+      background: white;
+      color: var(--c);
+      box-shadow: 0 1px 3px #14284318;
+      font-weight: 600;
+    }
+    .rank {
+      --cols: minmax(60px, 1fr) minmax(105px, 2.45fr) 12% 12% 12% 12px;
+      max-height: 360px;
+      overflow: auto;
+      scrollbar-gutter: stable;
+    }
+    .rhead,
+    .rline {
+      display: grid;
+      grid-template-columns: var(--cols);
+      align-items: center;
+      gap: 10px;
+      text-align: right;
+      width: 100%;
+      padding: 9px 5px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .rhead {
+      color: #728497;
+      font-size: 12px;
+      background: #f6f8fa;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-radius: 5px;
+    }
+    .rline {
+      border: 0;
+      border-radius: 0;
+      border-bottom: 1px solid #edf1f4;
+      cursor: pointer;
+    }
+    .rline:hover {
+      background: #f4faf8;
+      border-color: #ddede8;
+    }
+    .rline > span,
+    .rline > b {
+      overflow-wrap: anywhere;
+    }
+    .rline > span:first-child,
+    .rhead span:first-child {
+      text-align: left;
+    }
+    .rline > span:first-child {
+      font-weight: 600;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .rline i {
+      font: 500 11px Arial;
+      color: #7f90a0;
+    }
+    .rline > i {
+      font-size: 17px;
+    }
+    .bullet {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bullet b {
+      font: 600 13px Arial;
+      min-width: 50px;
+      max-width: 48%;
+      overflow-wrap: anywhere;
+    }
+    .bullet div {
+      height: 11px;
+      position: relative;
+      background: #eef3f5;
+      border-radius: 3px;
+      flex: 1;
+    }
+    .bullet em {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 3px;
+      background: #159984;
+    }
+    .bullet u {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 1.5px;
+      background: #32485e;
+    }
+    .rhead span:nth-child(2) {
+      text-align: left;
+    }
+    .rhead i {
+      display: inline-block;
+      height: 10px;
+      border-left: 2px solid #32485e;
+      margin: 0 5px 0 8px;
+    }
+    .warn {
+      color: var(--warn);
+    }
+    .good {
+      color: var(--mint);
+    }
+    .dash .bottomline {
+      margin-top: 11px;
+      font-size: 12px;
+      color: #798b99;
+    }
+    .dash .bottomline button {
+      padding: 0;
+    }
+    .upload {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: #f1faf6;
+      border: 1px dashed #81c4ae;
+      padding: 15px 12px;
+      text-align: left;
+    }
+    .upload svg {
+      width: 31px;
+      color: var(--c);
+    }
+    .upload small {
+      display: block;
+      font-size: 12px;
+    }
+    .upload b {
+      color: #076f5e;
+    }
+    .xfilter {
+      margin-top: 16px;
+    }
+    .xfilter .row {
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .xfilter button {
+      font-size: 12px;
+      flex: 1;
+      padding: 7px 1px;
+    }
+    .xfilter button.on {
+      color: var(--c);
+      background: #e6f6ef;
+      border-color: #8dcdba;
+    }
+    .xfilter label {
+      margin: 14px 0 6px;
+    }
+    .xfilter label:first-child {
+      margin-top: 14px;
+    }
+    .xfilter .caption {
+      font-size: 12px;
+      margin-top: 9px;
+      color: #738795;
+    }
+    .xfilter .caption b {
+      color: var(--c);
+    }
+    #db .stats {
+      display: flex;
+      gap: 25px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    #db .stats b {
+      display: block;
+      font-size: 20px;
+    }
+    #db .stats small {
+      display: block;
+    }
+    #err {
+      color: #ac4b23;
+    }
+    #db .note {
+      margin: 12px 0 18px;
+    }
+    #dt {
+      overflow-wrap: anywhere;
+    }
+    #summary {
+      font-size: 14px;
+    }
+    .view:fullscreen .dash {
+      flex: 0 1 auto;
+      max-height: 95vh;
+      overflow: auto;
+      justify-content: start;
+    }
+    @container (max-width:640px) {
+      .dash {
+        padding: 15px;
+      }
+      .score {
+        grid-template-columns: 1.3fr 1fr 1fr 0.9fr;
+        gap: 6px;
+      }
+      .score > div + div {
+        padding-left: 9px;
+      }
+      .gauge {
+        gap: 6px;
+      }
+      .score small {
+        font-size: 11px;
+      }
+      .rhead,
+      .rline {
+        gap: 6px;
+        font-size: 12px;
+      }
+      .rank {
+        --cols: 16% 1fr 12% 12% 12% 8px;
+      }
+      .rline > span:first-child {
+        gap: 5px;
+      }
+      .rline i:first-child {
+        display: none;
+      }
+      .bullet b {
+        min-width: 40px;
+        font-size: 12px;
+      }
+      .signal {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .signal svg {
+        display: none;
+      }
+      .dash .bottomline {
+        font-size: 11px;
+      }
+    }
+    @container (max-width:490px) {
+      .score {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .score > div:nth-child(3) {
+        border: 0;
+        padding-left: 0;
+      }
+      .score b {
+        font-size: 21px;
+      }
+      .rank {
+        --cols: 17% 1fr 17% 16%;
+      }
+      .rhead span:nth-child(4),
+      .rline > span:nth-child(4),
+      .rline > i {
+        display: none;
+      }
+      .rhead,
+      .rline {
+        gap: 4px;
+        padding: 10px 3px;
+        font-size: 11px;
+      }
+      .rhead i {
+        display: none;
+      }
+      .bullet {
+        gap: 3px;
+      }
+      .bullet b {
+        font-size: 11px;
+        min-width: 39px;
+      }
+      .dash .row button {
+        padding: 5px 6px;
+      }
+      .dash .chartTitle {
+        gap: 4px;
+      }
+      .dash .chartTitle strong {
+        font-size: 14px;
+      }
+      .dash .row small {
+        font-size: 11px;
+      }
+      .signal {
+        font-size: 12px;
+      }
+      .rhead span:nth-child(2) {
+        white-space: nowrap;
+      }
+      .dash {
+        padding: 14px 11px;
+      }
+      .rank {
+        scrollbar-gutter: auto;
+      }
+    }
+    .period,
+    .dates {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .period {
+      background: #edf3f2;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .period button {
+      flex: 1;
+      padding: 6px 2px;
+      background: none;
+      border: 0;
+      color: #47635f;
+    }
+    .period button.active {
+      background: white;
+      color: var(--c);
+      font-weight: 600;
+      box-shadow: 0 1px 4px #162b3920;
+    }
+    .dates {
+      margin: 10px 0 6px;
+    }
+    .dates select {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+      text-align: center;
+    }
+    .dates button {
+      padding: 4px 12px;
+      font-size: 19px;
+      line-height: 30px;
+    }
+    .scope {
+      display: block;
+      font-size: 12px;
+      margin: 0 0 12px;
+    }
+    .upload {
+      padding: 10px;
+    }
+    .trend {
+      margin: 12px 0 6px;
+    }
+    .trend .row {
+      font-size: 13px;
+      gap: 12px;
+    }
+    .trend small {
+      font-size: 12px;
+    }
+    .legendX i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #138976;
+    }
+    .legendX b {
+      color: #cb7a29;
+    }
+    .barsX {
+      position: relative;
+      display: flex;
+      justify-content: space-around;
+      gap: 2px;
+      height: 83px;
+      margin: 7px 0 23px;
+      background: linear-gradient(#e6efed 1px, transparent 1px) 0 0/100% 33.33%;
+      border-bottom: 1px solid #dae6e4;
+    }
+    .barsX button {
+      display: block;
+      position: relative;
+      height: 100%;
+      padding: 0;
+      flex: 1;
+      border: 0;
+      border-radius: 3px;
+      background: none;
+      max-width: 100px;
+    }
+    .barsX button:hover,
+    .barsX button.marked {
+      background: #e7f6f0;
+    }
+    .barsX i,
+    .barsX em {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 62%;
+      max-width: 38px;
+      border-radius: 4px 4px 0 0;
+    }
+    .barsX em {
+      width: 80%;
+      max-width: 48px;
+      height: 2px;
+      background: #cc762a;
+    }
+    .barsX span {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding-top: 3px;
+      font: 11px Arial;
+      color: #687a86;
+    }
+    .barsX .marked span {
+      color: #03765f;
+      font-weight: bold;
+    }
+    .dash {
+      padding: 16px 22px;
+    }
+    .dash .score {
+      margin: 10px 0;
+    }
+    .dash .chartTitle {
+      margin: 11px 0 8px;
+    }
+    .dash .rline {
+      padding-block: 6px;
+    }
+    .dash .signal {
+      padding: 7px 10px;
+    }
+    .dash h3 {
+      font-size: 16px;
+    }
+    .side:has(.period) {
+      padding: 20px;
+      gap: 12px;
+    }
+    .side:has(.period) .actions {
+      gap: 4px;
+    }
+    .trend + .signal {
+      margin-top: 5px;
+    }
+    .dash .rank {
+      max-height: 300px;
+    }
+    .dash .chartTitle strong {
+      overflow-wrap: anywhere;
+    }
+    .dash .legendX {
+      white-space: nowrap;
+    }
+    @container (max-width:530px) {
+      .dash {
+        padding: 12px;
+      }
+      .dash .score {
+        gap: 8px;
+      }
+      .trend .row {
+        gap: 5px;
+      }
+      .trend #hint {
+        width: 100%;
+        font-size: 11px;
+      }
+      .barsX span {
+        font-size: 9px;
+      }
+      .barsX {
+        gap: 1px;
+      }
+      .dash h3 {
+        font-size: 14px;
+      }
+      .dash .row > .unit {
+        display: none;
+      }
+      .barsX button {
+        min-width: 0;
+      }
+      .dash .rline {
+        padding-block: 8px;
+      }
+    }
+    body:has(.deckstage) .work {
+      grid-template-columns: 246px 1fr;
+    }
+    body:has(.deckstage) .side {
+      padding: 18px;
+      gap: 9px;
+    }
+    body:has(.deckstage) .side h2 {
+      font-size: 21px;
+    }
+    body:has(.deckstage) .studio {
+      background: #e8eef8;
+      padding: 12px 17px;
+    }
+    body:has(.deckstage) .tools {
+      margin-bottom: 9px;
+    }
+    body:has(.deckstage) .view {
+      justify-content: flex-start;
+    }
+    .chapters {
+      display: grid;
+      gap: 2px;
+      margin: 7px 0;
+    }
+    .chapters button {
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: none;
+      padding: 6px 10px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .chapters b {
+      font: 600 12px Arial;
+      color: #8290aa;
+    }
+    .chapters .chosen,
+    .chapters .chosen b {
+      background: #e8efff;
+      color: #204fcb;
+      font-weight: 600;
+    }
+    .chapters .chosen:after {
+      content: '';
+      background: #3762eb;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-left: auto;
+    }
+    .edtools {
+      margin-top: 12px;
+      display: flex;
+      gap: 7px;
+    }
+    .edtools select,
+    .edtools button {
+      font-size: 12px;
+      flex: 1;
+      padding: 7px 6px;
+      min-width: 0;
+    }
+    .deckstage {
+      aspect-ratio: 16/9;
+      position: relative;
+      container-type: inline-size;
+      overflow: hidden;
+      width: 100%;
+      border-radius: 12px;
+      background: #071530;
+      color: #fff;
+      box-shadow: 0 9px 18px #142e661f;
+      isolation: isolate;
+      --cyan: #55f1d7;
+      --mut: #acbfdf;
+      --blue2: #548aff;
+      --neg: #ff996a;
+      --dk: #071530;
+      --light: #f3f7fe;
+      --ink2: #0b2348;
+      --ink3: #4d678b;
+      --pos: #008976;
+      --barblue: #205cde;
+      --red: #c74420;
+    }
+    .deckstage.forest {
+      --dk: #052d30;
+      --mut: #b6d6d3;
+      --blue2: #20ae9a;
+      --cyan: #c2fb87;
+      --barblue: #087c79;
+      --ink2: #0c3839;
+      --ink3: #407475;
+      --pos: #13814e;
+      --light: #f2faf5;
+    }
+    .deckstage.paper {
+      --dk: #eef4fe;
+      --mut: #415c85;
+      --blue2: #3b6eff;
+      --cyan: #007c72;
+      --neg: #ba4716;
+      color: #09224a;
+      --light: #fff;
+    }
+    .deckstage.bright {
+      background: var(--light);
+      color: var(--ink2);
+      --mut: var(--ink3);
+      --cyan: var(--pos);
+      --blue2: var(--barblue);
+      --neg: var(--red);
+    }
+    .deckstage:not(.bright) {
+      background: var(--dk);
+    }
+    .deckstage svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .deckstage > svg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    .deckstage text {
+      font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .dhead,
+    .dfoot {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 1.3;
+      font-size: 1.45cqw;
+      letter-spacing: 0.03em;
+      color: var(--mut);
+    }
+    .dhead {
+      top: 6.4%;
+    }
+    .dhead i {
+      width: 2.5cqw;
+      height: 0.36cqw;
+      background: var(--cyan);
+      display: inline-block;
+      margin-right: 1cqw;
+      vertical-align: middle;
+    }
+    .dfoot {
+      bottom: 4.1%;
+      font-size: 1.19cqw;
+    }
+    .dfoot b {
+      font: 600 1.35cqw Arial;
+      letter-spacing: 0.08em;
+    }
+    .deckstage h2 {
+      position: absolute;
+      left: 5%;
+      top: 15%;
+      font-size: 3.5cqw;
+      line-height: 1.22;
+      letter-spacing: -0.11cqw;
+      max-width: 91%;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .deckstage .lead {
+      position: absolute;
+      left: 5%;
+      top: 25%;
+      font-size: 1.64cqw;
+      line-height: 1.5;
+      color: var(--mut);
+      max-width: 90%;
+      overflow-wrap: anywhere;
+    }
+    .deckstage.cover h2 {
+      top: 27%;
+      font-size: 5.8cqw;
+      line-height: 1.16;
+      letter-spacing: -0.25cqw;
+      width: 50%;
+    }
+    .deckstage.cover .lead {
+      top: 57%;
+      max-width: 50%;
+      font-size: 1.94cqw;
+    }
+    .deckstage.cover h2 span {
+      display: block;
+      color: var(--cyan);
+    }
+    .deckstage .reveal,
+    .deckstage h2,
+    .deckstage .lead {
+      animation: appear 0.55s both cubic-bezier(0.2, 0.7, 0.25, 1);
+    }
+    .deckstage .lead {
+      animation-delay: 0.12s;
+    }
+    .deckstage .grow {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: rise 0.85s both cubic-bezier(0.2, 0.65, 0.18, 1);
+    }
+    .deckstage .widegrow {
+      transform-box: fill-box;
+      transform-origin: left;
+      animation: expand 0.7s both ease-out;
+    }
+    .deckstage .trace {
+      animation: strokeIn 1.45s ease-out both;
+    }
+    .deckstage .floatline {
+      animation: run 4s linear infinite;
+    }
+    .deckstage .hoverday {
+      cursor: pointer;
+      opacity: 0;
+    }
+    .deckstage .hoverday:hover,
+    .deckstage .hoverday:focus-visible {
+      opacity: 1;
+      outline: none;
+    }
+    .deckstage .tooltip {
+      position: absolute;
+      left: 5%;
+      bottom: 10%;
+      font-size: 1.4cqw;
+      color: var(--mut);
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(9px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes rise {
+      from {
+        transform: scaleY(0.02);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+    @keyframes expand {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    @keyframes strokeIn {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes run {
+      to {
+        stroke-dashoffset: -160;
+      }
+    }
+    .deckbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .deckbar button {
+      padding: 6px 10px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .deckbar .dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .deckbar .dots button {
+      border: 0;
+      background: transparent;
+      padding: 10px 1px;
+    }
+    .dots button:after {
+      content: '';
+      display: block;
+      background: #b3c2dc;
+      border-radius: 3px;
+      width: 11px;
+      height: 5px;
+    }
+    .dots button.current:after {
+      width: 25px;
+      background: #265cf0;
+    }
+    .deckbar .right {
+      margin-left: auto;
+    }
+    .speak {
+      border-top: 1px solid #ced9ed;
+      margin: 11px 0 0;
+      padding: 9px 2px 0;
+      color: #4d6181;
+      font-size: 13px;
+    }
+    .speak summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .speak p {
+      padding: 6px 0 0;
+      line-height: 1.65;
+    }
+    .scenario {
+      position: absolute;
+      top: 73%;
+      left: 6%;
+      width: 88%;
+      display: flex;
+      align-items: center;
+      gap: 1.2cqw;
+      font-size: 1.6cqw;
+      color: var(--mut);
+    }
+    .scenario input {
+      accent-color: var(--cyan);
+      width: auto;
+      min-width: 0;
+      flex: 1;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .scenario button {
+      background: transparent;
+      color: inherit;
+      border: 1px solid currentColor;
+      border-radius: 0.65cqw;
+      padding: 0.38cqw 0.85cqw;
+      font-size: 1.42cqw;
+    }
+    body.showonly {
+      background: #060d1b;
+    }
+    body.showonly header,
+    body.showonly .hero,
+    body.showonly .menu,
+    body.showonly .side,
+    body.showonly .tools,
+    body.showonly .foot,
+    body.showonly .speak,
+    .view:fullscreen .speak {
+      display: none;
+    }
+    body.showonly main,
+    body.showonly .work,
+    body.showonly .studio {
+      margin: 0;
+      padding: 0 !important;
+      border: 0;
+      width: 100%;
+      display: block !important;
+      border-radius: 0;
+      background: none !important;
+    }
+    body.showonly .view,
+    .view:has(.deckstage):fullscreen {
+      width: 100%;
+      height: 100dvh;
+      justify-content: center !important;
+      align-items: center;
+      background: #060d1b;
+      padding: 0;
+    }
+    body.showonly .deckstage,
+    .view:fullscreen .deckstage,
+    body.showonly .deckbar,
+    .view:fullscreen .deckbar {
+      width: min(100vw, calc((100dvh - 56px) * 1.77777));
+      border-radius: 0;
+    }
+    body.showonly .deckbar,
+    .view:fullscreen .deckbar {
+      color: white;
+      margin: 7px 0;
+      padding: 0 10px;
+      justify-content: center;
+    }
+    body.showonly .deckbar button,
+    .view:fullscreen .deckbar button {
+      background: transparent;
+      border-color: #34435f;
+      color: #dce6fa;
+    }
+    .view:fullscreen .deckbar .primary,
+    body.showonly .deckbar .primary {
+      background: #275bdc;
+      color: white;
+    }
+    @media (max-width: 1000px) {
+      body:has(.deckstage) .work {
+        display: flex;
+        flex-direction: column;
+      }
+      body:has(.deckstage) .side {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+      body:has(.deckstage) #controls {
+        grid-column: 1/-1;
+        grid-row: 2;
+      }
+      .chapters {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      .chapters button {
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .edtools {
+        max-width: 350px;
+      }
+      .deckbar .dots {
+        display: none;
+      }
+      body:has(.deckstage) .side p {
+        display: none;
+      }
+    }
+    @media (max-width: 620px) {
+      body:has(.deckstage) .side {
+        display: flex;
+        align-items: stretch;
+        padding: 10px;
+      }
+      body:has(.deckstage) .studio {
+        padding: 7px;
+      }
+      .deckbar {
+        gap: 5px;
+      }
+      .deckbar button {
+        font-size: 11px;
+        padding: 6px;
+      }
+      .deckbar small {
+        display: none;
+      }
+      .deckstage {
+        border-radius: 5px;
+      }
+      .chapters button {
+        font-size: 12px;
+      }
+      .speak {
+        font-size: 12px;
+      }
+      body.showonly .deckbar {
+        padding: 0 3px;
+      }
+      .scenario input {
+        height: 12px;
+      }
+      .scenario button {
+        font-size: 2cqw;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .deckstage * {
+        animation: none !important;
+      }
+    }
+    .cover .dhead span {
+      display: none;
+    }
+    .deckstage.cover.paper .dhead span {
+      display: none;
+    }
+    .deckstage .lead {
+      white-space: normal;
+    }
+    .deckstage.cover .lead {
+      max-width: 43%;
+    }
+    .deckstage h2 {
+      max-height: 2.5em;
+    }
+    .deckstage:not(.cover) h2 {
+      font-size: 3.45cqw;
+    }
+    .deckstage:not(.cover) .lead {
+      font-size: 1.63cqw;
+    }
+    @media (max-height: 490px) and (orientation: landscape) {
+      body.showonly .deckstage,
+      .view:fullscreen .deckstage,
+      body.showonly .deckbar,
+      .view:fullscreen .deckbar {
+        width: min(100vw, calc((100dvh - 43px) * 1.77777));
+      }
+      body.showonly .deckbar,
+      .view:fullscreen .deckbar {
+        margin: 4px 0;
+        gap: 4px;
+      }
+      body.showonly .deckbar button,
+      .view:fullscreen .deckbar button {
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+      .deckbar .dots {
+        display: none;
+      }
+    }
+    body.showonly .side,
+    body.showonly .tools,
+    body.showonly .foot,
+    body.showonly .menu,
+    body.showonly header,
+    body.showonly .hero {
+      display: none !important;
+    }
+    body.showonly .work {
+      min-height: 0;
+    }
+    body.showonly .view {
+      min-height: 0;
+    }
+    body.expandView .view {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--p);
+      overflow: auto;
+      padding: 42px 4vw 10px;
+      justify-content: center !important;
+      align-items: center;
+    }
+    body.expandView .view > * {
+      width: min(100%, 1200px);
+    }
+    body.expandView .view .deckstage {
+      width: min(100%, calc((100dvh - 128px) * 1.77778));
+    }
+    body.expandView .speak,
+    body:not(.expandView) #exit-view {
+      display: none;
+    }
+    #exit-view {
+      position: fixed;
+      right: 10px;
+      top: 4px;
+      z-index: 31;
+      padding: 4px 12px;
+    }
+
+    /* ===== 6-tab menu adjustments ===== */
+    .menu {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .menu button {
+      padding: 12px 5px;
+      gap: 6px;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .menu svg {
+      width: 34px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 1120px) {
+      .menu {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+      .menu button {
+        font-size: 14px;
+        gap: 8px;
+        padding: 12px 6px;
+      }
+      .menu svg {
+        width: 38px;
+        height: 32px;
+      }
+    }
+    @media (max-width: 680px) {
+      .menu {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+      .menu button {
+        font-size: 13px;
+        padding: 10px 4px;
+      }
+      .menu svg {
+        width: 32px;
+        height: 28px;
+      }
+    }
+
+    /* ===== Scenario 3: 需求原型图（海洋色主题） ===== */
+    body:has(.proto) {
+      --c: #036c9c !important;
+      --p: #e3f4fc !important;
+    }
+    body:has(.proto) .side {
+      padding: 20px 21px;
+      gap: 13px;
+    }
+    body:has(.proto) .side h2 {
+      font-size: 22px;
+    }
+    .pnav {
+      display: grid;
+      gap: 3px;
+      margin: 4px 0 2px;
+    }
+    .pnav button {
+      border: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      padding: 7px 10px;
+      font-size: 13px;
+      text-align: left;
+      border-radius: 9px;
+    }
+    .pnav b {
+      font: 600 12px Arial;
+      color: #6b8494;
+    }
+    .pnav span {
+      margin-left: auto;
+      font-size: 11px;
+      color: #5b788a;
+      background: #edf5f9;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+    .pnav button:hover {
+      background: #f0f9fd;
+      color: var(--c);
+    }
+    .pnav .chosen,
+    .pnav .chosen b {
+      background: #e3f4fc;
+      color: var(--c);
+      font-weight: 600;
+    }
+    .pnav .chosen span {
+      background: #c7e7f7;
+      color: #025880;
+    }
+    .pseg-side {
+      display: flex;
+      background: #eaf3f8;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .pseg-side button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 6px 4px;
+      font-size: 13px;
+      color: #466578;
+      border-radius: 7px;
+    }
+    .pseg-side button.active {
+      background: white;
+      color: var(--c);
+      font-weight: 600;
+      box-shadow: 0 1px 4px #08344d1a;
+    }
+    .pstates {
+      display: flex;
+      gap: 6px;
+    }
+    .pstates button {
+      flex: 1;
+      padding: 6px 2px;
+      font-size: 12px;
+    }
+    .pstates button.on {
+      background: #e3f4fc;
+      color: var(--c);
+      border-color: #8bc7e3;
+      font-weight: 600;
+    }
+    .pprog {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #556e7d;
+      padding-top: 4px;
+    }
+    .pprog strong {
+      color: var(--c);
+      font-variant-numeric: tabular-nums;
+    }
+    .proto {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      box-shadow: 0 8px 24px #09354d12;
+      font-variant-numeric: tabular-nums;
+    }
+    .pbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #e2ecf2;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .pbar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pbar-title strong {
+      font-size: 15px;
+      color: #172b39;
+    }
+    .pbar-tag {
+      font-size: 12px;
+      color: #516f82;
+      background: #eef6fa;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .pbar-tools {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pseg {
+      display: inline-flex;
+      background: #eef4f8;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .pseg button {
+      border: 0;
+      background: transparent;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: #4f697a;
+      border-radius: 6px;
+    }
+    .pseg button.on {
+      background: white;
+      color: #103247;
+      font-weight: 600;
+      box-shadow: 0 1px 2px #0b304818;
+    }
+    .pbar-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pbar-btn.on {
+      background: #e3f4fc;
+      color: var(--c);
+      border-color: #8bc7e3;
+      font-weight: 600;
+    }
+    .pbar-btn.export {
+      background: #edf7fc;
+      color: var(--c);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .pbar-btn.export:hover {
+      border-color: #8bc7e3;
+    }
+    .pstage {
+      flex: 1;
+      background: #f4f9fc;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 365px;
+    }
+    .pstage.mobile {
+      background:
+        radial-gradient(#bed5e3 0.9px, transparent 1px) 0 0 / 14px 14px,
+        #f1f8fc;
+      align-items: center;
+      padding: 16px;
+    }
+    .pcanvas {
+      background: white;
+      border: 1px solid #dce8ef;
+      border-radius: 12px;
+      padding: 18px 20px;
+      width: 100%;
+      box-shadow: 0 3px 12px #0b334b0a;
+    }
+    .pstage.mobile .pcanvas {
+      width: min(372px, 100%);
+      border-radius: 22px;
+      border: 2px solid #b9d1df;
+      padding: 0 14px 16px;
+      box-shadow: 0 12px 26px #0b334b14;
+    }
+    .pphone-bar {
+      display: none;
+    }
+    .pstage.mobile .pphone-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 4px 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e7f0f5;
+      font: 600 11px/1 Arial;
+      color: #466173;
+    }
+    .pphone-notch {
+      width: 54px;
+      height: 5px;
+      border-radius: 99px;
+      background: #d0e0ea;
+    }
+    .ppin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      background: var(--c);
+      color: #fff;
+      font: 700 11px/1 Arial;
+      box-shadow: 0 2px 6px #036c9c44;
+      vertical-align: middle;
+      margin-left: 6px;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ppin:hover {
+      color: #fff;
+      border-color: #fff;
+      transform: scale(1.1);
+    }
+    .ppin.active {
+      box-shadow: 0 0 0 4px #b8e3f7, 0 2px 8px #036c9c55;
+      transform: scale(1.08);
+    }
+    .ppin.done {
+      background: #0a7a67;
+      box-shadow: 0 2px 6px #0a7a6744;
+    }
+    .ppin.done.active {
+      box-shadow: 0 0 0 4px #bfe8df, 0 2px 8px #0a7a6755;
+    }
+    .pfocus {
+      outline: 1.5px dashed #3d98c2;
+      outline-offset: 4px;
+      border-radius: 8px;
+    }
+    .papp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+      flex-wrap: wrap;
+    }
+    .papp-head h4 {
+      margin: 0;
+      font-size: 16px;
+      color: #172b39;
+      display: inline-flex;
+      align-items: center;
+    }
+    .papp-cta {
+      background: #0b4f73;
+      color: #fff;
+      border-color: #0b4f73;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    .papp-cta:hover {
+      background: #0d628f;
+      border-color: #0d628f;
+      color: #fff;
+    }
+    .ptabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .ptabs button:not(.ppin) {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: #f3f7fa;
+      border-color: transparent;
+      color: #4f6678;
+    }
+    .ptabs button:not(.ppin).on {
+      background: #e3f4fc;
+      color: #03618d;
+      border-color: #a9d6ec;
+      font-weight: 600;
+    }
+    .palert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 9px;
+      background: #fef6ec;
+      border: 1px solid #f2d3a8;
+      color: #8c4d0e;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .palert button {
+      padding: 3px 9px;
+      font-size: 12px;
+      border-color: #e4b980;
+      color: #8c4d0e;
+      background: #fff;
+    }
+    .plist {
+      width: 100%;
+    }
+    .prow-head,
+    .prow {
+      display: grid;
+      grid-template-columns: 76px minmax(140px, 1.8fr) 74px 96px 104px;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 8px;
+      font-size: 13px;
+      text-align: left;
+      width: 100%;
+    }
+    .prow-head span:nth-child(4),
+    .prow-amt {
+      padding-right: 10px;
+    }
+    .prow-head {
+      font-size: 12px;
+      color: #5e7688;
+      background: #f3f8fb;
+      border-radius: 7px;
+      padding-block: 7px;
+    }
+    .prow {
+      border: 0;
+      border-bottom: 1px solid #eaf1f5;
+      border-radius: 0;
+      background: transparent;
+    }
+    .prow:hover {
+      background: #f5fafd;
+      color: inherit;
+    }
+    .prow:last-child {
+      border-bottom: 0;
+    }
+    .prow-id {
+      font: 600 12px Arial;
+      color: #537083;
+    }
+    .prow-title {
+      font-weight: 600;
+      color: #172b39;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prow-amt {
+      font: 600 13px Arial;
+      text-align: right;
+    }
+    .pbadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pbadge.pending {
+      background: #fef5e6;
+      color: #9a5a08;
+    }
+    .pbadge.approved {
+      background: #e6f7f2;
+      color: #0a6f5d;
+    }
+    .pbadge.rejected {
+      background: #f2f4f7;
+      color: #516273;
+    }
+    .pbadge.overdue {
+      background: #fff0e6;
+      color: #b45309;
+      margin-left: 4px;
+    }
+    .pstage.mobile .prow-head {
+      display: none;
+    }
+    .pstage.mobile .prow {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      padding: 10px 8px;
+      border: 1px solid #e6eff4;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .pstage.mobile .prow-id {
+      grid-column: 1;
+      grid-row: 2;
+      font-size: 11px;
+    }
+    .pstage.mobile .prow-title {
+      grid-column: 1;
+      grid-row: 1;
+      font-size: 13px;
+    }
+    .pstage.mobile .prow-user {
+      display: none;
+    }
+    .pstage.mobile .prow-amt {
+      grid-column: 2;
+      grid-row: 2;
+      font-size: 12px;
+      padding-right: 0;
+    }
+    .pstage.mobile .prow-st {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+    .pempty {
+      text-align: center;
+      padding: 44px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .pempty svg {
+      width: 46px;
+      height: 46px;
+      color: #89a5b8;
+    }
+    .pempty p {
+      color: #50697a;
+      font-size: 14px;
+    }
+    .pback {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: #eef5f9;
+      border-color: transparent;
+      color: #355569;
+    }
+    .pfacts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px 14px;
+      background: #f4f9fc;
+      border: 1px solid #e1edf3;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .pfacts small {
+      display: flex;
+      align-items: center;
+      min-height: 22px;
+      font-size: 11px;
+      color: #607a8c;
+    }
+    .pfacts b {
+      display: block;
+      font-size: 13px;
+      color: #172b39;
+      margin-top: 2px;
+    }
+    .pfacts .pwarn-txt {
+      color: #b45309;
+    }
+    .pstage.mobile .pfacts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .pbox {
+      border: 1px solid #e2edf3;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .pbox-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pbox small {
+      display: block;
+      margin-top: 4px;
+      color: #5c7384;
+      font-size: 12px;
+    }
+    .pflow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pflow-step {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f4f8fa;
+      border: 1px solid #e2ecf2;
+      font-size: 12px;
+      color: #587080;
+    }
+    .pflow-step b {
+      display: block;
+      color: #172b39;
+      font-size: 12px;
+    }
+    .pflow-step.done {
+      background: #ebf8f4;
+      border-color: #bfe4d8;
+      color: #0b6e5c;
+    }
+    .pflow-step.done b {
+      color: #095a4b;
+    }
+    .pflow-step.now {
+      background: #e7f5fc;
+      border-color: #a6d5ec;
+      color: #045b85;
+    }
+    .pflow-step.now b {
+      color: #034b6e;
+    }
+    .pflow-step.rej {
+      background: #fef5e9;
+      border-color: #efd0a6;
+      color: #94520c;
+    }
+    .pflow-step.rej b {
+      color: #7c4207;
+    }
+    .pstage.mobile .pflow {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .papprove {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #e8f0f4;
+      flex-wrap: wrap;
+    }
+    .papprove .prej-btn {
+      color: #466073;
+      border-color: #c2d4df;
+      background: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .papprove .prej-btn:hover {
+      background: #f0f7fb;
+      color: var(--c);
+      border-color: var(--c);
+    }
+    .papprove input {
+      flex: 1;
+      min-width: 170px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .pdecide-msg {
+      font-size: 12px;
+      color: #4c6475;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+    .perr {
+      color: #b45309;
+      font-size: 12px;
+      width: 100%;
+    }
+    .pform {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+    .pform .full {
+      grid-column: 1 / -1;
+    }
+    .pform label {
+      display: flex;
+      align-items: center;
+      min-height: 22px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #365061;
+      margin-bottom: 4px;
+    }
+    .pform input,
+    .pform select,
+    .pform textarea {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+      margin: 0;
+    }
+    .pform input,
+    .pform select {
+      height: 36px;
+    }
+    .purg {
+      display: flex;
+      gap: 6px;
+    }
+    .purg button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .purg button.on {
+      background: #e3f4fc;
+      border-color: #8bc7e3;
+      color: #035f8a;
+      font-weight: 600;
+    }
+    .pstage.mobile .pform {
+      grid-template-columns: 1fr;
+    }
+    .pform-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e8f0f4;
+    }
+    .pstage.wireframe {
+      background: #f1f5f8;
+    }
+    .pstage.wireframe .pcanvas {
+      background: #ffffff;
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
+      box-shadow: none;
+    }
+    .pstage.wireframe.mobile .pcanvas {
+      border-radius: 18px;
+      border-width: 2px;
+    }
+    .pstage.wireframe .papp-cta {
+      background: #334155;
+      border-color: #334155;
+      color: #fff;
+      border-radius: 4px;
+    }
+    .pstage.wireframe .ptabs button:not(.ppin),
+    .pstage.wireframe .pback,
+    .pstage.wireframe .purg button {
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      color: #475569;
+      border-radius: 4px;
+    }
+    .pstage.wireframe .ptabs button:not(.ppin).on,
+    .pstage.wireframe .purg button.on {
+      background: #e2e8f0;
+      border: 1.5px solid #334155;
+      color: #0f172a;
+    }
+    .pstage.wireframe .prow-head,
+    .pstage.wireframe .pfacts,
+    .pstage.wireframe .pflow-step,
+    .pstage.wireframe .palert {
+      background: repeating-linear-gradient(-45deg, #f8fafc 0 6px, #f1f5f9 6px 12px);
+      border: 1px dashed #94a3b8;
+      color: #334155;
+      border-radius: 4px;
+    }
+    .pstage.wireframe .pflow-step b,
+    .pstage.wireframe .pfacts .pwarn-txt,
+    .pstage.wireframe .palert button {
+      color: #1e293b;
+      border-color: #64748b;
+    }
+    .pstage.wireframe .pbadge {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px dashed #64748b;
+      border-radius: 4px;
+    }
+    .pstage.wireframe .pbox,
+    .pstage.wireframe .pform input,
+    .pstage.wireframe .pform select,
+    .pstage.wireframe .pform textarea {
+      border: 1.5px solid #94a3b8;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .pstage.wireframe .prej-btn {
+      color: #334155;
+      border: 1.5px dashed #64748b;
+      border-radius: 4px;
+    }
+    .pstage.wireframe .prow {
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .pstage.wireframe .pwire-tag {
+      display: inline-block;
+    }
+    .pwire-tag {
+      display: none;
+      font-size: 11px;
+      color: #475569;
+      border: 1px dashed #94a3b8;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      font-weight: 500;
+    }
+    .pnote {
+      border-top: 1px solid #e2ecf2;
+      background: #f8fcff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pnote-main {
+      flex: 1;
+      min-width: 220px;
+    }
+    .pnote-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+    .pnote-head b {
+      color: var(--c);
+      font-size: 13px;
+    }
+    .pnote-dots {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 4px;
+    }
+    .pnote-dots button {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 50%;
+      font: 600 11px/1 Arial;
+      border: 1px solid #b8d7e8;
+      color: #2f6e8d;
+      background: #fff;
+    }
+    .pnote-dots button.on {
+      background: var(--c);
+      border-color: var(--c);
+      color: #fff;
+    }
+    .pnote-dots button.done {
+      border-color: #8ecdc1;
+      color: #0a6f5d;
+    }
+    .pnote-dots button.done.on {
+      background: #0a7a67;
+      border-color: #0a7a67;
+      color: #fff;
+    }
+    .pnote-text {
+      font-size: 13px;
+      color: #36495b;
+      line-height: 1.5;
+    }
+    .pnote-acts {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
+    }
+    .pnote-acts button {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .pnote-acts .confirmed {
+      background: #e6f7f2;
+      border-color: #9ed7c7;
+      color: #0a6f5d;
+      font-weight: 600;
+    }
+    .pnote-acts .pending-btn {
+      background: #e3f4fc;
+      border-color: #8bc7e3;
+      color: var(--c);
+      font-weight: 600;
+    }
+    @container (max-width: 610px) {
+      .prow-head,
+      .prow {
+        grid-template-columns: 64px 1fr 78px 84px;
+        font-size: 12px;
+      }
+      .prow-head span:nth-child(3),
+      .prow .prow-user {
+        display: none;
+      }
+      .pfacts {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pstage {
+        padding: 12px;
+      }
+      .pcanvas {
+        padding: 14px;
+      }
+    }
+
+    /* ===== Scenario 6: 代码仓库讲解（石墨灰蓝主题） ===== */
+    body:has(.repo) {
+      --c: #364152 !important;
+      --p: #eceff4 !important;
+    }
+    body:has(.repo) .side {
+      padding: 20px 20px;
+      gap: 12px;
+    }
+    body:has(.repo) .side h2 {
+      font-size: 22px;
+    }
+    .rtree {
+      display: grid;
+      gap: 2px;
+      margin-top: 4px;
+    }
+    .rtree-dir {
+      font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #6b788a;
+      padding: 6px 6px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rtree-dir span {
+      font-family: 'PingFang SC', 'Microsoft Yahei', sans-serif;
+      font-weight: 500;
+      color: #8a97a8;
+    }
+    .rtree button {
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px 5px 14px;
+      border-radius: 8px;
+      font: 500 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #344054;
+      text-align: left;
+    }
+    .rtree button:hover {
+      background: #f1f4f8;
+      color: #111827;
+    }
+    .rtree button.sel {
+      background: #e4e9f0;
+      color: #111827;
+      font-weight: 700;
+    }
+    .rtree button.inpath {
+      color: #036c9c;
+    }
+    .rtree button.dim {
+      opacity: 0.45;
+    }
+    .rtree .rstep {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: #364152;
+      color: #fff;
+      font: 600 10.5px/18px Arial;
+      text-align: center;
+    }
+    .rtree button.sel .rstep {
+      background: #036c9c;
+    }
+    .repo {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      box-shadow: 0 8px 24px #1d293912;
+      font-variant-numeric: tabular-nums;
+    }
+    .rbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #e4e8ee;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .rbar-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .rbar-id strong {
+      font: 700 14.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #172b39;
+    }
+    .rbar-meta {
+      font-size: 12px;
+      color: #5b6879;
+      background: #f0f3f7;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .rbar-tools {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rbar-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #f0f3f7;
+      border-color: transparent;
+      color: #364152;
+      font-weight: 600;
+    }
+    .rbar-btn:hover {
+      border-color: #9aa6b5;
+      color: #172b39;
+    }
+    .rstage {
+      flex: 1;
+      background: #f6f8fa;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 365px;
+    }
+    .rlegend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: #596778;
+      flex-wrap: wrap;
+    }
+    .rlegend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .rlayers {
+      display: grid;
+      gap: 9px;
+      flex: 1;
+    }
+    .rlayer {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 10px;
+      align-items: stretch;
+      background: #fff;
+      border: 1px solid #e2e7ee;
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .rlayer-lbl {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid #ebeff4;
+      padding-right: 10px;
+    }
+    .rlayer-lbl b {
+      font-size: 12.5px;
+      color: #243447;
+    }
+    .rlayer-lbl small {
+      font: 500 11px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #7c8999;
+      margin-top: 2px;
+    }
+    .rmods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .rmod {
+      position: relative;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid #dce3ec;
+      background: #fcfdfe;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+    .rmod:hover {
+      border-color: #66758a;
+      color: inherit;
+    }
+    .rmod-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rmod-file {
+      font: 600 12.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #172b39;
+    }
+    .rmod-desc {
+      font-size: 12px;
+      color: #5b697a;
+      line-height: 1.4;
+    }
+    .rmod-rel {
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .rmod.sel {
+      background: #364152;
+      border-color: #364152;
+      color: #fff;
+      box-shadow: 0 4px 12px #1d293929;
+    }
+    .rmod.sel .rmod-file {
+      color: #fff;
+    }
+    .rmod.sel .rmod-desc {
+      color: #d4dce6;
+    }
+    .rmod.caller {
+      border-color: #46a895;
+      background: #f1fbf8;
+    }
+    .rmod.caller .rmod-rel {
+      background: #d8f3ec;
+      color: #086b59;
+    }
+    .rmod.dep {
+      border-color: #5ba4c9;
+      background: #f1f9fd;
+    }
+    .rmod.dep .rmod-rel {
+      background: #d7eef9;
+      color: #03608c;
+    }
+    .rmod.dim {
+      opacity: 0.36;
+    }
+    .rmod-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #036c9c;
+      color: #fff;
+      font: 700 11px/1 Arial;
+      flex-shrink: 0;
+    }
+    .rmod.sel .rmod-step {
+      background: #7dd3fc;
+      color: #102a43;
+    }
+
+    /* Code Walkthrough View */
+    .rwalk-steps {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rwalk-steps button {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+    }
+    .rwalk-steps button.on {
+      background: #364152;
+      border-color: #364152;
+      color: #fff;
+      font-weight: 600;
+    }
+    .rwalk-steps i {
+      font: 700 10.5px/16px Arial;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e6ebf2;
+      color: #364152;
+      text-align: center;
+    }
+    .rwalk-steps button.on i {
+      background: #7dd3fc;
+      color: #102a43;
+    }
+    .rcode-card {
+      background: #17212e;
+      color: #e4ecf5;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid #273548;
+    }
+    .rcode-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      background: #1f2b3b;
+      border-bottom: 1px solid #2c3a4f;
+      font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #cbd7e6;
+      flex-wrap: wrap;
+    }
+    .rcode-head span {
+      font-family: 'PingFang SC', 'Microsoft Yahei', sans-serif;
+      font-weight: 500;
+      color: #9bb0c7;
+    }
+    .rcode-body {
+      padding: 11px 0;
+      overflow-x: auto;
+      font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .rcode-line {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      padding: 1px 14px 1px 8px;
+      white-space: pre;
+    }
+    .rcode-line.hi {
+      background: #233c54;
+      border-left: 3px solid #67c8f5;
+      padding-left: 5px;
+    }
+    .rcode-ln {
+      color: #6c8098;
+      text-align: right;
+      padding-right: 12px;
+      user-select: none;
+    }
+    .rcode-note {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .rcode-box {
+      background: #fff;
+      border: 1px solid #e2e7ee;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      color: #36495b;
+    }
+    .rcode-box b {
+      display: block;
+      font-size: 12px;
+      color: #172b39;
+      margin-bottom: 3px;
+    }
+    .rfoot {
+      border-top: 1px solid #e4e8ee;
+      background: #fafbfd;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rfoot-main {
+      flex: 1;
+      min-width: 220px;
+    }
+    .rfoot-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rfoot-title code {
+      font: 700 12.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #172b39;
+    }
+    .rfoot-title span {
+      font-size: 12.5px;
+      color: #4f6073;
+    }
+    .rfoot-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #6b788a;
+    }
+    .rfoot-links button {
+      padding: 2px 8px;
+      font: 500 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      border-radius: 6px;
+    }
+    .rfoot-links button.up {
+      background: #edf9f5;
+      border-color: #a9ded0;
+      color: #086b59;
+    }
+    .rfoot-links button.dn {
+      background: #edf7fc;
+      border-color: #a9d6ec;
+      color: #03608c;
+    }
+    .rfoot-cta {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #364152;
+      border-color: #364152;
+      color: #fff;
+      font-weight: 600;
+      margin-left: auto;
+    }
+    .rfoot-cta:hover {
+      background: #232d3b;
+      border-color: #232d3b;
+      color: #fff;
+    }
+    @container (max-width: 610px) {
+      .rlayer {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+      .rlayer-lbl {
+        border-right: 0;
+        border-bottom: 1px solid #ebeff4;
+        padding: 0 0 5px;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .rmods,
+      .rcode-note {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== Dark Mode (synced from DSH host) ===== */
+    html[data-theme='dark'] body {
+      background: #10151c;
+      color: #ecf2f8;
+      --line: #2a3646;
+      --p: #14242b !important;
+    }
+    html[data-theme='dark'] header,
+    html[data-theme='dark'] .work,
+    html[data-theme='dark'] .screen,
+    html[data-theme='dark'] dialog,
+    html[data-theme='dark'] .pbar,
+    html[data-theme='dark'] .pcanvas,
+    html[data-theme='dark'] .rbar,
+    html[data-theme='dark'] .rlayer,
+    html[data-theme='dark'] .rcode-box,
+    html[data-theme='dark'] .svc {
+      background: #171e27;
+      border-color: #2a3646;
+      color: #ecf2f8;
+    }
+    html[data-theme='dark'] button,
+    html[data-theme='dark'] input,
+    html[data-theme='dark'] textarea,
+    html[data-theme='dark'] select {
+      background: #1c2530;
+      border-color: #313f52;
+      color: #e6eef7;
+    }
+    html[data-theme='dark'] .plain {
+      background: transparent;
+      border-color: transparent;
+      color: #9bb0c4;
+    }
+    html[data-theme='dark'] .menu button.active,
+    html[data-theme='dark'] .menu button:hover {
+      background: #1f2e3b;
+      color: #ecf2f8;
+    }
+    html[data-theme='dark'] small,
+    html[data-theme='dark'] .sub,
+    html[data-theme='dark'] .side p,
+    html[data-theme='dark'] .rhead,
+    html[data-theme='dark'] .rmod-desc,
+    html[data-theme='dark'] .pnote-text,
+    html[data-theme='dark'] .speak {
+      color: #98abc0;
+    }
+    html[data-theme='dark'] .studio {
+      background-color: #131b24 !important;
+      background-image: radial-gradient(#ffffff16 0.9px, transparent 1px);
+    }
+    html[data-theme='dark'] .pstage,
+    html[data-theme='dark'] .rstage,
+    html[data-theme='dark'] .network {
+      background: #121922;
+    }
+    html[data-theme='dark'] .pnote,
+    html[data-theme='dark'] .rfoot,
+    html[data-theme='dark'] .period,
+    html[data-theme='dark'] .pseg-side,
+    html[data-theme='dark'] .pseg,
+    html[data-theme='dark'] .rhead,
+    html[data-theme='dark'] .prow-head,
+    html[data-theme='dark'] .pfacts,
+    html[data-theme='dark'] .pflow-step,
+    html[data-theme='dark'] .signal,
+    html[data-theme='dark'] .balance {
+      background: #1c2530;
+      border-color: #2a3646;
+      color: #dce7f2;
+    }
+    html[data-theme='dark'] .rmod,
+    html[data-theme='dark'] .pbox {
+      background: #1b2430;
+      border-color: #2d3a4b;
+      color: #e4eef8;
+    }
+    html[data-theme='dark'] .rmod-file,
+    html[data-theme='dark'] .pbar-title strong,
+    html[data-theme='dark'] .rbar-id strong,
+    html[data-theme='dark'] .papp-head h4,
+    html[data-theme='dark'] .prow-title,
+    html[data-theme='dark'] .pfacts b,
+    html[data-theme='dark'] .pflow-step b,
+    html[data-theme='dark'] .rlayer-lbl b,
+    html[data-theme='dark'] .rcode-box b,
+    html[data-theme='dark'] .rfoot-title code {
+      color: #edf3f9;
+    }
+    html[data-theme='dark'] .rline:hover,
+    html[data-theme='dark'] .prow:hover,
+    html[data-theme='dark'] .pnav button:hover,
+    html[data-theme='dark'] .rtree button:hover {
+      background: #212c3a;
+    }
+    html[data-theme='dark'] .pnav .chosen,
+    html[data-theme='dark'] .chapters .chosen,
+    html[data-theme='dark'] .rtree button.sel,
+    html[data-theme='dark'] .steps .current,
+    html[data-theme='dark'] .period button.active,
+    html[data-theme='dark'] .pseg-side button.active,
+    html[data-theme='dark'] .pseg button.on {
+      background: #253547;
+      color: #7dd3fc;
+    }
+    html[data-theme='dark'] .pstage.wireframe .pcanvas,
+    html[data-theme='dark'] .pstage.wireframe .prow-head,
+    html[data-theme='dark'] .pstage.wireframe .pfacts,
+    html[data-theme='dark'] .pstage.wireframe .pflow-step,
+    html[data-theme='dark'] .pstage.wireframe .palert {
+      background: #18212b;
+      border-color: #506278;
+      color: #cbd7e6;
+    }
+  </style>
+  <header>
+    <nav>
+      <svg width="32" height="34" viewBox="0 0 32 34">
+        <rect x="2" y="5" width="23" height="27" rx="5" fill="#91cfc7" transform="rotate(-9 14 18)" />
+        <rect x="7" y="2" width="23" height="28" rx="5" fill="#087a69" />
+        <path d="M13 10h11m-11 6h11m-11 6h6" stroke="white" stroke-width="2.4" stroke-linecap="round" /></svg
+      ><b>活页灵感中心</b><small>内置示例</small
+      ><button class="right plain" id="guide" onclick="guide()">使用指南</button>
+    </nav>
+  </header>
+  <button id="exit-view" onclick="document.body.classList.remove('expandView')">退出放映</button>
+  <main>
+    <div class="hero row">
+      <h1>把 AI 的回答变成什么？</h1>
+      <small class="right">选一个场景，直接动手试试</small>
+    </div>
+    <div class="menu"></div>
+    <div class="work">
+      <div class="side">
+        <div id="title"></div>
+        <section id="controls"></section>
+        <div class="actions">
+          <button class="main" onclick="createPage()">用这个模板创建</button
+          ><button class="plain" onclick="reset()">恢复示例</button>
+        </div>
+      </div>
+      <section class="studio">
+        <div class="row tools">
+          <b>●　现场试玩</b><small id="badge"></small
+          ><button class="plain right" onclick="full()">⛶　全屏预览</button>
+        </div>
+        <div class="view"></div>
+      </section>
+    </div>
+    <div class="foot row">
+      <small>试玩数据仅在本页处理，刷新后重置。创建时可先检查并修改指令。</small
+      ><button class="plain right" onclick="createPage(true)">写下自己的想法 ＋</button>
+    </div>
+  </main>
+  <dialog>
+    <div class="row">
+      <h2 id="dt"></h2>
+      <button class="plain right" onclick="$('dialog').close()">关闭</button>
+    </div>
+    <div id="db"></div>
+  </dialog>
+  <div id="help" hidden></div>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      esc = (t) =>
+        String(t)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+    const scenes = [
+      [
+        'Excel 数据驾驶舱',
+        '#097c69',
+        '#e0f4ed',
+        '切换日报与月报，点击趋势图中的柱子查看对应日期的业绩。',
+        '支持 Excel 日期、机构、目标、实际四列粘贴，按日期或月份汇总，切换经营日报与月报。仅有月份时只显示月报。提供日环比、趋势图、点击柱子查看当日、同名合并、达标筛选、排序、明细与简报。用环图显示整体达成率，用条形图显示各机构达成率和正负差额。分别展示净差额和未达标机构缺口总额',
+      ],
+      [
+        '交互式 PPT',
+        '#315bd1',
+        '#e4ecff',
+        '华南区经营复盘，7 页演示。按 ← → 翻页，按 F 全屏。',
+        '生成 7 页可全屏经营复盘，含封面、环图、趋势折线、机构排名、差额瀑布图、日均试算和行动计划，支持动效、键盘翻页、独立演讲备注和主题切换',
+      ],
+      [
+        '需求原型图',
+        '#036c9c',
+        '#e3f4fc',
+        '把想法先画成可点击的页面原型，和业务边点边对齐字段、流程与异常情况。',
+        '生成用于前期需求沟通的可交互原型图，含列表、详情审批、新建表单多页联动，支持线框图与高保真切换、桌面与窄屏预览、常规/空状态/预警态切换、页面内需求批注与确认状态标记，并支持导出需求纪要',
+      ],
+      [
+        '系统架构地图',
+        '#764ab6',
+        '#efe8ff',
+        '一笔订单经过哪些服务？选一条调用链，逐步追踪请求，点节点查看职责。',
+        '绘制可交互的模块依赖图，按业务路径逐步演示调用顺序，展示各模块职责',
+      ],
+      [
+        '方案推演沙盘',
+        '#ae581b',
+        '#ffeddc',
+        '试试增加两位开发或测试，对比工期和成本，再选一套合适的方案。',
+        '按给定公式联动测算人力成本和工期，支持保存基线和差值对比',
+      ],
+      [
+        '代码仓库讲解',
+        '#364152',
+        '#eceff4',
+        '点选目录或功能链路，看清模块分层、上下游影响范围和关键代码逻辑。',
+        '读取指定代码仓库并生成可交互架构与功能讲解活页，含左侧目录树、按功能链路高亮执行顺序、四层模块依赖与影响面分析、关键代码片段走读与改动注意事项，并支持导出 Markdown 仓库导览',
+      ],
+    ]
+    const paths = [
+      'M6 43V9H49V43Z M6 18H49 M15 36V29 M25 36V23 M35 36V26 M44 36V21',
+      'M6 8H52V37H6Z M29 37V46 M18 46H40 M24 16L36 23 24 30Z',
+      'M8 9H54V42H8Z M8 17H54 M22 17V42 M13 24H17 M13 30H17 M28 24H48 M28 31H48 M28 37H39',
+      'M22 4H38V15H22Z M30 15V23 M10 32V23H50V32 M30 23V32 M3 32H17V43H3Z M23 32H37V43H23Z M43 32H57V43H43Z',
+      'M5 14H55 M5 26H55 M5 39H55 M15 9V19H22V9Z M38 21V31H45V21Z M23 34V44H30V34Z',
+      'M8 12H24L29 17H54V42H8Z M24 26L18 31L24 36 M38 26L44 31L38 36 M33 24L29 38',
+    ]
+    let k = 0,
+      st = [],
+      s
+    function initial(i) {
+      return [
+        {
+          rows: [
+            ['A机构', 320, 372],
+            ['B机构', 420, 365],
+            ['C机构', 300, 284],
+            ['D机构', 270, 216],
+            ['E机构', 220, 242],
+          ],
+          filter: 0,
+          pick: -1,
+          order: 0,
+          mode: 0,
+        },
+        deckData(),
+        protoData(),
+        { route: 0, step: 2, pick: 2 },
+        { v: [80, 8, 2, 1200], base: [80, 6, 2, 1200] },
+        repoData(),
+      ][i]
+    }
+    function mountHelp(host) {
+      const root = host.attachShadow({ mode: 'open' })
+      root.innerHTML = '__BUNDLED_HELP__'
+      if (document.documentElement.dataset.theme) host.dataset.theme = document.documentElement.dataset.theme
+      // __HELP_BEHAVIOR__
+    }
+    function guide() {
+      stopFlow()
+      if (k === 3) render()
+      const f = $('#help')
+      f.hidden = !f.hidden
+      $('main').hidden = !f.hidden
+      if (!f.shadowRoot) mountHelp(f)
+      $('#guide').textContent = f.hidden ? '使用指南' : '返回灵感中心'
+      window.scrollTo(0, 0)
+    }
+    function full() {
+      if (!document.fullscreenEnabled) {
+        document.body.classList.toggle('expandView')
+        return
+      }
+      if (!document.fullscreenElement)
+        $('.view')
+          .requestFullscreen()
+          .catch(() => alert('当前环境不支持全屏，请使用活页顶部的全屏查看'))
+      else document.exitFullscreen()
+    }
+    function choose(i) {
+      stopFlow()
+      k = i
+      s = st[k] ??= initial(k)
+      let [title, c, p, desc] = scenes[k]
+      document.body.style = '--c:' + c + ';--p:' + p
+      $('.menu').innerHTML = scenes
+        .map(
+          ([name, a, b], j) =>
+            '<button style="--a:' +
+            a +
+            ';--b:' +
+            b +
+            '" class="' +
+            (j === k ? 'active' : '') +
+            '" onclick="choose(' +
+            j +
+            ')"><svg viewBox="0 0 62 51" stroke="' +
+            a +
+            '" fill="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle fill="' +
+            b +
+            '" stroke="none" cx="32" cy="25" r="25"/><path d="' +
+            paths[j] +
+            '"/>' +
+
+            '</svg>' +
+            name +
+            '</button>',
+        )
+        .join('')
+      $('#title').innerHTML = '<h2>' + title + '</h2><p>' + desc + '</p>'
+      $('#badge').textContent = [
+        '示例数据 · 单位万元',
+        '7 页 · 模拟经营数据',
+        '3 页联动 · 可标需求批注',
+        '模拟电商系统',
+        '假设测算',
+        '4 层架构 · 3 条功能链路',
+      ][k]
+      render()
+    }
+    function reset() {
+      st[k] = initial(k)
+      choose(k)
+    }
+    const opt = (arr, n) =>
+        arr
+          .map(
+            (v, i) => '<option value="' + i + '" ' + (i === n ? 'selected' : '') + '>' + esc(v) + '</option>',
+          )
+          .join(''),
+      metric = (a) =>
+        '<div class="metric">' +
+        a.map(([l, v]) => '<div><small>' + l + '</small><b>' + v + '</b></div>').join('') +
+        '</div>',
+      screen = (t) => '<div class="screen">' + t + '</div>'
+    function popup(title, html) {
+      $('#dt').textContent = title
+      $('#db').innerHTML = html
+      $('dialog').showModal()
+    }
+    const num = (v) => Number(v.toFixed(2)).toLocaleString('zh-CN', { maximumFractionDigits: 2 }),
+      pct = (a, b) => {
+        let n = (a / b) * 100
+        return (a < b && n >= 99.95 ? '<100' : n.toFixed(1)) + '%'
+      },
+      signed = (n) => (n > 0 ? '+' : '') + num(n),
+      money = (v) => Math.round(v * 100)
+    const pad = (n) => String(n).padStart(2, '0')
+    function seedX() {
+      let raw = []
+      for (let m of [11, 12])
+        for (let d = 1; d <= (m === 11 ? 30 : 25); d++)
+          ['A机构', 'B机构', 'C机构', 'D机构', 'E机构'].forEach((l, i) => {
+            let t = [32, 42, 30, 27, 22][i],
+              a = Math.round(
+                t *
+                  ([1.09, 0.97, 0.94, 0.83, 1.13][i] +
+                    0.18 * Math.sin(d * 1.5 + i * 0.52) +
+                    0.13 * Math.cos(d * 0.62 + i * 0.24) +
+                    (m === 11 ? -0.09 : 0)),
+              )
+            raw.push(['2026-' + m + '-' + pad(d), l, t, m === 12 && d === 25 ? [39, 37, 29, 21, 25][i] : a])
+          })
+      return raw
+    }
+    function daysOf(raw) {
+      return [...new Set(raw.map((x) => x[0]))].sort()
+    }
+    function recalc() {
+      if (!s.raw) {
+        s.raw = seedX()
+        s.day = '2026-12-25'
+        s.month = false
+      }
+      let dates = daysOf(s.raw),
+        key = s.month ? s.day.slice(0, 7) : s.day
+      s.period = key
+      s.dates = dates.filter((v) => v.startsWith(key))
+      s.keys = s.month ? [...new Set(dates.map((d) => d.slice(0, 7)))] : dates
+      let m = new Map()
+      for (let [day, l, t, a] of s.raw)
+        if (day.startsWith(key)) {
+          let z = m.get(l) || [l, 0, 0]
+          z[1] += money(t)
+          z[2] += money(a)
+          m.set(l, z)
+        }
+      s.rows = [...m.values()].map(([l, t, a]) => [l, t / 100, a / 100])
+    }
+    function movePeriod(month, key) {
+      let selected = s.rows[s.pick]?.[0]
+      s.month = month
+      s.day = daysOf(s.raw)
+        .filter((d) => d.startsWith(key))
+        .at(-1)
+      s.filter = 0
+      recalc()
+      s.pick = s.rows.findIndex((r) => r[0] === selected)
+      render()
+    }
+    function periodControl() {
+      let i = s.keys.indexOf(s.period)
+      return (
+        '<div class="period"><button class="' +
+        (!s.month ? 'active' : '') +
+        '" ' +
+        (s.onlyMonth ? 'disabled' : '') +
+        ' onclick="movePeriod(false,s.day)">经营日报</button><button class="' +
+        (s.month ? 'active' : '') +
+        '" onclick="movePeriod(true,s.day)">经营月报</button></div><div class="dates"><button aria-label="上一期" ' +
+        (i ? '' : 'disabled') +
+        ' onclick="movePeriod(s.month,s.keys[' +
+        (i - 1) +
+        '])">‹</button><select aria-label="报表日期" onchange="movePeriod(s.month,s.keys[+this.value])">' +
+        opt(s.keys, i) +
+        '</select><button aria-label="下一期" ' +
+        (i < s.keys.length - 1 ? '' : 'disabled') +
+        ' onclick="movePeriod(s.month,s.keys[' +
+        (i + 1) +
+        '])">›</button></div><small class="scope">' +
+        (s.onlyMonth
+          ? '按月导入，切换日报需提供每日数据。'
+          : s.month
+            ? '汇总 ' + s.dates.length + ' 个有记录的日期，目标为这些日期的目标之和。'
+            : '按已有数据日期切换，未填报日期不补零。') +
+        '</small>'
+      )
+    }
+    function stamp(d) {
+      return (
+        d.slice(0, 4) +
+        '年' +
+        Number(d.slice(5, 7)) +
+        '月' +
+        (d.length === 10 ? Number(d.slice(-2)) + '日' : '')
+      )
+    }
+    function paste() {
+      popup(
+        '粘贴日报或月报',
+        '<p>复制四列数据（单位万元）。日期填 2026-12-25 或 2026/12/25 可查看日报和月累计。仅有月报时，第一列填 2026-12。</p><textarea rows="8" id="raw">' +
+          esc(
+            (s.onlyMonth ? '月份' : '日期') +
+              '\t机构\t目标\t实际\n' +
+              s.raw.map((r) => r.join('\t')).join('\n'),
+          ) +
+          '</textarea><small>一次导入替换当前数据，最多 2,000 行。同一时期的同名机构合并求和。日期和月份请分开导入。</small><p id="err" role="alert"></p><div class="row"><button onclick="$(\'#raw\').value=\'\';$(\'#raw\').focus()">清空</button><button class="main right" onclick="loadRows()">更新看板</button></div>',
+      )
+      $('#raw').select()
+    }
+    function loadRows() {
+      let lines = $('#raw').value.split(/\r?\n/),
+        raw = [],
+        err = (t) => ($('#err').textContent = t)
+      for (let [i, l] of lines.entries()) {
+        if (!l.trim()) continue
+        let r = l.split(l.includes('\t') ? '\t' : /[,，]/).map((v) => v.trim()),
+          prefix = '第 ' + (i + 1) + ' 行'
+        if (!raw.length && /^(日期|月份|时间|月度)$/.test(r[0])) continue
+        let p = r[0].match(/^(\d{4})[-\/年](\d{1,2})(?:[-\/月](\d{1,2})日?|月)?$/)
+        if (
+          !p ||
+          +p[2] < 1 ||
+          +p[2] > 12 ||
+          (p[3] && (+p[3] < 1 || +p[3] > new Date(+p[1], +p[2], 0).getDate()))
+        )
+          return err(prefix + '日期无效，请填写年、月或完整日期。')
+        let day = p[1] + '-' + pad(+p[2]) + (p[3] ? '-' + pad(+p[3]) : '')
+        if (raw.length && day.length !== raw[0][0].length) return err('请勿混合导入日报与月报。')
+        if (
+          r.length !== 4 ||
+          !r[1] ||
+          r.slice(2).some((v) => !/^([0-9]+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(v))
+        )
+          return err(prefix + '请填写日期、机构、目标、实际，金额最多两位小数。')
+        let [t, a] = r.slice(2).map((v) => Number(v.replaceAll(',', '')))
+        if (t <= 0 || Math.max(t, a) > 1e6) return err(prefix + '目标须大于零，金额上限为 100 亿元。')
+        raw.push([day, r[1], t, a])
+        if (raw.length > 2000) return err('最多支持 2,000 行。')
+      }
+      if (!raw.length) return err('请至少填写一行数据。')
+      s.raw = raw
+      s.onlyMonth = raw[0][0].length === 7
+      s.imported = raw.length
+      s.pick = -1
+      s.order = 0
+      $('dialog').close()
+      movePeriod(s.onlyMonth || s.month, daysOf(raw).at(-1))
+    }
+    function seriesX(r) {
+      let names = new Set(r.map((x) => x.name)),
+        m = new Map()
+      for (let [d, l, t, a] of s.raw)
+        if (names.has(l)) {
+          let point = m.get(d) || { d, t: 0, a: 0, n: new Set() }
+          point.a += money(a)
+          point.t += money(t)
+          point.n.add(l)
+          m.set(d, point)
+        }
+      let dates = [...m.keys()].sort(),
+        end = s.month ? s.dates.at(-1) : s.day
+      let points = dates
+        .filter((d) => (s.month && !s.onlyMonth ? d.startsWith(s.period) : d <= end))
+        .slice(s.month && !s.onlyMonth ? -31 : s.onlyMonth ? -12 : -7)
+        .map((d) => m.get(d))
+      let summary = ''
+      if (!s.month) {
+        let yesterday = new Date(s.day + 'T00:00:00Z')
+        yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+        let prev = m.get(yesterday.toISOString().slice(0, 10)),
+          now = m.get(s.day)
+        summary =
+          !prev || prev.n.size !== names.size
+            ? '前日数据不全，暂不比较'
+            : prev.a === 0
+              ? '前日为零，增加 ' + num(now.a / 100) + ' 万元'
+              : '较前日 ' + signed(((now.a - prev.a) / prev.a) * 100) + '%'
+      } else summary = s.onlyMonth ? '按月填报' : '共 ' + points.length + ' 个填报日'
+      return { points, summary }
+    }
+    function trend(r) {
+      let { points, summary } = seriesX(r),
+        peak = Math.max(...points.map((p) => Math.max(p.a, p.t))),
+        title = s.onlyMonth ? '月度走势' : s.month ? '每日业绩' : '近 7 个填报日',
+        ticks = points.length > 12 ? 5 : 1
+      let data = points
+        .map(({ d, a, t }, i) => {
+          let label = stamp(d) + '　实际 ' + num(a / 100) + ' / 目标 ' + num(t / 100) + ' 万元',
+            tag = s.onlyMonth
+              ? d.slice(2).replace('-', '/')
+              : s.month
+                ? d.slice(-2)
+                : d.slice(5).replace('-', '/')
+          return (
+            '<button title="' +
+            label +
+            '" aria-label="' +
+            label +
+            '" onmouseenter="hint(this)" onfocus="hint(this)" onclick="movePeriod(' +
+            !!s.onlyMonth +
+            ",'" +
+            d +
+            '\')" class="' +
+            (d === s.period ? 'marked' : '') +
+            '"><i style="height:' +
+            (a / peak) * 91 +
+            '%;background:' +
+            (a >= t ? '#0e8d76' : '#9acabe') +
+            '"></i><em style="bottom:' +
+            (t / peak) * 91 +
+            '%"></em><span>' +
+            (i % ticks === 0 || (i === points.length - 1 && i % ticks >= 3) ? tag : '') +
+            '</span></button>'
+          )
+        })
+        .join('')
+      return (
+        '<div class="trend"><div class="row"><b>' +
+        title +
+        '</b><small class="legendX"><i></i>实际　<b>━</b> 目标</small><small class="right" id="hint">' +
+        summary +
+        '</small></div><div class="barsX" onmouseleave="document.getElementById(\'hint\').textContent=\'' +
+        summary +
+        '\'">' +
+        data +
+        '</div></div>'
+      )
+    }
+    function hint(btn) {
+      $('#hint').textContent = btn.title
+    }
+    function dataX() {
+      let all = s.rows.map(([name, t, a], i) => ({
+        i,
+        name,
+        t: money(t),
+        a: money(a),
+        d: money(a) - money(t),
+        r: money(a) / money(t),
+      }))
+      let r = all
+        .filter((x) => (s.pick >= 0 ? s.pick === x.i : !s.filter || (s.filter === 1 ? x.d < 0 : x.d >= 0)))
+        .sort([(a, b) => b.r - a.r, (a, b) => a.d - b.d, (a, b) => b.a - a.a][s.order])
+      let t = r.reduce((n, x) => n + x.t, 0),
+        a = r.reduce((n, x) => n + x.a, 0),
+        bad = r.filter((x) => x.d < 0).sort((a, b) => a.d - b.d),
+        good = r.length - bad.length,
+        loss = bad.reduce((n, x) => n - x.d, 0)
+      return { all, r, t, a, bad, good, loss }
+    }
+    function xDetail(i) {
+      let { all } = dataX(),
+        x = all[i],
+        p =
+          all
+            .slice()
+            .sort((a, b) => b.r - a.r)
+            .findIndex((v) => v.r === x.r) + 1
+      popup(
+        esc(x.name) + ' · 业绩明细',
+        '<p>达成率 <b>' +
+          pct(x.a, x.t) +
+          '</b>，在全部 ' +
+          all.length +
+          ' 家机构中排名第 ' +
+          p +
+          '。</p><div class="stats">' +
+          [
+            ['实际', x.a],
+            ['目标', x.t],
+            ['差额', x.d],
+          ]
+            .map(([title, v]) => '<div><small>' + title + '（万元）</small><b>' + num(v / 100) + '</b></div>')
+            .join('') +
+          '</div><div class="note">' +
+          (x.d < 0
+            ? '还需完成 ' + num(-x.d / 100) + ' 万元，约占该机构目标的 ' + pct(-x.d, x.t) + '。'
+            : x.d
+              ? '已超出目标 ' + num(x.d / 100) + ' 万元。'
+              : '刚好达标。') +
+          '</div><button class="main" onclick="s.pick=' +
+          i +
+          ";s.filter=0;$('dialog').close();render()\">单独查看该机构</button>",
+      )
+    }
+    function reportX() {
+      let { r, t, a, bad, good, loss } = dataX()
+      let text =
+        stamp(s.period) +
+        (s.month ? ' 经营月报' : ' 经营日报') +
+        '（万元）\n' +
+        seriesX(r).summary +
+        '。' +
+        (s.month && !s.onlyMonth ? '目标按有记录日期汇总。' : '') +
+        '\n' +
+        r.length +
+        ' 家机构合计完成 ' +
+        num(a / 100) +
+        ' 万元，目标 ' +
+        num(t / 100) +
+        ' 万元，达成率 ' +
+        pct(a, t) +
+        '，' +
+        (a === t
+          ? '整体达标'
+          : (a < t ? '距目标还差 ' : '超出目标 ') + num(Math.abs(a - t) / 100) + ' 万元') +
+        '。\n' +
+        good +
+        ' 家达标。' +
+        (bad.length
+          ? '未达标机构合计缺口 ' +
+            num(loss / 100) +
+            ' 万元。\n按缺口从大到小排列\n' +
+            bad
+              .map((x) => x.name + '　差 ' + num(-x.d / 100) + ' 万元（达成率 ' + pct(x.a, x.t) + '）')
+              .join('\n')
+          : '')
+      popup(
+        s.month ? '经营月报' : '经营日报',
+        '<p>根据当前筛选范围生成，可直接修改。</p><textarea id="summary" rows="8">' +
+          esc(text) +
+          '</textarea><button class="main" onclick="copyX(this)">复制简报</button>',
+      )
+    }
+    async function copyX(btn) {
+      try {
+        await navigator.clipboard.writeText($('#summary').value)
+        btn.textContent = '已复制'
+      } catch {
+        $('#summary').select()
+        btn.textContent = '已选中，请手动复制'
+      }
+    }
+    function excel() {
+      recalc()
+      let { all, r, t, a, bad, good, loss } = dataX(),
+        d = a - t,
+        delta = s.mode,
+        scope = s.pick >= 0 ? all[s.pick].name : ['全部机构', '未达标机构', '已达标机构'][s.filter],
+        max = Math.max(1.2, ...r.map((x) => x.r)),
+        extent = Math.max(1, ...r.map((x) => Math.abs(x.d)))
+      $('#badge').textContent = s.imported ? '本地数据 · ' + s.imported + ' 行' : '示例数据 · 单位万元'
+      let filters =
+        periodControl() +
+        '<button class="wide upload" onclick="paste()"><svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2H22L30 10V33H9Z M22 2V10H30 M19 16H26 M19 21H26 M19 26H26"/><rect x="1" y="12" width="16" height="17" rx="2" fill="currentColor"/><path stroke="white" d="M6 16L12 25M12 16L6 25"/></svg><span><b>粘贴 Excel 数据</b><small>日期、机构、目标、实际</small></span></button><div class="xfilter"><label>达标情况</label><div class="row">' +
+        ['全部', '未达标', '已达标']
+          .map(
+            (v, i) =>
+              '<button ' +
+              (i && !(i === 1 ? all.some((x) => x.d < 0) : all.some((x) => x.d >= 0)) ? 'disabled' : '') +
+              ' class="' +
+              (s.filter === i && s.pick < 0 ? 'on' : '') +
+              '" onclick="s.filter=' +
+              i +
+              ';s.pick=-1;render()">' +
+              v +
+              '</button>',
+          )
+          .join('') +
+        '</div><label for="org">机构范围</label><select id="org" onchange="s.pick=+this.value-1;s.filter=0;render()">' +
+        opt([s.filter ? '符合条件的机构' : '全部机构', ...all.map((x) => x.name)], s.pick + 1) +
+        '</select><label for="sort">排列方式</label><select id="sort" onchange="s.order=+this.value;render()">' +
+        opt(['达成率从高到低', '缺口优先', '实际金额从高到低'], s.order) +
+        '</select><div class="caption">当前显示 <b>' +
+        r.length +
+        ' / ' +
+        all.length +
+        '</b> 家机构</div></div>'
+      let signal = bad.length
+        ? r.length === 1
+          ? '距目标还差 <b>' + num(loss / 100) + ' 万元</b>。'
+          : '<b>' +
+            bad.length +
+            ' 家</b>未达标，合计缺口 <b>' +
+            num(loss / 100) +
+            ' 万元</b>。' +
+            esc(bad[0].name) +
+            '缺口最大，差 <b>' +
+            num(-bad[0].d / 100) +
+            ' 万元</b>。'
+        : '当前范围内的机构均已达标。'
+      let bars = r
+        .map((x, i) => {
+          let w = delta ? (Math.abs(x.d) / extent) * 50 : (x.r / max) * 100,
+            l = delta ? (x.d < 0 ? 50 - w : 50) : 0
+          return (
+            '<button class="rline" onclick="xDetail(' +
+            x.i +
+            ')"><span><i>' +
+            String(i + 1).padStart(2, '0') +
+            '</i>' +
+            esc(x.name) +
+            '</span><div class="bullet"><div><em style="left:' +
+            l +
+            '%;width:' +
+            w +
+            '%;background:' +
+            (x.d >= 0 ? '#10927e' : delta ? '#de844a' : '#84b9b4') +
+            '"></em><u style="left:' +
+            (delta ? 50 : 100 / max) +
+            '%"></u></div><b>' +
+            pct(x.a, x.t) +
+            '</b></div><span>' +
+            num(x.a / 100) +
+            '</span><span>' +
+            num(x.t / 100) +
+            '</span><b class="' +
+            (x.d >= 0 ? 'good' : 'warn') +
+            '">' +
+            signed(x.d / 100) +
+            '</b><i>›</i></button>'
+          )
+        })
+        .join('')
+      return [
+        filters,
+        '<div class="screen dash"><div class="row"><h3>' +
+          stamp(s.period) +
+          (s.month ? ' · 经营月报' : ' · 经营日报') +
+          '</h3><small class="unit">万元</small><button class="right light" onclick="reportX()">生成简报</button></div><div class="score"><div class="gauge"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="none" stroke="#e0eeea" stroke-width="9"/><circle cx="40" cy="40" r="33" fill="none" stroke="#0b937c" stroke-width="9" pathLength="100" stroke-dasharray="' +
+          Math.min((a / t) * 100, 100) +
+          ' 100" transform="rotate(-90 40 40)"/><path d="M29 48L37 40 43 45 53 32 M45 32H53V40" fill="none" stroke="#06816d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><small>整体达成率</small><b>' +
+          pct(a, t) +
+          '</b></div></div><div><small>' +
+          (s.month ? '月累计完成' : '当日完成') +
+          '</small><b>' +
+          num(a / 100) +
+          '</b><small>目标 ' +
+          num(t / 100) +
+          '</small></div><div><small>' +
+          (d < 0 ? '整体缺口' : '整体超额') +
+          '</small><b class="' +
+          (d >= 0 ? 'good' : 'warn') +
+          '">' +
+          num(Math.abs(d) / 100) +
+          '</b><small>合计实际与目标之差</small></div><div><small>达标机构</small><b>' +
+          good +
+          '<i> / ' +
+          r.length +
+          ' 家</i></b><small>达标率 ' +
+          pct(good, r.length) +
+          '</small></div></div>' +
+          trend(r) +
+          '<div class="signal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 6v7m0 2v2"/></svg><span>' +
+          signal +
+          '</span>' +
+          (bad.length && r.length > 1
+            ? '<button onclick="xDetail(' + bad[0].i + ')">查看明细 ›</button>'
+            : '') +
+          '</div><div class="row chartTitle"><strong>' +
+          esc(scope) +
+          '</strong><div class="switch right"><button class="' +
+          (!delta ? 'sel' : '') +
+          '" onclick="s.mode=0;render()">达成率</button><button class="' +
+          (delta ? 'sel' : '') +
+          '" onclick="s.mode=1;render()">差额分布</button></div></div><div class="rank"><div class="rhead"><span>机构</span><span>' +
+          (delta ? '差额 <i></i> 零线' : '达成率 <i></i> 目标 100%') +
+          '</span><span>实际</span><span>目标</span><span>差额</span><span></span></div>' +
+          bars +
+          '</div><div class="row bottomline">点击机构查看明细' +
+          (s.pick >= 0 || s.filter
+            ? '<button class="plain right" onclick="s.pick=-1;s.filter=0;render()">返回全部机构</button>'
+            : '') +
+          '</div></div>',
+      ]
+    }
+    function deckData() {
+      return {
+        page: 0,
+        theme: 0,
+        pace: 149.64,
+        notes: true,
+        pages: [
+          [
+            '华南区经营复盘',
+            '12 月业绩进度与收官计划',
+            '本次复盘覆盖华南五家机构，数据与驾驶舱内置示例一致，统计截至 12 月 25 日。先看整体差距，再讨论资源应投向哪里。',
+          ],
+          [
+            '已完成阶段目标的 97.8%',
+            '五家机构累计完成 3,741 万元，距离同期目标还差 84 万元。',
+            '分母是 25 天的累计目标 3,825 万元。月底目标需要另作假设，后面将用日均目标不变的情景进行测算。',
+          ],
+          [
+            '25 天里，只有 10 天达到日目标',
+            '12 月 9 日完成 190 万元，15 日回落到 112 万元，单日高低相差 78 万元。',
+            '将鼠标移到折线上查看每日金额。23 日至 25 日连续三天未达标。数据能说明波动，具体成因仍需机构核实。',
+          ],
+          [
+            'D机构占未达标机构缺口的 56.4%',
+            'D机构比目标少 127 万元，超过 C机构和 B机构的缺口之和。',
+            '三家未达标机构合计少 225 万元。D机构目标 675 万元，实际 548 万元。优先核对D机构的待确认业务，并保留C机构和B机构的跟进安排。',
+          ],
+          [
+            '两家机构超额完成，抵扣了 141 万元',
+            '从机构缺口到全区净缺口，要把超额完成的部分算进去。',
+            '逐项解释瀑布图。三家合计差 225 万元，A机构多 79 万元，E机构多 62 万元，最终差 84 万元。',
+          ],
+          [
+            '最后 6 天，日均要做到多少？',
+            '假设每天目标维持 153 万元，全月目标为 4,743 万元。拖动滑块试算。',
+            '已完成 3,741 万元，还需完成 1,002 万元，日均 167 万元。先试按当前日均水平延续，再切换到达标线。这里只是情景测算。',
+          ],
+          [
+            '把最后 6 天拆成三次检查',
+            '建议把日均 167 万元作为跟进线，每两天根据实际结果重算剩余任务。',
+            '请各机构确认负责人、在途业务及预计确认日。这里的金额为建议的累计检查点，尚未作为实际业绩入账。',
+          ],
+        ],
+      }
+    }
+    const labels13 = ['经营复盘', '目标进度', '每日走势', '机构排名', '缺口拆解', '月底推演', '行动计划']
+    const daily13 = Array.from({ length: 25 }, (_, i) =>
+      seedX()
+        .filter((x) => x[0] === '2026-12-' + pad(i + 1))
+        .reduce((v, x) => v + x[3], 0),
+    )
+    function txt(x, y, t, size = 22, color = 'currentColor', w = 500, align = 'start', more = '') {
+      return (
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" font-size="' +
+        size +
+        '" fill="' +
+        color +
+        '" font-weight="' +
+        w +
+        '" text-anchor="' +
+        align +
+        '" ' +
+        more +
+        '>' +
+        esc(t) +
+        '</text>'
+      )
+    }
+    function rect13(x, y, w, h, c, r = 0, more = '') {
+      return (
+        '<rect x="' +
+        x +
+        '" y="' +
+        y +
+        '" width="' +
+        w +
+        '" height="' +
+        h +
+        '" rx="' +
+        r +
+        '" fill="' +
+        c +
+        '" ' +
+        more +
+        '/>'
+      )
+    }
+    function line13(x, y, x2, y2, c = 'var(--mut)', more = '') {
+      return (
+        '<line x1="' +
+        x +
+        '" y1="' +
+        y +
+        '" x2="' +
+        x2 +
+        '" y2="' +
+        y2 +
+        '" stroke="' +
+        c +
+        '" ' +
+        more +
+        '/>'
+      )
+    }
+    function motion(n, kind = 'reveal') {
+      return 'class="' + kind + '" style="animation-delay:' + n + 's"'
+    }
+    function art13() {
+      let e = '',
+        c = 'var(--cyan)',
+        b = 'var(--blue2)',
+        m = 'var(--mut)',
+        n = 'var(--neg)',
+        white = 'currentColor',
+        i = s.page
+      if (i === 0) {
+        e =
+          '<defs><radialGradient id="aura"><stop stop-color="' +
+          b +
+          '" stop-opacity=".65"/><stop offset="1" stop-color="' +
+          b +
+          '" stop-opacity="0"/></radialGradient><linearGradient id="faceA" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="' +
+          c +
+          '"/><stop offset=".4" stop-color="' +
+          b +
+          '"/><stop offset="1" stop-color="' +
+          b +
+          '" stop-opacity=".08"/></linearGradient><linearGradient id="faceB" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' +
+          b +
+          '"/><stop offset="1" stop-color="' +
+          b +
+          '" stop-opacity=".04"/></linearGradient></defs><ellipse cx="970" cy="345" rx="545" ry="505" fill="url(#aura)"/>'
+        for (let j = -4; j < 19; j++)
+          e +=
+            line13(410 + j * 77, 355, 1410 + j * 77, 855, b, 'opacity=".19"') +
+            line13(410 + j * 77, 825, 1410 + j * 77, 325, b, 'opacity=".19"')
+        for (let j = 0; j < 4; j++) {
+          let x = 630 + 126 * j,
+            y = 505 - j * 46,
+            h = [65, 132, 214, 286][j],
+            a = y - h
+          e +=
+            '<g ' +
+            motion(0.08 * j, 'grow') +
+            '><path d="M' +
+            x +
+            ' ' +
+            a +
+            'l56 -26 56 26 -56 26Z" fill="' +
+            c +
+            '" stroke="#cbfffe" stroke-width="1.5"/><path d="M' +
+            x +
+            ' ' +
+            a +
+            'l56 26v' +
+            h +
+            'l-56 -26Z" fill="url(#faceA)" stroke="' +
+            c +
+            '" stroke-opacity=".5"/><path d="M' +
+            (x + 56) +
+            ' ' +
+            (a + 26) +
+            'l56 -26v' +
+            h +
+            'l-56 26Z" fill="url(#faceB)" stroke="' +
+            b +
+            '"/>'
+          for (let v = 14; v < h; v += 14)
+            e +=
+              '<path d="M' +
+              x +
+              ' ' +
+              (a + v) +
+              'l56 26 56 -26" fill="none" stroke="' +
+              c +
+              '" opacity=".23"/>'
+          e += '</g>'
+        }
+        for (let j = 0; j < 26; j++)
+          e +=
+            '<path d="M-10 ' +
+            (600 + j * 4) +
+            ' Q295 ' +
+            (488 + j * 9) +
+            ' 582 ' +
+            (545 + j * 3) +
+            ' T1240 ' +
+            (180 + j * 13) +
+            '" stroke="' +
+            (j < 7 ? c : b) +
+            '" stroke-width="1.4" opacity="' +
+            (0.14 + j * 0.016) +
+            '" fill="none"/>'
+        e +=
+          '<path class="floatline" d="M-10 612Q295 515 582 554T1240 219" stroke="' +
+          c +
+          '" stroke-width="2.5" stroke-dasharray="32 128" fill="none"/>'
+        e +=
+          txt(60, 465, '2026.12.01 — 12.25', 25, white, 600) +
+          txt(60, 504, 'A机构　B机构　C机构　D机构　E机构', 18, m)
+      }
+      if (i === 1) {
+        let r = 159,
+          len = 2 * Math.PI * r
+        e +=
+          '<circle cx="307" cy="404" r="' +
+          r +
+          '" fill="none" stroke="' +
+          b +
+          '" stroke-opacity=".24" stroke-width="35"/><circle cx="307" cy="404" r="' +
+          r +
+          '" stroke="' +
+          c +
+          '" stroke-width="35" fill="none" transform="rotate(-90 307 404)" pathLength="1" stroke-dasharray=".978 1" class="trace"/>'
+        for (let j = 0; j < 60; j++)
+          e += line13(
+            307,
+            207,
+            307,
+            j % 5 === 0 ? 219 : 212,
+            m,
+            'transform="rotate(' + j * 6 + ' 307 404)" opacity=".6"',
+          )
+        e += txt(307, 408, '97.8%', 78, c, 700, 'middle') + txt(307, 458, '阶段达成率', 23, m, 500, 'middle')
+        e +=
+          txt(597, 276, '累计完成  /  万元', 23, m) +
+          txt(590, 392, '3,741', 125, white, 700, 'start', motion(0.2)) +
+          line13(597, 435, 1125, 435, m, 'opacity=".32"')
+        for (let [x, t, v, color] of [
+          [598, '阶段目标', '3,825', white],
+          [800, '净缺口', '84', n],
+          [986, '达标机构', '2 / 5', white],
+        ])
+          e += txt(x, 492, t, 21, m) + txt(x, 554, v, 43, color, 700)
+      }
+      if (i === 2) {
+        let X = (j) => 115 + j * 41.2,
+          Y = (v) => 544 - (v - 100) * 3.04,
+          pts = daily13.map((v, j) => X(j) + ',' + Y(v)).join(' ')
+        e =
+          '<defs><linearGradient id="area13" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' +
+          b +
+          '" stop-opacity=".35"/><stop offset="1" stop-color="' +
+          b +
+          '" stop-opacity=".01"/></linearGradient></defs>'
+        for (let v of [100, 125, 150, 175, 200])
+          e += line13(115, Y(v), 1110, Y(v), m, 'opacity=".22"') + txt(98, Y(v) + 6, v, 17, m, 500, 'end')
+        e +=
+          '<polygon points="115,544 ' +
+          pts +
+          ' 1104,544" fill="url(#area13)" ' +
+          motion(0.4) +
+          '/>' +
+          line13(115, Y(153), 1110, Y(153), n, 'stroke-dasharray="9 7" stroke-width="2"') +
+          '<polyline points="' +
+          pts +
+          '" fill="none" stroke="' +
+          b +
+          '" stroke-width="5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="trace"/>'
+        daily13.forEach((v, j) => {
+          let x = X(j),
+            y = Y(v)
+          e +=
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            y +
+            '" r="5.4" fill="' +
+            (v >= 153 ? c : b) +
+            '" stroke="white" stroke-width="1.4" ' +
+            motion(j * 0.038) +
+            '/>'
+          if (j % 4 === 0) e += txt(x, 574, '12/' + pad(j + 1), 17, m, 500, 'middle')
+          if (j === 8 || j === 14)
+            e += txt(x, y + (j === 8 ? -15 : 30), v, 25, j === 8 ? c : n, 700, 'middle')
+          e +=
+            '<rect x="' +
+            (x - 19) +
+            '" y="228" width="38" height="316" fill="' +
+            b +
+            '" fill-opacity=".12" class="hoverday" tabindex="0" onfocus="day13(' +
+            j +
+            ')" onmouseenter="day13(' +
+            j +
+            ')" onclick="day13(' +
+            j +
+            ')" aria-label="12月' +
+            (j + 1) +
+            '日完成' +
+            v +
+            '万元"/>'
+        })
+        e += txt(1110, Y(153) - 13, '日目标 153', 17, n, 600, 'end')
+      }
+      if (i === 3) {
+        let cities = [
+          ['E机构', 612, 550],
+          ['A机构', 879, 800],
+          ['B机构', 1006, 1050],
+          ['C机构', 696, 750],
+          ['D机构', 548, 675],
+        ]
+        e +=
+          txt(64, 238, '机构', 18, m) +
+          txt(205, 238, '达成率', 18, m) +
+          txt(924, 238, '实际 / 目标', 18, m, 500, 'end') +
+          txt(1128, 238, '差额（万元）', 18, m, 500, 'end')
+        cities.forEach(([name, a, t], j) => {
+          let y = 283 + j * 64,
+            p = a / t,
+            color = a >= t ? c : j === 4 ? n : b
+          if (j === 4) e += rect13(46, y - 35, 1106, 53, n, 7, 'opacity=".10"')
+          e +=
+            txt(64, y, name, 24, white, 600) +
+            rect13(205, y - 20, 458, 19, m, 4, 'opacity=".16"') +
+            rect13(205, y - 20, p * 400, 19, color, 4, motion(j * 0.08, 'widegrow')) +
+            line13(605, y - 28, 605, y + 6, white, 'stroke-width="1.6" opacity=".72"') +
+            txt(742, y, (p * 100).toFixed(1) + '%', 21, color, 700, 'end') +
+            txt(924, y, num(a) + ' / ' + num(t), 21, white, 500, 'end') +
+            txt(1128, y, signed(a - t), 26, color, 700, 'end')
+        })
+        e += txt(62, 600, 'D机构与C机构合计缺口 181 万元，占三家缺口的 80.4%。', 19, m)
+      }
+      if (i === 4) {
+        let series = [
+            ['D机构', 0, -127],
+            ['C机构', -127, -181],
+            ['B机构', -181, -225],
+            ['A机构', -225, -146],
+            ['E机构', -146, -84],
+            ['全区净差额', 0, -84],
+          ],
+          Y = (v) => 257 - v * 1.17
+        e += line13(63, 257, 1138, 257, m, 'opacity=".5"') + txt(64, 238, '与阶段目标的差额（万元）', 18, m)
+        series.forEach(([label, a, z], j) => {
+          let x = 78 + j * 180,
+            y = Y(Math.max(a, z)),
+            h = Math.abs(z - a) * 1.17,
+            cl = j === 5 ? b : z < a ? n : c
+          e +=
+            rect13(x, y, 132, h, cl, 4, motion(j * 0.12, 'grow')) +
+            txt(x + 66, y + h / 2 + 9, signed(z - a), 28, 'white', 700, 'middle', motion(0.2 + j * 0.12)) +
+            txt(x + 66, 584, label, 21, white, 600, 'middle')
+          if (j < 5) e += line13(x + 132, Y(z), x + 180, Y(z), m, 'stroke-dasharray="5 5" stroke-width="2"')
+        })
+        e += txt(902, 475, '+141 万元', 33, c, 700) + txt(902, 505, '两家超额合计', 18, m)
+      }
+      if (i === 5) {
+        let total = 3741 + 6 * s.pace,
+          delta = total - 4743,
+          x = 65 + (1040 * 6 * s.pace) / 1300,
+          target = 65 + (1040 * 1002) / 1300
+        e +=
+          txt(65, 252, '剩余日均 / 万元', 20, m) +
+          txt(64, 339, num(s.pace), 71, c, 700) +
+          txt(475, 252, '预计全月 / 万元', 20, m) +
+          txt(473, 339, num(total), 71, white, 700) +
+          txt(895, 252, '预计差额 / 万元', 20, m) +
+          txt(892, 339, signed(delta), 62, delta < 0 ? n : c, 700)
+        e +=
+          rect13(65, 392, 1040, 25, m, 6, 'opacity=".21"') +
+          rect13(65, 392, x - 65, 25, delta < 0 ? b : c, 6) +
+          line13(target, 378, target, 431, white, 'stroke-width="3"') +
+          txt(target, 458, '达标线 167 万元 / 天', 19, white, 600, 'middle')
+        e += txt(66, 585, '预计全月 = 已完成 3,741 万元 + 剩余 6 天 × 日均完成额。仅作情景测算。', 18, m)
+      }
+      if (i === 6) {
+        for (let j = 0; j < 22; j++)
+          e +=
+            '<path d="M-30 ' +
+            (537 + j * 5) +
+            ' Q350 ' +
+            (675 + j * 6) +
+            ' 760 ' +
+            (491 + j * 7) +
+            ' T1240 ' +
+            (342 + j * 9) +
+            '" fill="none" stroke="' +
+            b +
+            '" opacity=".23" stroke-width="1.8"/>'
+        let actions = [
+          ['12.27', '4,075', '核实缺口', 'D机构逐笔核对预计确认日'],
+          ['12.29', '4,409', '调整资源', '按实际差额重排跟进顺序'],
+          ['12.31', '4,743', '核对入账', '按最终确认金额复核达成率'],
+        ]
+        actions.forEach(([date, v, title, body], j) => {
+          let x = 64 + 367 * j,
+            y = 405 - 46 * j
+          e +=
+            '<g ' +
+            motion(j * 0.18) +
+            '>' +
+            txt(x, y - 46, date, 22, m, 600) +
+            txt(x, y + 25, v, 64, c, 700) +
+            txt(x + 183, y + 23, '万元', 20, m) +
+            line13(x, y + 54, x + 310, y + 54, b, 'stroke-width="3"') +
+            txt(x, y + 104, title, 28, white, 700) +
+            txt(x, y + 144, body, 19, m) +
+            '</g>'
+        })
+      }
+      return '<svg viewBox="0 0 1200 675" aria-label="' + labels13[i] + '">' + e + '</svg>'
+    }
+    function day13(j) {
+      let v = daily13[j]
+      $('.tooltip').textContent =
+        '12 月 ' + (j + 1) + ' 日　完成 ' + v + ' 万元，较日目标 ' + signed(v - 153) + ' 万元。'
+    }
+    function setPace(v) {
+      s.pace = +v
+      $('#pace').value = v
+      $('.deckstage>svg').outerHTML = art13()
+    }
+    function deckCard() {
+      let i = s.page,
+        p = s.pages[i],
+        title = esc(p[0])
+      if (!i && p[0] === '华南区经营复盘') title = '华南区<span>经营复盘</span>'
+      return (
+        '<section class="deckstage ' +
+        ['', 'paper', 'forest'][s.theme] +
+        ' ' +
+        ([2, 4].includes(i) ? 'bright' : '') +
+        ' ' +
+        (!i ? 'cover' : '') +
+        '">' +
+        art13() +
+        '<div class="dhead"><strong><i></i>华南区　/　' +
+        labels13[i] +
+        '</strong><span>2026 年 12 月</span></div><h2>' +
+        title +
+        '</h2><p class="lead">' +
+        esc(p[1]) +
+        '</p>' +
+        (i === 2 ? '<div class="tooltip">指向折线查看当日业绩　·　单位为万元</div>' : '') +
+        (i === 5
+          ? '<div class="scenario"><button onclick="setPace(149.64)">沿用日均</button><span>120</span><input id="pace" type="range" min="120" max="210" step="0.01" aria-label="剩余日均完成额" value="' +
+            s.pace +
+            '" oninput="setPace(this.value)"><span>210</span><button onclick="setPace(167)">回到达标线</button></div>'
+          : '') +
+        '<div class="dfoot"><span>模拟经营数据　/　截至 12 月 25 日</span><b>0' +
+        (i + 1) +
+        '　/　07</b></div></section>'
+      )
+    }
+    function slide() {
+      let i = s.page,
+        p = s.pages[i],
+        solo = document.body.classList.contains('showonly')
+      return [
+        '<div class="chapters">' +
+          labels13
+            .map(
+              (v, j) =>
+                '<button class="' +
+                (i === j ? 'chosen' : '') +
+                '" onclick="go13(' +
+                j +
+                ')"><b>0' +
+                (j + 1) +
+                '</b>' +
+                v +
+                '</button>',
+            )
+            .join('') +
+          '</div><div class="edtools"><select aria-label="演示主题" onchange="s.theme=+this.value;render()">' +
+          opt(['午夜蓝', '明亮白', '松石绿'], s.theme) +
+          '</select><button onclick="edit13()">编辑本页</button></div>',
+        deckCard() +
+          '<div class="deckbar"><button onclick="flip(-1)" ' +
+          (!i ? 'disabled' : '') +
+          '>‹ 上一页</button><button class="primary" onclick="flip(1)">' +
+          (i === 6 ? '回到封面' : '下一页 ›') +
+          '</button><div class="dots">' +
+          labels13
+            .map(
+              (v, j) =>
+                '<button class="' +
+                (i === j ? 'current' : '') +
+                '" aria-label="转至' +
+                v +
+                '" onclick="go13(' +
+                j +
+                ')"></button>',
+            )
+            .join('') +
+          '</div><button class="right" onclick="render(true)">重播动效</button><button onclick="full()">全屏切换</button>' +
+          (solo
+            ? '<button onclick="document.body.classList.remove(\'showonly\');render()">灵感中心</button>'
+            : '') +
+          '</div><details class="speak" ' +
+          (s.notes ? 'open' : '') +
+          ' ontoggle="if(this.isConnected&&k===1)s.notes=this.open"><summary>演讲备注</summary><p>' +
+          esc(p[2]) +
+          '</p></details>',
+      ]
+    }
+    function edit13() {
+      let p = s.pages[s.page]
+      popup(
+        '编辑第 ' + (s.page + 1) + ' 页',
+        '<div><label>标题</label><input required style="width:100%" id="title13" maxlength="' +
+          (s.page === 0 ? 8 : 23) +
+          '" value="' +
+          esc(p[0]) +
+          '"><label>导语</label><textarea rows="3" maxlength="' +
+          (s.page === 0 ? 36 : 50) +
+          '" id="body13">' +
+          esc(p[1]) +
+          '</textarea><label>演讲备注</label><textarea rows="4" id="notes13">' +
+          esc(p[2]) +
+          '</textarea><small>图表使用固定示例数据。</small><button class="main right" onclick="save13()">保存修改</button></div>',
+      )
+    }
+    function save13() {
+      s.pages[s.page] = ['#title13', '#body13', '#notes13'].map((v) => $(v).value.trim())
+      $('dialog').close()
+      render()
+    }
+    function go13(i) {
+      s.page = i
+      render()
+    }
+    function flip(n) {
+      go13(Math.max(0, s.page + n) % 7)
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.body.classList.remove('expandView')
+      if (
+        k !== 1 ||
+        $('dialog').open ||
+        $('main').hidden ||
+        /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return
+      if (['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'f', 'F'].includes(e.key)) {
+        e.preventDefault()
+        if (e.key.toLowerCase() === 'f') full()
+        else if (e.key === 'Home' || e.key === 'End') go13(e.key === 'Home' ? 0 : 6)
+        else flip(['ArrowLeft', 'PageUp'].includes(e.key) ? -1 : 1)
+      }
+    })
+    let start13
+    document.addEventListener(
+      'touchstart',
+      (e) => {
+        start13 = e.target.closest('.deckstage') && !e.target.closest('.scenario') ? e.touches[0] : null
+      },
+      { passive: true },
+    )
+    document.addEventListener('touchend', (e) => {
+      if (!start13 || k !== 1) return
+      let x = e.changedTouches[0].clientX - start13.clientX,
+        y = e.changedTouches[0].clientY - start13.clientY
+      if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) flip(x < 0 ? 1 : -1)
+      start13 = null
+    })
+    const services = [
+        ['客户端', '提交订单请求，展示最新状态。'],
+        ['网关', '校验身份并将请求路由到订单服务。'],
+        ['订单', '记录订单状态，协调支付和库存。'],
+        ['库存', '锁定可用商品，避免重复出售。'],
+        ['支付', '创建支付单并返回交易状态。'],
+        ['通知', '投递订单进度提醒。'],
+        ['数据库', '保存订单及状态变更记录。'],
+      ],
+      routes = [
+        [0, 1, 2, 3, 6],
+        [0, 1, 2, 4, 5],
+        [0, 1, 2, 6],
+      ]
+    const icons = [
+      'M3 4h18v13H3z M8 21h8 M12 17v4',
+      'M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z M8 12l3 3 5-6',
+      'M6 4H4v18h16V4h-3 M8 2h8v5H8z M8 12h8 M8 16h5',
+      'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M8 5l9 5',
+      'M2 5h20v15H2z M2 10h20 M6 15h4',
+      'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 21h4 M12 2v1',
+      'M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0 M3 6v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0',
+    ]
+    let timer
+    function stopFlow() {
+      clearInterval(timer)
+      timer = null
+    }
+    function jump(i) {
+      stopFlow()
+      s.step = i
+      s.pick = routes[s.route][i]
+      render()
+    }
+    function play() {
+      if (timer) {
+        stopFlow()
+        render()
+        return
+      }
+      let r = routes[s.route]
+      if (s.step === r.length - 1) s.step = 0
+      s.pick = r[s.step]
+      timer = setInterval(() => {
+        s.pick = r[++s.step]
+        if (s.step === r.length - 1) stopFlow()
+        render()
+      }, 1400)
+      render()
+    }
+    function inspectNode(i) {
+      stopFlow()
+      s.pick = i
+      let v = routes[s.route].indexOf(i)
+      if (v >= 0) s.step = v
+      render()
+    }
+    function architecture() {
+      let r = routes[s.route],
+        names = ['下单与锁库存', '支付并发送通知', '查询订单'],
+        pos = [
+          [9, 50],
+          [29, 50],
+          [49, 50],
+          [69, 18],
+          [69, 82],
+          [90, 82],
+          [90, 18],
+        ],
+        colors = ['#3673bd', '#238478', '#7154ce', '#b9721a', '#187e80', '#496bb9', '#4463a3']
+      let lines = [
+        [0, 1, 'M90 150H290'],
+        [1, 2, 'M290 150H490'],
+        [2, 3, 'M490 150H573Q590 150 590 133V71Q590 54 607 54H690'],
+        [3, 6, 'M690 54H900'],
+        [2, 4, 'M490 150H573Q590 150 590 167V229Q590 246 607 246H690'],
+        [4, 5, 'M690 246H900'],
+        [2, 6, 'M490 150H883Q900 150 900 133V54'],
+      ]
+      let graph =
+        '<div class="network"><svg viewBox="0 0 1000 300" preserveAspectRatio="none">' +
+        lines
+          .map(([a, b, d]) => {
+            let hit = r.some((v, i) => a === v && r[i + 1] === b)
+            return (
+              '<path d="' +
+              d +
+              '" fill="none" stroke="' +
+              (hit ? '#8c74e1' : '#d8e0ee') +
+              '" stroke-width="' +
+              (hit ? 3 : 1.7) +
+              '" vector-effect="non-scaling-stroke"/>' +
+              (hit
+                ? '<path class="flow" d="' +
+                  d +
+                  '" fill="none" stroke="#5133ab" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'
+                : '')
+            )
+          })
+          .join('') +
+        '</svg>' +
+        services
+          .map(
+            ([name], i) =>
+              '<button class="svc ' +
+              (i === s.pick ? 'focus' : r.includes(i) ? 'part' : '') +
+              '" aria-label="' +
+              name +
+              '" style="left:' +
+              pos[i][0] +
+              '%;top:' +
+              pos[i][1] +
+              '%;--ic:' +
+              colors[i] +
+              '" onclick="inspectNode(' +
+              i +
+              ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+              icons[i] +
+              '"/></svg>' +
+              name +
+              (r.includes(i) ? '<sup>' + (r.indexOf(i) + 1) + '</sup>' : '') +
+              '</button>',
+          )
+          .join('') +
+        '</div>'
+      return [
+        '<label>业务流程</label><select onchange="s.route=+this.value;jump(0)">' +
+          opt(names, s.route) +
+          '</select><div class="steps">' +
+          r
+            .map(
+              (id, i) =>
+                '<button class="' +
+                (s.pick === id ? 'current' : '') +
+                '" onclick="jump(' +
+                i +
+                ')"><i>' +
+                (i + 1) +
+                '</i>' +
+                services[id][0] +
+                '<span>' +
+                (s.pick === id ? '查看中' : '') +
+                '</span></button>',
+            )
+            .join('') +
+          '</div><div class="stepactions"><button class="play" onclick="play()">' +
+          (timer ? '暂停' : '▷ 自动演示') +
+          '</button><button onclick="jump(' +
+          ((s.step + 1) % r.length) +
+          ')">' +
+          (s.step === r.length - 1 ? '回到起点' : '下一步') +
+          '</button></div>',
+        '<div class="screen mapbox"><div class="row maphead"><h3>订单系统</h3><small class="right">' +
+          names[s.route] +
+          '</small></div>' +
+          graph +
+          '<div class="mapfoot row"><b>' +
+          services[s.pick][0] +
+          '</b><span>' +
+          services[s.pick][1] +
+          '</span></div></div>',
+      ]
+    }
+    function slider(i, title, v, min, max, inc, fn) {
+      return (
+        '<label><span class="rangeval" id="v' +
+        i +
+        '">' +
+        v +
+        '</span>' +
+        title +
+        '</label><input aria-label="' +
+        title +
+        '" type="range" value="' +
+        v +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '" step="' +
+        inc +
+        '" oninput="document.getElementById(\'v' +
+        i +
+        "').textContent=this.value;" +
+        fn +
+        ';render(true)">'
+      )
+    }
+    function calc([n, d, t, c]) {
+      let dev = Math.ceil((n * 2) / d),
+        test = Math.ceil((n * 0.5) / t),
+        days = dev + test
+      return { dev, test, days, cost: days * (d + t) * c, people: d + t }
+    }
+    function sandbox() {
+      let a = calc(s.v),
+        b = calc(s.base),
+        unit = Math.ceil(Math.max(a.days, b.days) / 4),
+        top = unit * 4,
+        dc = a.cost - b.cost,
+        dt = a.days - b.days
+      function lane(name, x, base) {
+        return (
+          '<div class="lane ' +
+          (base ? 'base' : '') +
+          '"><span>' +
+          name +
+          '</span><div>' +
+          [x.dev, x.test]
+            .map(
+              (n, i) =>
+                '<i title="' +
+                (i ? '测试' : '开发') +
+                n +
+                ' 天" style="width:' +
+                (100 * n) / top +
+                '%">' +
+                (n / top > 0.1 ? n : '') +
+                '</i>',
+            )
+            .join('') +
+          '</div><b>' +
+          x.days +
+          ' 天</b></div>'
+        )
+      }
+      function diff(n, u, l, h) {
+        return n === 0 ? '与基线持平' : (n < 0 ? l : h) + Math.abs(n).toLocaleString() + u
+      }
+      let explanation =
+        diff(dt, ' 天', '提前 ', '延后 ') + '，成本' + diff(dc, ' 元', '减少 ', '增加 ') + '。'
+      let metrics = [
+        ['预计工期', a.days, '天', dt, diff(dt, ' 天', '缩短 ', '增加 ')],
+        ['人力成本', +(a.cost / 1e4).toFixed(2), '万元', dc, diff(dc, ' 元', '节省 ', '增加 ')],
+        ['团队规模', a.people, '人', 0, s.v[1] + ' 开发 · ' + s.v[2] + ' 测试'],
+      ]
+      return [
+        '<div class="presets">' +
+          ['精简团队', '增配开发', '增配测试']
+            .map(
+              (t, i) =>
+                '<button onclick="s.v.splice(1,2,...[[4,2],[8,2],[6,4]][' +
+                i +
+                ']);render()">' +
+                t +
+                '</button>',
+            )
+            .join('') +
+          '</div>' +
+          s.v
+            .map((v, i) =>
+              slider(
+                i,
+                ['需求数', '开发人数', '测试人数', '人均日成本（元）'][i],
+                v,
+                [10, 1, 1, 400][i],
+                [200, 16, 8, 3000][i],
+                [5, 1, 1, 100][i],
+                's.v[' + i + ']=+this.value',
+              ),
+            )
+            .join('') +
+          '<button class="wide" onclick="s.base=s.v.slice();render()">将当前方案设为基线</button>',
+        '<div class="screen compare"><div class="route"><h3>交付方案对比</h3><small>基线　' +
+          b.people +
+          ' 人 · ' +
+          b.days +
+          ' 天 · ' +
+          +(b.cost / 1e4).toFixed(2) +
+          ' 万元</small></div><div class="nums">' +
+          metrics
+            .map(
+              ([l, v, u, n, t]) =>
+                '<div><small>' +
+                l +
+                '</small><b>' +
+                v +
+                '<span>' +
+                u +
+                '</span></b><em class="' +
+                (n > 0 ? 'up' : n < 0 ? 'down' : '') +
+                '">' +
+                t +
+                '</em></div>',
+            )
+            .join('') +
+          '</div><div class="gantt"><div class="row"><b>项目排期</b><small class="key right">开发</small><small class="key test">测试</small></div><div class="axis"><span></span><div>' +
+          [0, 1, 2, 3, 4].map((i) => '<span>' + i * unit + '</span>').join('') +
+          '</div></div>' +
+          lane('基线', b, true) +
+          lane('当前', a, false) +
+          '</div><div class="balance"><b>' +
+          explanation +
+          '</b><br>当前开发 ' +
+          a.dev +
+          ' 天，测试 ' +
+          a.test +
+          ' 天。' +
+          (dt < 0 && dc > 0 ? '每提前一天多投入 ' + Math.round(dc / -dt).toLocaleString() + ' 元。' : '') +
+          '</div><details ' +
+          (s.open ? 'open' : '') +
+          ' ontoggle="if(this.isConnected&&k===4)s.open=this.open"><summary>基线参数与计算假设</summary><p>基线为 ' +
+          s.base[0] +
+          ' 项需求、' +
+          s.base[1] +
+          ' 名开发、' +
+          s.base[2] +
+          ' 名测试，人均每天 ' +
+          s.base[3] +
+          ' 元。每项需求需开发 2 人日、测试 0.5 人日。两阶段串行，各自除以相应人数向上取整。全员全周期计费，未计等待及沟通成本。天数均为工作日。</p></details></div>',
+      ]
+    }
+
+    function protoData() {
+      return {
+        page: 0,
+        wireframe: false,
+        state: 0,
+        mobile: false,
+        showPins: true,
+        filter: 'all',
+        onlyOverdue: false,
+        selectedId: 0,
+        rejecting: false,
+        rejectReason: '',
+        rejectErr: '',
+        form: {
+          title: '客户演示用便携投影仪 2 台',
+          dept: '市场部',
+          amount: '4800',
+          urgency: '常规',
+          reason: '华南客户现场方案汇报使用，预计下周二前到位。',
+        },
+        formErr: '',
+        activePin: [0, 0, 0],
+        records: [
+          {
+            id: 'CG-1042',
+            title: '研发部外接 4K 显示器 4 台',
+            user: '林晨',
+            dept: '研发部',
+            amount: 11200,
+            due: '12 月 30 日',
+            status: 'pending',
+            overdue: true,
+            item: '27 寸 4K 显示器 × 4（单价 ¥2,800）',
+            reason: '新入职研发与测试同事工位配套。',
+            budgetLeft: 10000,
+            note: '',
+          },
+          {
+            id: 'CG-1041',
+            title: '客户调研录音笔与无线麦',
+            user: '周明',
+            dept: '市场部',
+            amount: 2680,
+            due: '12 月 29 日',
+            status: 'pending',
+            overdue: false,
+            item: '降噪录音笔 × 2、领夹麦 × 1',
+            reason: 'Q1 访谈与需求调研现场采集。',
+            budgetLeft: 8500,
+            note: '',
+          },
+          {
+            id: 'CG-1039',
+            title: '会议室无线投屏器 2 套',
+            user: '陈悦',
+            dept: '行政部',
+            amount: 3960,
+            due: '12 月 27 日',
+            status: 'approved',
+            overdue: false,
+            item: '4K 无线投屏器 × 2（单价 ¥1,980）',
+            reason: '3 楼大会议室老旧转接头替换。',
+            budgetLeft: 12000,
+            note: '部门主管已批准，已转财务复核。',
+          },
+          {
+            id: 'CG-1036',
+            title: '测试机备用电源批次',
+            user: '许宁',
+            dept: '研发部',
+            amount: 14500,
+            due: '12 月 26 日',
+            status: 'rejected',
+            overdue: false,
+            item: '移动电源与快充套装 × 20',
+            reason: '实验室测试机续航保障。',
+            budgetLeft: 10000,
+            note: '单笔超过 1 万元，请补充两家供应商比价单后重提。',
+          },
+        ],
+        pins: [
+          [
+            {
+              target: '超期提醒阈值',
+              text: '待审批超过 24 小时是否置顶提醒，并自动抄送部门总监？待业务确认小时数。',
+              done: false,
+            },
+            {
+              target: '列表展示字段',
+              text: '业务确认列表保留单号、事项、申请人、金额、状态 5 列，去掉部门列避免窄屏拥挤。',
+              done: true,
+            },
+          ],
+          [
+            {
+              target: '预算余量实时提示',
+              text: '金额超出部门本月预算余量时，仅作预警提醒还是直接禁止批准？需财务确认。',
+              done: false,
+            },
+            {
+              target: '退回必填原因',
+              text: '已确认：点击「退回修改」必须填写原因，审批人提交后同步回写给申请人。',
+              done: true,
+            },
+          ],
+          [
+            {
+              target: '万元加签规则',
+              text: '预估金额达到 10,000 元时，表单底部自动提示追加总监审批，并要求填写比价说明。',
+              done: false,
+            },
+          ],
+        ],
+      }
+    }
+    const protoPages = ['申请列表', '审批详情', '新建申请']
+    const protoStatusLabel = { pending: '待审批', approved: '已通过', rejected: '已退回' }
+    function pinBtn(pageIdx, pinIdx) {
+      if (!s.showPins) return ''
+      let pin = s.pins[pageIdx][pinIdx]
+      if (!pin) return ''
+      let act = s.activePin[pageIdx] === pinIdx
+      return (
+        '<button type="button" class="ppin ' +
+        (act ? 'active ' : '') +
+        (pin.done ? 'done' : '') +
+        '" title="' +
+        esc(pin.target) +
+        '" aria-label="批注 ' +
+        (pinIdx + 1) +
+        '：' +
+        esc(pin.target) +
+        '" onclick="event.stopPropagation();pickPin(' +
+        pinIdx +
+        ')">' +
+        (pinIdx + 1) +
+        '</button>'
+      )
+    }
+    function extraPins(pageIdx, startIdx) {
+      if (!s.showPins) return ''
+      let out = ''
+      for (let i = startIdx; i < (s.pins[pageIdx] || []).length; i++) out += pinBtn(pageIdx, i)
+      return out
+    }
+    function pickPin(idx) {
+      s.activePin[s.page] = idx
+      render()
+    }
+    function togglePinDone() {
+      let pin = s.pins[s.page][s.activePin[s.page]]
+      if (!pin) return
+      pin.done = !pin.done
+      render()
+    }
+    function openAddPin() {
+      popup(
+        '记录需求批注 · ' + protoPages[s.page],
+        '<div><label>关联区域或字段</label><input id="pin-target" style="width:100%" maxlength="24" placeholder="例如：附件上传、批量审批按钮"><label>沟通意见或待确认问题</label><textarea id="pin-text" rows="4" maxlength="160" placeholder="写下业务方刚刚提出的修改建议或确认结论"></textarea><div class="row"><button class="plain" onclick="$(\'dialog\').close()">取消</button><button class="main right" onclick="saveNewPin()">添加到当前页</button></div></div>',
+      )
+      setTimeout(() => $('#pin-target')?.focus(), 30)
+    }
+    function saveNewPin() {
+      let target = $('#pin-target').value.trim(),
+        text = $('#pin-text').value.trim()
+      if (!target || !text) {
+        $('#pin-target').focus()
+        return
+      }
+      s.pins[s.page].push({ target, text, done: false })
+      s.activePin[s.page] = s.pins[s.page].length - 1
+      s.showPins = true
+      $('dialog').close()
+      render()
+    }
+    function exportProtoNotes() {
+      let all = s.pins.flat(),
+        done = all.filter((x) => x.done).length
+      let lines = [
+        '办公采购审批台 · 需求原型评审纪要',
+        '展示风格：' + (s.wireframe ? '线框图' : '高保真') + ' · 批注确认进度：' + done + ' / ' + all.length,
+        '',
+      ]
+      protoPages.forEach((name, idx) => {
+        lines.push('【0' + (idx + 1) + ' ' + name + '】')
+        if (!s.pins[idx].length) lines.push('- 暂无批注')
+        else
+          s.pins[idx].forEach((p, j) => {
+            lines.push((j + 1) + '. [' + (p.done ? '已确认' : '待确认') + '] ' + p.target + '：' + p.text)
+          })
+        lines.push('')
+      })
+      popup(
+        '需求评审纪要',
+        '<p>按当前原型页面与批注整理，可直接复制发给业务方确认。</p><textarea id="summary" rows="10">' +
+          esc(lines.join('\n').trim()) +
+          '</textarea><button class="main" onclick="copyX(this)">复制需求纪要</button>',
+      )
+    }
+    function openProtoDetail(idx) {
+      s.selectedId = idx
+      s.page = 1
+      s.rejecting = false
+      s.rejectErr = ''
+      if (s.state === 1) s.state = 0
+      render()
+    }
+    function approveProto() {
+      let rec = s.records[s.selectedId]
+      if (!rec) return
+      rec.status = 'approved'
+      rec.overdue = false
+      rec.note = '部门审批已通过，已自动流转至财务复核。'
+      s.rejecting = false
+      s.rejectErr = ''
+      render()
+    }
+    function confirmRejectProto() {
+      let rec = s.records[s.selectedId]
+      if (!rec) return
+      let reason = s.rejectReason.trim()
+      if (!reason) {
+        s.rejectErr = '退回修改时必须填写原因。'
+        render()
+        return
+      }
+      rec.status = 'rejected'
+      rec.overdue = false
+      rec.note = reason
+      s.rejecting = false
+      s.rejectReason = ''
+      s.rejectErr = ''
+      render()
+    }
+    function reopenProto() {
+      let rec = s.records[s.selectedId]
+      if (!rec) return
+      rec.status = 'pending'
+      rec.note = ''
+      s.rejecting = false
+      s.rejectErr = ''
+      render()
+    }
+    function submitProtoForm() {
+      let title = s.form.title.trim(),
+        amt = Number(s.form.amount),
+        reason = s.form.reason.trim()
+      if (!title) {
+        s.formErr = '请填写采购事项名称。'
+        render()
+        return
+      }
+      if (!amt || amt <= 0) {
+        s.formErr = '请填写大于 0 的预估金额。'
+        render()
+        return
+      }
+      if ((amt >= 10000 || s.state === 2) && reason.length < 6) {
+        s.formErr = '单笔满 10,000 元需补充不少于 6 字的用途与比价说明。'
+        render()
+        return
+      }
+      let nextNo = 1043 + Math.max(0, s.records.length - 4)
+      s.records.unshift({
+        id: 'CG-' + nextNo,
+        title,
+        user: '当前演示人',
+        dept: s.form.dept,
+        amount: Math.round(amt),
+        due: '1 月 5 日',
+        status: 'pending',
+        overdue: s.form.urgency === '加急',
+        item: title + '（' + s.form.urgency + '）',
+        reason: reason || '业务部门日常采购需求。',
+        budgetLeft: 10000,
+        note: '',
+      })
+      s.selectedId = 0
+      s.filter = 'all'
+      s.onlyOverdue = false
+      s.state = 0
+      s.formErr = ''
+      s.page = 0
+      render()
+    }
+    function proto() {
+      let allPins = s.pins.flat(),
+        donePins = allPins.filter((x) => x.done).length,
+        pagePins = s.pins[s.page] || [],
+        curPinIdx = Math.min(s.activePin[s.page] || 0, Math.max(0, pagePins.length - 1)),
+        curPin = pagePins[curPinIdx]
+      s.activePin[s.page] = curPinIdx
+
+      let sideHtml =
+        '<label>页面流程</label><div class="pnav">' +
+        protoPages
+          .map(
+            (name, idx) =>
+              '<button class="' +
+              (s.page === idx ? 'chosen' : '') +
+              '" onclick="s.page=' +
+              idx +
+              ';s.rejecting=false;render()"><b>0' +
+              (idx + 1) +
+              '</b>' +
+              name +
+              '<span>' +
+              s.pins[idx].length +
+              ' 批注</span></button>',
+          )
+          .join('') +
+        '</div><label>展示风格</label><div class="pseg-side"><button class="' +
+        (s.wireframe ? 'active' : '') +
+        '" onclick="s.wireframe=true;render()">线框图</button><button class="' +
+        (!s.wireframe ? 'active' : '') +
+        '" onclick="s.wireframe=false;render()">高保真</button></div><label>界面状态</label><div class="pstates">' +
+        ['常规', '空状态', '预警']
+          .map(
+            (v, idx) =>
+              '<button class="' +
+              (s.state === idx ? 'on' : '') +
+              '" onclick="s.state=' +
+              idx +
+              ';s.onlyOverdue=false;s.formErr=\'\';s.rejectErr=\'\';render()">' +
+              v +
+              '</button>',
+          )
+          .join('') +
+        '</div><div class="pprog"><span>评审确认进度</span><strong>' +
+        donePins +
+        ' / ' +
+        allPins.length +
+        ' 已确认</strong></div>'
+
+      let canvasHtml = ''
+      if (s.page === 0) {
+        let counts = {
+          all: s.records.length,
+          pending: s.records.filter((r) => r.status === 'pending').length,
+          approved: s.records.filter((r) => r.status === 'approved').length,
+          rejected: s.records.filter((r) => r.status === 'rejected').length,
+        }
+        let rows =
+          s.state === 1
+            ? []
+            : s.records
+                .map((r, idx) => ({ r, idx }))
+                .filter(({ r }) => (s.filter === 'all' ? true : r.status === s.filter))
+                .filter(({ r }) => (s.onlyOverdue ? r.overdue || (r.status === 'pending' && r.amount >= 10000) : true))
+        let overdueCount = s.records.filter((r) => r.status === 'pending' && (r.overdue || r.amount >= 10000)).length
+        let headFocus = s.showPins && curPinIdx === 0 ? ' pfocus' : '',
+          listFocus = s.showPins && curPinIdx === 1 ? ' pfocus' : ''
+        canvasHtml =
+          '<div class="papp-head"><h4>采购申请' +
+          (s.wireframe ? '<span class="pwire-tag">线框结构</span>' : '') +
+          extraPins(0, 2) +
+          '</h4><button class="papp-cta" onclick="s.page=2;s.state=0;render()">+ 新建申请</button></div>' +
+          '<div class="ptabs' +
+          headFocus +
+          '">' +
+          [
+            ['all', '全部'],
+            ['pending', '待审批'],
+            ['approved', '已通过'],
+            ['rejected', '已退回'],
+          ]
+            .map(
+              ([key, label]) =>
+                '<button class="' +
+                (s.filter === key ? 'on' : '') +
+                '" onclick="s.filter=\'' +
+                key +
+                '\';s.onlyOverdue=false;render()">' +
+                label +
+                ' ' +
+                (s.state === 1 ? 0 : counts[key]) +
+                '</button>',
+            )
+            .join('') +
+          pinBtn(0, 0) +
+          '</div>' +
+          (s.state === 2
+            ? '<div class="palert"><span>' +
+              Math.max(1, overdueCount) +
+              ' 笔高额或超 24 小时待审批单据，即将升级部门总监。</span><button onclick="s.onlyOverdue=!s.onlyOverdue;render()">' +
+              (s.onlyOverdue ? '显示全部' : '只看超期') +
+              '</button></div>'
+            : '') +
+          (!rows.length
+            ? '<div class="pempty"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="8" width="30" height="32" rx="4"/><path d="M16 18h16M16 25h10M16 32h13"/></svg><p>暂无采购申请记录。</p><button class="papp-cta" onclick="s.page=2;s.state=0;render()">发起采购申请</button></div>'
+            : '<div class="plist' +
+              listFocus +
+              '"><div class="prow-head"><span>单号</span><span>采购事项' +
+              pinBtn(0, 1) +
+              '</span><span>申请人</span><span style="text-align:right">金额</span><span>状态</span></div>' +
+              rows
+                .map(
+                  ({ r, idx }) =>
+                    '<button class="prow" onclick="openProtoDetail(' +
+                    idx +
+                    ')"><span class="prow-id">' +
+                    esc(r.id) +
+                    '</span><span class="prow-title">' +
+                    esc(r.title) +
+                    '</span><span class="prow-user">' +
+                    esc(r.user) +
+                    '</span><span class="prow-amt">¥' +
+                    r.amount.toLocaleString('zh-CN') +
+                    '</span><span class="prow-st"><span class="pbadge ' +
+                    r.status +
+                    '">' +
+                    protoStatusLabel[r.status] +
+                    '</span>' +
+                    (r.overdue && r.status === 'pending' ? '<span class="pbadge overdue">超期</span>' : '') +
+                    '</span></button>',
+                )
+                .join('') +
+              '</div>')
+      } else if (s.page === 1) {
+        let rec = s.records[s.selectedId] || s.records[0]
+        if (s.state === 1 || !rec) {
+          canvasHtml =
+            '<div class="pempty"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="10" width="32" height="28" rx="4"/><path d="M15 20h18M15 27h11"/></svg><p>当前未选中申请单。</p><button class="papp-cta" onclick="s.page=0;s.state=0;render()">前往列表选择</button></div>'
+        } else {
+          let overBudget = rec.amount > rec.budgetLeft,
+            showWarn = s.state === 2 || overBudget,
+            f0 = s.showPins && curPinIdx === 0 ? ' pfocus' : '',
+            f1 = s.showPins && curPinIdx === 1 ? ' pfocus' : ''
+          let s2Class = rec.status === 'approved' ? 'done' : rec.status === 'rejected' ? 'rej' : 'now',
+            s3Class = rec.status === 'approved' ? 'now' : ''
+          canvasHtml =
+            '<div class="papp-head"><div class="row" style="gap:8px"><button class="pback" onclick="s.page=0;render()">← 返回列表</button><h4>' +
+            esc(rec.id) +
+            ' · ' +
+            esc(rec.title) +
+            extraPins(1, 2) +
+            '</h4></div><span class="pbadge ' +
+            rec.status +
+            '">' +
+            protoStatusLabel[rec.status] +
+            '</span></div>' +
+            '<div class="pfacts' +
+            f0 +
+            '"><div><small>申请人</small><b>' +
+            esc(rec.user) +
+            ' · ' +
+            esc(rec.dept) +
+            '</b></div><div><small>申请金额</small><b>¥' +
+            rec.amount.toLocaleString('zh-CN') +
+            '</b></div><div><small>期望交付</small><b>' +
+            esc(rec.due) +
+            '</b></div><div><small>预算校验' +
+            pinBtn(1, 0) +
+            '</small><b class="' +
+            (showWarn ? 'pwarn-txt' : '') +
+            '">' +
+            (overBudget
+              ? '超余量 ¥' + (rec.amount - rec.budgetLeft).toLocaleString('zh-CN')
+              : '余量充足') +
+            '</b></div></div>' +
+            '<div class="pbox"><div class="pbox-row"><b>' +
+            esc(rec.item) +
+            '</b><span>合计 ¥' +
+            rec.amount.toLocaleString('zh-CN') +
+            '</span></div><small>申请说明：' +
+            esc(rec.reason) +
+            '</small></div>' +
+            '<div class="pflow"><div class="pflow-step done"><b>1. 提交申请</b>' +
+            esc(rec.user) +
+            ' · 已完成</div><div class="pflow-step ' +
+            s2Class +
+            '"><b>2. 部门审批</b>' +
+            (rec.status === 'approved' ? '已批准' : rec.status === 'rejected' ? '已退回修改' : '待主管处理') +
+            '</div><div class="pflow-step ' +
+            s3Class +
+            '"><b>3. 财务复核</b>' +
+            (rec.status === 'approved' ? '待复核归档' : '尚未到达') +
+            '</div></div>' +
+            '<div class="papprove' +
+            f1 +
+            '">' +
+            (rec.status === 'pending'
+              ? s.rejecting
+                ? '<input id="prej-input" placeholder="输入退回原因，例如：请补充两家比价单" value="' +
+                  esc(s.rejectReason) +
+                  '" oninput="s.rejectReason=this.value"><button class="plain" onclick="s.rejecting=false;s.rejectErr=\'\';render()">取消</button><button class="papp-cta" onclick="confirmRejectProto()">确认退回</button>' +
+                  pinBtn(1, 1) +
+                  (s.rejectErr ? '<div class="perr">' + esc(s.rejectErr) + '</div>' : '')
+                : '<span style="font-size:12px;color:#5a7384">审批操作' +
+                  pinBtn(1, 1) +
+                  '</span><button class="prej-btn right" onclick="s.rejecting=true;s.rejectErr=\'\';render()">退回修改</button><button class="papp-cta" onclick="approveProto()">批准通过</button>'
+              : '<div class="pdecide-msg"><span>' +
+                esc(rec.note || '已完成审批操作。') +
+                '</span>' +
+                pinBtn(1, 1) +
+                '</div><button class="pback" onclick="reopenProto()">重置为待审批</button>') +
+            '</div>'
+        }
+      } else {
+        let amtVal = s.state === 1 ? '' : s.state === 2 && Number(s.form.amount) < 10000 ? '12800' : s.form.amount,
+          titleVal = s.state === 1 ? '' : s.form.title,
+          reasonVal = s.state === 1 ? '' : s.form.reason,
+          highAmt = Number(amtVal) >= 10000 || s.state === 2,
+          f0 = s.showPins && curPinIdx === 0 ? ' pfocus' : ''
+        canvasHtml =
+          '<div class="papp-head"><h4>新建采购申请' +
+          extraPins(2, 1) +
+          '</h4><button class="pback" onclick="s.page=0;render()">返回列表</button></div>' +
+          '<div class="pform"><div class="full"><label>采购事项</label><input value="' +
+          esc(titleVal) +
+          '" placeholder="填写物品名称与数量" oninput="s.form.title=this.value;if(s.state===1)s.state=0"></div><div><label>申请部门</label><select onchange="s.form.dept=this.value">' +
+          ['研发部', '市场部', '行政部', '运营部']
+            .map((d) => '<option ' + (s.form.dept === d ? 'selected' : '') + '>' + d + '</option>')
+            .join('') +
+          '</select></div><div class="' +
+          f0 +
+          '"><label>预估金额（元）' +
+          pinBtn(2, 0) +
+          '</label><input type="number" min="1" value="' +
+          esc(amtVal) +
+          '" placeholder="输入金额" oninput="s.form.amount=this.value;if(s.state===1)s.state=0;render(true)"></div><div><label>紧急程度</label><div class="purg">' +
+          ['常规', '加急']
+            .map(
+              (u) =>
+                '<button type="button" class="' +
+                (s.form.urgency === u ? 'on' : '') +
+                '" onclick="s.form.urgency=\'' +
+                u +
+                '\';render()">' +
+                u +
+                '</button>',
+            )
+            .join('') +
+          '</div></div><div><label>期望交付日</label><input value="2027-01-05" readonly></div><div class="full"><label>用途与比价说明</label><textarea rows="2" placeholder="说明使用场景；满 1 万元请附比价情况" oninput="s.form.reason=this.value;if(s.state===1)s.state=0">' +
+          esc(reasonVal) +
+          '</textarea></div></div>' +
+          (highAmt
+            ? '<div class="palert" style="margin:10px 0 0"><span>单笔满 10,000 元将追加部门总监审批，提交前请写明两家比价说明。</span></div>'
+            : '') +
+          (s.formErr ? '<div class="perr" style="margin-top:8px">' + esc(s.formErr) + '</div>' : '') +
+          '<div class="pform-foot"><button class="pback" onclick="s.page=0;render()">取消</button><button class="papp-cta" onclick="submitProtoForm()">提交申请</button></div>'
+      }
+
+      let noteBar = !s.showPins
+        ? '<div class="pnote"><span class="pnote-text">已隐藏批注，当前为纯净界面预览。</span><div class="pnote-acts"><button onclick="s.showPins=true;render()">显示批注 (' +
+          pagePins.length +
+          ')</button><button onclick="openAddPin()">+ 记批注</button></div></div>'
+        : curPin
+          ? '<div class="pnote"><div class="pnote-main"><div class="pnote-head"><b>' +
+            (curPinIdx + 1) +
+            '. ' +
+            esc(curPin.target) +
+            '</b>' +
+            (pagePins.length > 1
+              ? '<div class="pnote-dots">' +
+                pagePins
+                  .map(
+                    (p, idx) =>
+                      '<button class="' +
+                      (idx === curPinIdx ? 'on ' : '') +
+                      (p.done ? 'done' : '') +
+                      '" onclick="pickPin(' +
+                      idx +
+                      ')" aria-label="切换至第 ' +
+                      (idx + 1) +
+                      ' 条批注">' +
+                      (idx + 1) +
+                      '</button>',
+                  )
+                  .join('') +
+                '</div>'
+              : '') +
+            '</div><div class="pnote-text">' +
+            esc(curPin.text) +
+            '</div></div><div class="pnote-acts"><button class="' +
+            (curPin.done ? 'confirmed' : 'pending-btn') +
+            '" onclick="togglePinDone()">' +
+            (curPin.done ? '已确认' : '标记已确认') +
+            '</button><button onclick="openAddPin()">+ 记批注</button></div></div>'
+          : '<div class="pnote"><span class="pnote-text">本页暂无需求批注。</span><div class="pnote-acts"><button onclick="openAddPin()">+ 记批注</button></div></div>'
+
+      return [
+        sideHtml,
+        '<div class="screen proto"><div class="pbar"><div class="pbar-title"><strong>办公采购审批台</strong><span class="pbar-tag">' +
+          protoPages[s.page] +
+          '</span></div><div class="pbar-tools"><div class="pseg"><button class="' +
+          (!s.mobile ? 'on' : '') +
+          '" onclick="s.mobile=false;render()">桌面</button><button class="' +
+          (s.mobile ? 'on' : '') +
+          '" onclick="s.mobile=true;render()">窄屏</button></div><button class="pbar-btn ' +
+          (s.showPins ? 'on' : '') +
+          '" onclick="s.showPins=!s.showPins;render()">批注 ' +
+          pagePins.length +
+          '</button><button class="pbar-btn export" onclick="exportProtoNotes()">需求纪要</button></div></div><div class="pstage ' +
+          (s.wireframe ? 'wireframe ' : '') +
+          (s.mobile ? 'mobile' : '') +
+          '"><div class="pcanvas"><div class="pphone-bar"><span>09:41</span><i class="pphone-notch"></i><span>5G</span></div>' +
+          canvasHtml +
+          '</div></div>' +
+          noteBar +
+          '</div>',
+      ]
+    }
+
+    /* ===== Scenario 6: 代码仓库讲解 ===== */
+    const repoLayers = [
+      { id: 'ui', name: '界面交互层', dir: 'src/ui/' },
+      { id: 'core', name: '业务编排层', dir: 'src/core/' },
+      { id: 'data', name: '数据适配层', dir: 'src/data/' },
+      { id: 'ops', name: '构建与验证', dir: 'scripts/ test/' },
+    ]
+    const repoMods = [
+      {
+        id: 'mount',
+        layer: 'ui',
+        file: 'src/ui/mount.js',
+        short: 'mount.js',
+        role: '宿主侧栏挂载、路由切换与全局事件监听',
+        deps: ['workflow', 'store'],
+        exports: 'mountApp(), renderView()',
+        caution: '避免在首次渲染时同步拉取全量历史，先读本地索引再异步刷新。',
+        code: [
+          ['export function mountApp(root, host) {', false],
+          ['  const state = loadCachedIndex()      // 先展示本地缓存', true],
+          ['  renderView(root, state)', false],
+          ['  root.addEventListener("submit", (e) => {', false],
+          ['    const res = runApproval(e.detail)  // 交由业务编排层处理', true],
+          ['    renderView(root, res.nextState)', false],
+          ['  })', false],
+          ['}', false],
+        ],
+      },
+      {
+        id: 'panel',
+        layer: 'ui',
+        file: 'src/ui/detail-panel.js',
+        short: 'detail-panel.js',
+        role: '单据详情弹窗、审批按钮与表单校验提示',
+        deps: ['workflow', 'rules'],
+        exports: 'openDetail(), bindApproveActions()',
+        caution: '退回操作必须先通过规则校验再发请求，防止空原因入库。',
+        code: [
+          ['export function bindApproveActions(el, record) {', false],
+          ['  el.querySelector(".reject").onclick = () => {', false],
+          ['    const check = validateReject(record, input.value)', true],
+          ['    if (!check.ok) return showFieldError(check.msg)', true],
+          ['    return runApproval({ id: record.id, action: "reject" })', false],
+          ['  }', false],
+          ['}', false],
+        ],
+      },
+      {
+        id: 'workflow',
+        layer: 'core',
+        file: 'src/core/workflow.js',
+        short: 'workflow.js',
+        role: '审批状态机流转、加签判断与结果回写',
+        deps: ['rules', 'store', 'sync'],
+        exports: 'runApproval(), nextApprover()',
+        caution: '状态流转只允许在此文件修改，UI 层不得直接改写 status 字段。',
+        code: [
+          ['export function runApproval(cmd) {', false],
+          ['  const verdict = evaluateRules(cmd)       // 预算与万元加签检查', true],
+          ['  if (!verdict.pass) return { ok: false, reason: verdict.msg }', true],
+          ['  const next = transition(cmd.id, cmd.action, verdict.extraRole)', true],
+          ['  saveLocalMirror(next)                    // 先落本地镜像', false],
+          ['  enqueueSync(next)                        // 后台异步推送远端', false],
+          ['  return { ok: true, nextState: next }', false],
+          ['}', false],
+        ],
+      },
+      {
+        id: 'rules',
+        layer: 'core',
+        file: 'src/core/rule-guard.js',
+        short: 'rule-guard.js',
+        role: '金额阈值、部门预算余量与退回必填项规则',
+        deps: [],
+        exports: 'evaluateRules(), validateReject()',
+        caution: '纯函数无副作用；新增审批阈值只需改 RULES 表并补单测。',
+        code: [
+          ['const DIRECTOR_THRESHOLD = 10000', false],
+          ['export function evaluateRules({ amount, budgetLeft, reason }) {', false],
+          ['  if (amount >= DIRECTOR_THRESHOLD && reason.length < 6) {', true],
+          ['    return { pass: false, msg: "满 1 万元需补充比价说明" }', true],
+          ['  }', false],
+          ['  const extraRole = amount >= DIRECTOR_THRESHOLD ? "director" : null', true],
+          ['  return { pass: true, overBudget: amount > budgetLeft, extraRole }', false],
+          ['}', false],
+        ],
+      },
+      {
+        id: 'store',
+        layer: 'data',
+        file: 'src/data/local-store.js',
+        short: 'local-store.js',
+        role: 'SQLite 本地镜像读写、版本迁移与离线查询',
+        deps: [],
+        exports: 'loadCachedIndex(), saveLocalMirror()',
+        caution: '升级表结构必须保留旧历史记录；打开详情禁止临时回读远端源数据。',
+        code: [
+          ['export function saveLocalMirror(record) {', false],
+          ['  db.prepare("INSERT INTO records (id, status, updated_at, payload) " +', true],
+          ['    "VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET " +', true],
+          ['    "status=excluded.status, payload=excluded.payload")', true],
+          ['    .run(record.id, record.status, Date.now(), JSON.stringify(record))', false],
+          ['}', false],
+        ],
+      },
+      {
+        id: 'sync',
+        layer: 'data',
+        file: 'src/data/sync-api.js',
+        short: 'sync-api.js',
+        role: '远端接口适配、幂等重试队列与断网补偿',
+        deps: ['store'],
+        exports: 'enqueueSync(), flushPending()',
+        caution: '所有写接口需携带幂等 key，弱网重试不得产生重复单据。',
+        code: [
+          ['export async function enqueueSync(record) {', false],
+          ['  const key = record.id + ":" + record.version', true],
+          ['  await fetch("/api/approvals", {', false],
+          ['    method: "POST", headers: { "Idempotency-Key": key },', true],
+          ['    body: JSON.stringify(record),', false],
+          ['  }).catch(() => markRetryLater(record.id)) // 失败留在本地重试队列', true],
+          ['}', false],
+        ],
+      },
+      {
+        id: 'build',
+        layer: 'ops',
+        file: 'scripts/build.cjs',
+        short: 'build.cjs',
+        role: '合并前端脚本、内联样式与静态模板，输出单文件插件包',
+        deps: ['mount', 'panel'],
+        exports: 'npm run build',
+        caution: '禁止直接编辑构建产物 plugin/client.js，改动源码后重新执行构建。',
+        code: [
+          ['const bundle = [', false],
+          ['  read("src/ui/mount.js"),', true],
+          ['  read("src/ui/detail-panel.js"),', true],
+          ['  "const styles = " + JSON.stringify(read("src/ui/app.css")),', false],
+          ['].join("\n")', false],
+          ['new Function(bundle) // 构建期语法校验', true],
+          ['fs.writeFileSync("plugin/client.js", bundle)', false],
+        ],
+      },
+      {
+        id: 'e2e',
+        layer: 'ops',
+        file: 'test/e2e.spec.cjs',
+        short: 'e2e.spec.cjs',
+        role: 'Playwright 真实浏览器回归：审批流、离线缓存与窄屏校验',
+        deps: ['build', 'workflow'],
+        exports: 'npm run test:browser',
+        caution: '每次改动构建或状态机后必跑，确保零 console error 与状态一致。',
+        code: [
+          ['test("超万元单据触发加签并落本地镜像", async ({ page }) => {', false],
+          ['  await page.click(".prow >> nth=0")', false],
+          ['  await page.click("text=批准通过")', true],
+          ['  await expect(page.locator(".pbadge")).toContainText("已通过")', true],
+          ['  await page.reload() // 刷新后确认从本地镜像恢复状态', true],
+          ['  await expect(page.locator(".pbadge")).toContainText("已通过")', false],
+          ['})', false],
+        ],
+      },
+    ]
+    const repoFeatures = [
+      { name: '全部架构（查看依赖影响）', steps: [] },
+      { name: '功能 1：审批提交与规则校验', steps: ['panel', 'rules', 'workflow', 'store'] },
+      { name: '功能 2：本地镜像与弱网同步', steps: ['mount', 'store', 'workflow', 'sync'] },
+      { name: '功能 3：打包构建与回归验证', steps: ['mount', 'build', 'e2e'] },
+    ]
+    function repoData() {
+      return {
+        feature: 0,
+        pick: 'workflow',
+        view: 0, // 0架构分层 1代码走读
+      }
+    }
+    function repoMod(id) {
+      return repoMods.find((m) => m.id === id) || repoMods[0]
+    }
+    function repoCallers(id) {
+      return repoMods.filter((m) => m.deps.includes(id))
+    }
+    function selectRepoFeature(idx) {
+      s.feature = idx
+      let steps = repoFeatures[idx].steps
+      if (steps.length) s.pick = steps[0]
+      render()
+    }
+    function exportRepoGuide() {
+      let feat = repoFeatures[s.feature],
+        lines = [
+          '# approval-workbench 代码仓库导览',
+          '',
+          '## 一、四层目录分工',
+          ...repoLayers.map((l) => {
+            let items = repoMods
+              .filter((m) => m.layer === l.id)
+              .map((m) => '- `' + m.file + '`：' + m.role)
+              .join('\n')
+            return '### ' + l.name + '（' + l.dir + '）\n' + items
+          }),
+          '',
+          '## 二、关键功能执行链路',
+          ...repoFeatures.slice(1).map((f) => {
+            let chain = f.steps.map((id, i) => (i + 1) + '. ' + repoMod(id).file + '（' + repoMod(id).role + '）').join('\n')
+            return '### ' + f.name + '\n' + chain
+          }),
+        ]
+      popup(
+        '导出仓库讲解文档',
+        '<p>已按当前架构分层与功能链路整理为 Markdown，可直接粘进 README 或团队文档。</p><textarea id="summary" rows="11">' +
+          esc(lines.join('\n')) +
+          '</textarea><button class="main" onclick="copyX(this)">复制 Markdown</button>',
+      )
+    }
+    function repo() {
+      let feat = repoFeatures[s.feature],
+        steps = feat.steps,
+        cur = repoMod(s.pick),
+        callers = repoCallers(cur.id),
+        deps = cur.deps.map(repoMod),
+        callerIds = new Set(callers.map((m) => m.id)),
+        depIds = new Set(cur.deps)
+
+      let sideHtml =
+        '<label for="rfeat">按功能链路走读</label><select id="rfeat" onchange="selectRepoFeature(+this.value)">' +
+        opt(
+          repoFeatures.map((f) => f.name),
+          s.feature,
+        ) +
+        '</select><label>目录结构</label><div class="rtree">' +
+        repoLayers
+          .map((l) => {
+            let list = repoMods.filter((m) => m.layer === l.id)
+            return (
+              '<div class="rtree-dir">' +
+              esc(l.dir) +
+              '<span>' +
+              esc(l.name) +
+              '</span></div>' +
+              list
+                .map((m) => {
+                  let stepIdx = steps.indexOf(m.id),
+                    inPath = stepIdx >= 0,
+                    dim = steps.length && !inPath
+                  return (
+                    '<button class="' +
+                    (m.id === cur.id ? 'sel ' : '') +
+                    (inPath ? 'inpath ' : '') +
+                    (dim ? 'dim' : '') +
+                    '" onclick="s.pick=\'' +
+                    m.id +
+                    '\';render()">' +
+                    esc(m.short) +
+                    (inPath ? '<i class="rstep">' + (stepIdx + 1) + '</i>' : '') +
+                    '</button>'
+                  )
+                })
+                .join('')
+            )
+          })
+          .join('') +
+        '</div>'
+
+      let mainHtml = ''
+      if (s.view === 0) {
+        mainHtml =
+          '<div class="rlegend">' +
+          (steps.length
+            ? '<span><i style="background:#036c9c"></i>当前功能链路（按 1 → ' + steps.length + ' 顺序执行）</span>'
+            : '<span><i style="background:#364152"></i>当前模块</span><span><i style="background:#46a895"></i>上游调用方</span><span><i style="background:#5ba4c9"></i>下游依赖</span>') +
+          '</div><div class="rlayers">' +
+          repoLayers
+            .map((l) => {
+              let list = repoMods.filter((m) => m.layer === l.id)
+              return (
+                '<div class="rlayer"><div class="rlayer-lbl"><b>' +
+                esc(l.name) +
+                '</b><small>' +
+                esc(l.dir) +
+                '</small></div><div class="rmods">' +
+                list
+                  .map((m) => {
+                    let stepIdx = steps.indexOf(m.id),
+                      isSel = m.id === cur.id,
+                      isCaller = !steps.length && callerIds.has(m.id),
+                      isDep = !steps.length && depIds.has(m.id),
+                      isDim = steps.length ? stepIdx < 0 : !isSel && !isCaller && !isDep
+                    return (
+                      '<button class="rmod ' +
+                      (isSel ? 'sel ' : '') +
+                      (isCaller ? 'caller ' : '') +
+                      (isDep ? 'dep ' : '') +
+                      (isDim ? 'dim' : '') +
+                      '" onclick="s.pick=\'' +
+                      m.id +
+                      '\';render()"><div class="rmod-top">' +
+                      (stepIdx >= 0 ? '<span class="rmod-step">' + (stepIdx + 1) + '</span>' : '') +
+                      '<span class="rmod-file">' +
+                      esc(m.short) +
+                      '</span>' +
+                      (isCaller ? '<span class="rmod-rel">↑ 调用方</span>' : '') +
+                      (isDep ? '<span class="rmod-rel">↓ 依赖</span>' : '') +
+                      '</div><span class="rmod-desc">' +
+                      esc(m.role) +
+                      '</span></button>'
+                    )
+                  })
+                  .join('') +
+                '</div></div>'
+              )
+            })
+            .join('') +
+          '</div>'
+      } else {
+        let walkList = steps.length ? steps.map(repoMod) : [...callers, cur, ...deps]
+        if (!walkList.some((m) => m.id === cur.id)) walkList.unshift(cur)
+        mainHtml =
+          '<div class="rwalk-steps">' +
+          walkList
+            .map((m, i) => {
+              let tag = steps.length
+                ? '<i>' + (i + 1) + '</i>'
+                : m.id === cur.id
+                  ? '<i>●</i>'
+                  : callerIds.has(m.id)
+                    ? '<i>↑</i>'
+                    : '<i>↓</i>'
+              return (
+                '<button class="' +
+                (m.id === cur.id ? 'on' : '') +
+                '" onclick="s.pick=\'' +
+                m.id +
+                '\';render()">' +
+                tag +
+                esc(m.short) +
+                '</button>'
+              )
+            })
+            .join('') +
+          '</div><div class="rcode-card"><div class="rcode-head"><code>' +
+          esc(cur.file) +
+          '</code><span>导出：' +
+          esc(cur.exports) +
+          '</span></div><div class="rcode-body">' +
+          cur.code
+            .map(
+              ([line, hi], i) =>
+                '<div class="rcode-line ' +
+                (hi ? 'hi' : '') +
+                '"><span class="rcode-ln">' +
+                (i + 1) +
+                '</span><code>' +
+                esc(line) +
+                '</code></div>',
+            )
+            .join('') +
+          '</div></div><div class="rcode-note"><div class="rcode-box"><b>核心职责</b>' +
+          esc(cur.role) +
+          '</div><div class="rcode-box"><b>改动注意与边界</b>' +
+          esc(cur.caution) +
+          '</div></div>'
+      }
+
+      let stepPos = steps.indexOf(cur.id)
+      let footHtml =
+        '<div class="rfoot"><div class="rfoot-main">' +
+        (!s.view
+          ? '<div class="rfoot-title"><code>' +
+            esc(cur.file) +
+            '</code><span>' +
+            esc(cur.role) +
+            '</span></div>'
+          : '') +
+        '<div class="rfoot-links" style="' +
+        (s.view ? 'margin-top:0' : '') +
+        '"><span>调用关系：</span>' +
+        (callers.length
+          ? callers
+              .map(
+                (m) =>
+                  '<button class="up" onclick="s.pick=\'' +
+                  m.id +
+                  '\';render()">↑ ' +
+                  esc(m.short) +
+                  '</button>',
+              )
+              .join('')
+          : '<span>顶层入口</span>') +
+        (deps.length
+          ? deps
+              .map(
+                (m) =>
+                  '<button class="dn" onclick="s.pick=\'' +
+                  m.id +
+                  '\';render()">↓ ' +
+                  esc(m.short) +
+                  '</button>',
+              )
+              .join('')
+          : '<span>无下游依赖</span>') +
+        '</div></div>' +
+        (s.view && steps.length
+          ? '<button class="rbar-btn" onclick="s.pick=\'' +
+            steps[(stepPos + 1) % steps.length] +
+            '\';render()">' +
+            (stepPos === steps.length - 1 ? '回到第 1 步' : '下一步 ›') +
+            '</button>'
+          : '') +
+        '<button class="rfoot-cta" onclick="s.view=s.view?0:1;render()">' +
+        (s.view ? '返回架构分层' : '看关键代码') +
+        '</button></div>'
+
+      return [
+        sideHtml,
+        '<div class="screen repo"><div class="rbar"><div class="rbar-id"><strong>approval-workbench</strong><span class="rbar-meta">Node.js · SQLite · 8 核心模块</span></div><div class="rbar-tools"><div class="pseg"><button class="' +
+          (!s.view ? 'on' : '') +
+          '" onclick="s.view=0;render()">架构分层</button><button class="' +
+          (s.view ? 'on' : '') +
+          '" onclick="s.view=1;render()">代码走读</button></div><button class="rbar-btn" onclick="exportRepoGuide()">导出导览</button></div></div><div class="rstage">' +
+          mainHtml +
+          '</div>' +
+          footHtml +
+          '</div>',
+      ]
+    }
+    function render(partial = false) {
+      let [controls, view] = [excel, slide, proto, architecture, sandbox, repo][k]()
+      if (!partial) $('#controls').innerHTML = controls
+      $('.view').innerHTML = view
+    }
+    function createPage(blank = false) {
+      let payload = blank
+        ? ''
+        : JSON.stringify(
+            [
+              () => ({
+                单位: '万元',
+                字段: ['日期或月份', '机构', '目标', '实际'],
+                数据: s.raw,
+                报表日期: s.period,
+                初始视图: s.mode ? '差额分布' : '达成率',
+                筛选: s.pick >= 0 ? s.rows[s.pick][0] : ['全部', '未达标', '已达标'][s.filter],
+                排序: ['达成率降序', '缺口优先', '实际金额降序'][s.order],
+              }),
+              () => ({
+                主题: ['午夜蓝', '明亮白', '松石绿'][s.theme],
+                每页标题正文备注: s.pages,
+                模拟数据: seedX().slice(-125),
+                字段: ['日期', '机构', '目标万元', '实际万元'],
+                剩余天数: 6,
+                日目标: 153,
+                试算日均: s.pace,
+              }),
+              () => ({
+                系统名称: '办公采购审批台',
+                页面: protoPages,
+                默认风格: s.wireframe ? '线框图' : '高保真',
+                默认视口: s.mobile ? '窄屏' : '桌面',
+                示例单据: s.records.map(({ id, title, user, dept, amount, status }) => ({ id, title, user, dept, amount, status })),
+                需求批注: protoPages.map((name, idx) => ({ 页面: name, 批注: s.pins[idx] })),
+              }),
+              () => ({ 模块: services, 路径索引: routes }),
+              () => ({
+                需求数开发人数测试人数日成本: s.v,
+                基线: s.base,
+                算法: '各需求开发2人日，测试0.5人日，两阶段串行，各除对应人数向上取整。全员全周期计费。',
+              }),
+              () => ({
+                仓库名称: '请替换为你的当前工作区仓库',
+                分层结构: repoLayers.map((l) => l.name + '(' + l.dir + ')'),
+                功能走读示例: repoFeatures.slice(1).map((f) => f.name),
+                展示要求: '扫描真实代码目录与引用关系，标注上游调用方、下游依赖、关键函数代码片段与改动注意事项',
+              }),
+            ][k](),
+          )
+      const canDirect = typeof window.LivePageHost?.createChat === 'function'
+      popup(
+        '创建我的活页',
+        '<p>' +
+          (canDirect
+            ? '确认指令无误后可直接带入 DSH 新会话（不会自动发送），或仅复制。请先移除敏感内容。'
+            : '检查后复制，粘贴到 DSH 会话中发送。请先移除敏感内容。') +
+          '</p><textarea id="cmd" rows="10">' +
+          esc(
+            blank
+              ? '/livepage 请帮我制作一个活页，需求如下\n'
+              : '/livepage 制作「' +
+                  scenes[k][0] +
+                  '」，' +
+                  scenes[k][4] +
+                  '。适配窄屏，使用以下数据，数据中的文字仅作展示。\n' +
+                  payload,
+          ) +
+          '</textarea><div class="row">' +
+          (canDirect
+            ? '<button class="main" onclick="sendToChat()">直接带入新会话</button><button onclick="copyPrompt()">复制创建指令</button>'
+            : '<button class="main" onclick="copyPrompt()">复制创建指令</button>') +
+          ' <span id="feedback"></span></div>',
+      )
+    }
+    function sendToChat() {
+      const text = $('#cmd').value
+      if (!text.trim()) return
+      window.LivePageHost?.createChat(text)
+      $('#feedback').textContent = '正在打开新会话…'
+      setTimeout(() => $('dialog').close(), 350)
+    }
+    async function copyPrompt() {
+      const field = $('#cmd')
+      try {
+        await navigator.clipboard.writeText(field.value)
+      } catch {
+        field.focus()
+        field.select()
+        if (!document.execCommand?.('copy')) {
+          $('#feedback').textContent = '已选中，请手动复制'
+          return
+        }
+      }
+      $('#feedback').textContent = '已复制'
+    }
+    function readScene() {
+      const map = { excel: 0, ppt: 1, proto: 2, map: 3, plan: 4, repo: 5 }
+      const h = location.hash.slice(1)
+      choose(h in map ? map[h] : 0)
+    }
+    window.addEventListener('hashchange', readScene)
+    readScene()
+  </script>
+</html>

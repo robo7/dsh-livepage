@@ -1,3 +1,5 @@
+import {registerOwnerRoute} from './web-auth.mjs'
+import {registerWeeklyRoutes} from './weekly.mjs'
 import {changes} from './changes.js'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -22,34 +24,8 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload))
 }
 
-// Fallback only for compositions whose connection service predates requestRejection.
-function fallbackRejection(req) {
-  const host = String(req.headers?.host || '').toLowerCase()
-  let hostname = host
-  if (host.startsWith('[')) hostname = host.slice(0, host.indexOf(']') + 1)
-  else hostname = host.split(':')[0]
-  if (!['127.0.0.1', 'localhost', '[::1]', '::1'].includes(hostname)) return 403
-  const origin = req.headers?.origin
-  if (origin) {
-    try { if (new URL(origin).host.toLowerCase() !== host) return 403 } catch { return 403 }
-  }
-  return undefined
-}
-
-function rejected(connection, req, res) {
-  const status = typeof connection?.requestRejection === 'function' ? connection.requestRejection(req) : fallbackRejection(req)
-  if (status === undefined || status === null) return false
-  res.statusCode = status
-  res.end()
-  return true
-}
-
-// Read-only routes over the single global store. Browser auth, Host/Origin fencing and
-// login cookies are enforced by connection.requestRejection before touching disk.
 export function registerStoreRoutes(webCtx) {
-  const connection = Reflect.get(webCtx, 'connection')
   const handler = kind => async (req, res) => {
-    if (rejected(connection, req, res)) return
     if (req.method !== 'GET') {
       res.setHeader('allow', 'GET')
       return sendJson(res, 405, { ok: false, message: '仅支持 GET 请求' })
@@ -65,7 +41,7 @@ export function registerStoreRoutes(webCtx) {
     }
   }
   for (const [kind, path] of Object.entries(API_PATHS)) {
-    webCtx.effect(() => webCtx.webServer.register({ kind: 'exact', path, handler: handler(kind) }), `dsh-livepage: GET ${path}`)
+    webCtx.effect(() => registerOwnerRoute(webCtx, path, handler(kind)), `dsh-livepage: GET ${path}`)
   }
 }
 
@@ -116,5 +92,5 @@ export async function apply(ctx) {
   } else {
     ctx.skills.register({ name: 'livepage', description: parsed.description, source: 'bundled', path: skillPath, resourceBase, content: parsed.content })
   }
-  ctx.inject(['webServer', 'connection'], webCtx => { registerStoreRoutes(webCtx); const shares=registerShareRoutes(webCtx); registerRecycleRoutes(webCtx,{shares}) })
+  ctx.inject(['webServer', 'connection'], webCtx => { registerStoreRoutes(webCtx); registerWeeklyRoutes(webCtx); const shares=registerShareRoutes(webCtx); registerRecycleRoutes(webCtx,{shares}) })
 }

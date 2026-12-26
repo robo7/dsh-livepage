@@ -7,7 +7,7 @@ const pageHTML=(title,bytes)=>{const a=`<html><title>${title}</title><body><h1>�
  const browser=await chromium.launch({channel:'chrome'})
  try {
  const p=await browser.newPage()
- const source=fs.readFileSync(__dirname+'/./client.js','utf8')
+ const source=fs.readFileSync(__dirname+'/client.js','utf8')
  await p.route('http://localhost/',r=>r.fulfill({contentType:'text/html',body:'<div id="app" style="height:800px"></div>'}))
  await p.goto('http://localhost/')
  await p.evaluate(()=>localStorage.setItem('livepage:v1:'+location.origin+':global',JSON.stringify([{name:'legacy.html',n:1,base:'legacy',local:true,html:'<html><title>旧导入</title></html>',title:'旧导入'},{name:'V6.html',base:'V6.html-1700000000000',title:'旧六',local:true,html:'<html><title>旧六</title></html>'},{name:'V7.html',base:'V7-1700000000001',title:'旧七',local:true,html:'<html><title>旧七</title></html>'}])))

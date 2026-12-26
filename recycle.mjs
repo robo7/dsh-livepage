@@ -1,3 +1,4 @@
+import {registerOwnerRoute,sameOrigin} from './web-auth.mjs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {fileURLToPath} from 'node:url'
@@ -15,11 +16,6 @@ function reply(res,status,body){
   res.setHeader('cache-control','no-store')
   res.setHeader('x-content-type-options','nosniff')
   res.end(JSON.stringify(body))
-}
-function sameOrigin(req){
-  const origin=req.headers?.origin,host=req.headers?.host
-  if(typeof origin!=='string'||typeof host!=='string'||req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')return false
-  try{const u=new URL(origin);return ['http:','https:'].includes(u.protocol)&&u.host.toLowerCase()===host.toLowerCase()&&u.origin===origin}catch{return false}
 }
 async function json(req){
   const max=2048,length=Number(req.headers['content-length'])
@@ -44,12 +40,8 @@ async function command(root,args){
   }
 }
 export function registerRecycleRoutes(webCtx,{root=globalDir(),shares}={}){
-  const connection=Reflect.get(webCtx,'connection')
   const handler=kind=>async(req,res)=>{
     try{
-      if(typeof connection?.requestRejection!=='function')return reply(res,503,{ok:false,message:'当前 DSH 不支持安全的回收站接口'})
-      const rejected=connection.requestRejection(req)
-      if(rejected!==undefined&&rejected!==null){res.statusCode=rejected;return res.end()}
       const method=['list','inspect','inspectPurge'].includes(kind)?'GET':'POST'
       if(req.method!==method){res.setHeader('allow',method);return reply(res,405,{ok:false,message:'请求方法错误'})}
       if(kind==='list')return reply(res,200,{ok:true,records:await command(root,['trash'])})
@@ -79,5 +71,5 @@ export function registerRecycleRoutes(webCtx,{root=globalDir(),shares}={}){
       return reply(res,200,{ok:true,...await command(root,['restore',body.id])})
     }catch(e){return reply(res,Number.isInteger(e?.status)?e.status:500,{ok:false,message:e?.status?e.message:'回收站操作失败，请刷新后核对文件状态'})}
   }
-  for(const [kind,path] of Object.entries(RECYCLE_PATHS))webCtx.effect(()=>webCtx.webServer.register({kind:'exact',path,handler:handler(kind)}),'dsh-livepage: recycle '+kind)
+  for(const [kind,path] of Object.entries(RECYCLE_PATHS))webCtx.effect(()=>registerOwnerRoute(webCtx,path,handler(kind)),'dsh-livepage: recycle '+kind)
 }

@@ -15,7 +15,7 @@
 <g transform="translate(46,112)" font-family="-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif">
 <rect x="0" y="-34" width="136" height="24" rx="12" fill="rgba(14,159,118,.2)" stroke="rgba(14,159,118,.45)"/>
 <circle cx="15" cy="-22" r="4" fill="#18c493"/>
-<text x="27" y="-17.5" font-size="12" font-weight="600" fill="#8df0d2">DSH · 全部会话</text>
+<text x="27" y="-17.5" font-size="12" font-weight="600" fill="#8df0d2">DSH · 工作记录</text>
 <text y="38" font-size="46" font-weight="700" letter-spacing="-1" fill="#ffffff">工作统计</text>
 <text y="84" font-size="18.5" fill="#b8c9e6">全部未归档会话的文件编辑统计</text>
 <g transform="translate(0,118)" font-size="12" font-weight="600">
@@ -24,7 +24,7 @@
 <rect x="92" width="76" height="27" rx="13.5" fill="rgba(8,145,178,.24)"/>
 <text x="130" y="18" text-anchor="middle" fill="#7dd3fc">文档产出</text>
 <rect x="176" width="82" height="27" rx="13.5" fill="rgba(217,119,6,.24)"/>
-<text x="217" y="18" text-anchor="middle" fill="#fcd34d">文件 / 会话</text>
+<text x="217" y="18" text-anchor="middle" fill="#fcd34d">工作汇报</text>
 </g>
 </g>
 <g transform="translate(382,46)" filter="url(#cardSh)">

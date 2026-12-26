@@ -21,7 +21,7 @@ async function waitFrameText(p, selector, expected) {
     const p = await browser.newPage()
     await p.route('http://localhost/', r => r.fulfill({ contentType: 'text/html', body: '<div id="app" style="height:800px"></div>' }))
     await p.goto('http://localhost/')
-    const code = fs.readFileSync(__dirname + '/./client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
     await p.addScriptTag({ content: code.slice(code.indexOf('const sampleHTML='), code.lastIndexOf('return {inject:')) })
 
     const checks = await p.evaluate(async () => {
@@ -92,7 +92,7 @@ async function waitFrameText(p, selector, expected) {
       eq('no project select element', !$('#ws'))
       eq('global directory badge omitted from list', !$('#global-dir') && !$('#global-dir-name'))
       eq('list sync tooltip retains rules but omits absolute path', $('#sync-tip').textContent.includes('全局目录') && !$('#sync-tip').textContent.includes('/Users/test/.dsh/livepages'))
-      eq('cards from multiple project names shown together', titles().includes('Alpha周报') && titles().includes('Beta报表') && titles().includes('工作统计') && titles().includes('活页使用指南'))
+      eq('cards from multiple project names shown together', titles().includes('Alpha周报') && titles().includes('Beta报表') && titles().includes('工作统计') && titles().includes('活页灵感中心'))
       eq('create and import enabled without workspace', !$('#create').disabled && !$('#import').disabled)
       eq('import icon points into tray', $('#import svg path').getAttribute('d').startsWith('M12 4v11.5'))
       let capturedPrompt
@@ -105,10 +105,11 @@ async function waitFrameText(p, selector, expected) {
       const cardTime = name => article(name)?.querySelector('.card-created time')?.dateTime
       eq('V1 birth stamp shown as a machine-readable local date', cardTime('Alpha周报') === new Date(firstStamp).toISOString() && /创建时间 \d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(article('Alpha周报').querySelector('.card-created').textContent))
       eq('old hosts do not acquire a fake date', article('Beta报表').querySelector('.card-created').textContent==='创建时间 未记录')
-      eq('bundled sample dates are stable', cardTime('工作统计')==='2026-12-24T03:45:03.637Z' && cardTime('活页使用指南')==='2026-12-24T06:02:19.418Z')
+      eq('bundled sample dates are stable', cardTime('工作统计')==='2026-12-24T03:45:03.637Z' && cardTime('活页灵感中心')==='2026-12-24T06:02:19.418Z')
       $('#view-list').click()
       eq('creation stamp visible in row view', $('#cards').classList.contains('rows') && article('Alpha周报').querySelector('.card-created time').getBoundingClientRect().width>0)
       $('#view-grid').click()
+      eq('grid hides timestamps without reserving space', $$('.card-created').every(el => !el.getClientRects().length))
       firstStamp+=60000
       for (const fn of timers5s) fn()
       await tick(120)
@@ -149,8 +150,9 @@ async function waitFrameText(p, selector, expected) {
       eq('json detail auth prompt mentions global data file', $('#auth-msg').textContent.includes('.data.json') && $('#lib').hidden && !$('#viewer').hidden)
       eq('detail file info still uses the real global directory', $('#file-info-pop').textContent.startsWith('/Users/test/.dsh/livepages/跨项目数据.v1.livepage.html'))
       $('#connect').click()
-      await tick(200)
-      eq('live capsule shows subscribed', $('#live-capsule-text').textContent === '已订阅' || $('#live-capsule-text').textContent.startsWith('已订阅'))
+      const subscribed = () => $('#live-capsule-text').textContent.startsWith('已订阅')
+      for (let i = 0; i < 80 && !subscribed(); i++) await tick(50)
+      eq('live capsule shows subscribed', subscribed())
 
       window.__t = {
         setJson: v => jsonData.set('跨项目数据', v),

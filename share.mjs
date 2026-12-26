@@ -1,3 +1,4 @@
+import {registerOwnerRoute,sameOrigin} from './web-auth.mjs'
 import http from 'node:http'
 import os from 'node:os'
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto'
@@ -199,11 +200,6 @@ function respond(res,status,payload) {
   res.statusCode=status;headers(res,'application/json; charset=utf-8')
   res.end(JSON.stringify(payload))
 }
-function sameOrigin(req) {
-  const origin=req.headers?.origin, host=req.headers?.host
-  if(typeof origin!=='string'||typeof host!=='string'||req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')return false
-  try{const u=new URL(origin);return (u.protocol==='http:'||u.protocol==='https:')&&u.host.toLowerCase()===host.toLowerCase()&&u.origin===origin}catch{return false}
-}
 async function readBody(req) {
   const length=Number(req.headers['content-length'])
   if(Number.isFinite(length)&&length>MAX_BODY_BYTES)throw fail(413,'分享请求过大')
@@ -216,13 +212,8 @@ async function readBody(req) {
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw fail(400,'分享请求无效')}
 }
 export function registerShareRoutes(webCtx,{registry=new ShareRegistry()}={}) {
-  const connection=Reflect.get(webCtx,'connection')
   const handler=kind=>async(req,res)=>{
     try{
-      // Sharing modifies a network listener. Never use the legacy read-only fallback.
-      if(typeof connection?.requestRejection!=='function')return respond(res,503,{ok:false,message:'当前 DSH 不支持安全的分享管理接口'})
-      const rejection=connection.requestRejection(req)
-      if(rejection!==undefined&&rejection!==null){res.statusCode=rejection;return res.end()}
       const method=kind==='list'?'GET':'POST'
       if(req.method!==method){res.setHeader('allow',method);return respond(res,405,{ok:false,message:'请求方法错误'})}
       if(kind==='list')return respond(res,200,{ok:true,shares:registry.list(),networks:registry.networks()})
@@ -235,6 +226,6 @@ export function registerShareRoutes(webCtx,{registry=new ShareRegistry()}={}) {
     }catch(e){return respond(res,Number.isInteger(e?.status)?e.status:500,{ok:false,message:e?.status?e.message:'分享服务操作失败'})}
   }
   webCtx.effect(()=>()=>registry.dispose(),'dsh-livepage: close LAN shares')
-  for(const [kind,path] of Object.entries(SHARE_PATHS))webCtx.effect(()=>webCtx.webServer.register({kind:'exact',path,handler:handler(kind)}),'dsh-livepage: LAN share '+kind)
+  for(const [kind,path] of Object.entries(SHARE_PATHS))webCtx.effect(()=>registerOwnerRoute(webCtx,path,handler(kind)),'dsh-livepage: LAN share '+kind)
   return registry
 }
