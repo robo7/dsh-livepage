@@ -1600,12 +1600,13 @@ button.type-tag svg{opacity:.8}
     try { frame?.contentWindow?.postMessage({ kind: 'livepage-theme', dark: el.hasAttribute('data-night') }, '*') } catch {}
   }
 
+  let ready = false
   function syncTheme() {
     const night = document.documentElement.classList.contains('dark') ||
       (() => { const c = getComputedStyle(el.parentNode || document.body).color.match(/\d+/g); return !!c && +c[0] > 170 })()
     const prev = el.hasAttribute('data-night')
     el.toggleAttribute('data-night', night)
-    if (prev !== night) {
+    if (ready && prev !== night) {
       pushIframeTheme()
       if (!page) render()
     }
@@ -3026,6 +3027,11 @@ button.type-tag svg{opacity:.8}
 
   const weekly=weeklyPanel({
     ctx,$,$$,on,esc,icon,apiUrl,copyText,notify,readStore,writeStore,storage,signal,
+    onOpenWeekly(target) {
+      const sample = local.find(x => x.example && x.html === sampleHTML) || sampleItem()
+      if (!page || !(page.example && page.html === sampleHTML)) openPage(sample)
+      weekly.focus(target)
+    },
     onSavedLivepage(baseName, ver) {
       scanEpoch++; lastKey = ''
       void scan(true)
@@ -3365,6 +3371,7 @@ button.type-tag svg{opacity:.8}
   }
   window.addEventListener('keydown', onKey, { signal })
 
+  ready = true
   render()
   void loadImports()
   void scan()

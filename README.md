@@ -22,7 +22,7 @@ Turn your ideas into tools you can use anytime.</p>
 
 Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share a read-only snapshot over your local network.
 
-LivePage 0.7.0-alpha.9 supports 13 tested DSH Web versions, including 0.3.0-rc.5. Support for 0.4.0-alpha.1 and alpha.2 is experimental. See the [compatibility table](#支持版本). Restart DSH Web after installation.
+LivePage 0.7.0-alpha.10 supports 13 tested DSH Web versions, including 0.3.0-rc.5. Support for 0.4.0-alpha.1 and alpha.2 is experimental. See the [compatibility table](#支持版本). Restart DSH Web after installation.
 
 Try this prompt in a conversation.
 
@@ -34,7 +34,7 @@ Try this prompt in a conversation.
 
 ## 支持版本
 
-**活页 0.7.0-alpha.9** 已在以下 13 个 DSH Web 版本完成安装和主要功能回归。
+**活页 0.7.0-alpha.10** 已在以下 13 个 DSH Web 版本完成安装和主要功能回归。
 
 | DSH Web | 支持情况 |
 | --- | --- |
@@ -49,16 +49,16 @@ Try this prompt in a conversation.
 
 准备好 Node.js 和 pnpm。新版 DSH 要求 Node.js `^24.22.3 || >=26.13.1`。
 
-下载 [GitHub 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.9/dsh-livepage-0.7.0-alpha.9.tgz)，进入下载目录后运行
+下载 [GitHub 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.10/dsh-livepage-0.7.0-alpha.10.tgz)，进入下载目录后运行
 
 ```sh
-dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.9.tgz
+dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.10.tgz
 ```
 
 也可以在 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions) 确认版本后指定安装
 
 ```sh
-dsh plugin --profile web add dsh-livepage@0.7.0-alpha.9
+dsh plugin --profile web add dsh-livepage@0.7.0-alpha.10
 ```
 
 **安装后重启 DSH Web**，打开侧栏的「活页」。可以先到「活页灵感中心」试玩，也可以在任意项目会话中直接发送下面的指令。
@@ -117,7 +117,7 @@ dsh plugin --profile web add dsh-livepage@0.7.0-alpha.9
 
 ### 从会话整理工作汇报
 
-在「工作统计」中打开「工作汇报」，按周或按月整理会话。可以删改预选摘录，核对目标模型后再确认发送，也可以直接在本地编写。周报和月报分别保存草稿，也可以将汇报另存为活页。
+在「工作统计」中打开「工作汇报」，按周或按月选择项目范围后直接点击生成汇报，生成过程中切换标签、返回活页库或切到其他侧栏页面都不会中断，完成后自动保存并可一键查看；也可以手动补充或编辑条目。周报和月报分别保存草稿，也可以将汇报另存为活页。
 
 <details>
 <summary>查看工作月报截图（模拟会话与模型）</summary>

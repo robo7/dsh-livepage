@@ -1,62 +1,158 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100vh" viewBox="0 0 700 390" preserveAspectRatio="xMidYMid slice">
 <defs>
-<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-<circle cx="12" cy="12" r="1" fill="#cddae4"/>
-</pattern>
-<linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0%" stop-color="#067b68"/>
+<linearGradient id="gc-bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#f2fbf8"/>
+<stop offset="50%" stop-color="#e5f3f7"/>
+<stop offset="100%" stop-color="#dfe9f7"/>
+</linearGradient>
+<radialGradient id="gc-glow1" cx="80%" cy="16%" r="50%">
+<stop offset="0%" stop-color="#00bf94" stop-opacity="0.22"/>
+<stop offset="100%" stop-color="#00bf94" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="gc-glow2" cx="18%" cy="88%" r="44%">
+<stop offset="0%" stop-color="#036c9c" stop-opacity="0.14"/>
+<stop offset="100%" stop-color="#036c9c" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="gc-brand" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#068771"/>
 <stop offset="100%" stop-color="#036c9c"/>
 </linearGradient>
-<filter id="sh" x="-15%" y="-15%" width="140%" height="140%">
-<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#132433" flood-opacity="0.1"/>
+<linearGradient id="gc-slide" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#152d52"/>
+<stop offset="100%" stop-color="#25518c"/>
+</linearGradient>
+<filter id="gc-cardSh" x="-16%" y="-14%" width="136%" height="136%">
+<feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f2538" flood-opacity="0.14"/>
+</filter>
+<filter id="gc-backSh" x="-16%" y="-16%" width="136%" height="136%">
+<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0d1e30" flood-opacity="0.2"/>
 </filter>
 </defs>
-<rect width="700" height="390" fill="#f3f7fa"/>
-<rect width="700" height="390" fill="url(#grid)" opacity=".75"/>
-<!-- Left typography -->
-<g transform="translate(56,112)" font-family="-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif">
-<rect x="0" y="-44" width="40" height="40" rx="11" fill="#067b68"/>
-<path d="M11 -29h18M11 -22h18M11 -15h11" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-<text y="42" font-size="44" font-weight="700" letter-spacing="-1" fill="#132433">活页灵感中心</text>
-<text y="84" font-size="18.5" fill="#4f6477">6 类可试玩模板 · 直接带入新会话</text>
-<g transform="translate(0,118)">
-<rect width="94" height="30" rx="15" fill="#e3f5ef" stroke="#b3e1d2"/>
-<text x="47" y="19.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#067b68">报表 · PPT</text>
-<rect x="104" width="98" height="30" rx="15" fill="#e3f4fc" stroke="#a6d5ec"/>
-<text x="153" y="19.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#036c9c">原型 · 代码</text>
-<rect x="212" width="102" height="30" rx="15" fill="#ffffff" stroke="#d3dfe8"/>
-<text x="263" y="19.5" text-anchor="middle" font-size="12.5" fill="#465c70">架构 · 推演</text>
+
+<!-- Background canvas -->
+<rect width="700" height="390" fill="url(#gc-bg)"/>
+<rect width="700" height="390" fill="url(#gc-glow1)"/>
+<rect width="700" height="390" fill="url(#gc-glow2)"/>
+<g opacity=".07" stroke="#0f5d52" stroke-width="1">
+<path d="M0 90h700M0 180h700M0 270h700M140 0v390M280 0v390M420 0v390M560 0v390"/>
+</g>
+
+<!-- Left typography block (aligned with cover.svg rhythm) -->
+<g transform="translate(46,112)" font-family="-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif">
+<!-- Inline brand badge pill -->
+<rect x="0" y="-36" width="142" height="26" rx="13" fill="#ffffff" stroke="#b2dfd1"/>
+<g transform="translate(11,-30.5) scale(0.08)" fill="#00a884">
+<path d="M14 52C37 54 57 62 70 78C58 105 51 143 48 181C44 161 29 144 14 138Z"/>
+<path d="M48 182C66 73 108 25 178 10V108C121 109 76 138 48 182Z"/>
+<path d="M48 182C77 156 112 144 148 142L142 178C110 173 76 172 48 182Z"/>
+</g>
+<text x="32" y="-18.5" font-size="12" font-weight="600" fill="#067b68">/livepage · 模板库</text>
+
+<text y="38" font-size="44" font-weight="700" letter-spacing="-1" fill="#0f2130">活页灵感中心</text>
+<text y="82" font-size="17.5" fill="#465e73">6 类可试玩模板 · 直接带入新会话</text>
+
+<!-- Category pills -->
+<g transform="translate(0,118)" font-size="12" font-weight="600">
+<rect width="94" height="28" rx="14" fill="#ffffff" stroke="#b3dfd2"/>
+<circle cx="15" cy="14" r="3.5" fill="#068771"/>
+<text x="25" y="18.2" fill="#066e5d">报表 · PPT</text>
+
+<rect x="102" width="96" height="28" rx="14" fill="#ffffff" stroke="#b2d8eb"/>
+<circle cx="117" cy="14" r="3.5" fill="#036c9c"/>
+<text x="127" y="18.2" fill="#035e88">原型 · 代码</text>
+
+<rect x="206" width="96" height="28" rx="14" fill="#ffffff" stroke="#cec4ec"/>
+<circle cx="221" cy="14" r="3.5" fill="#6d48b8"/>
+<text x="231" y="18.2" fill="#58379c">架构 · 推演</text>
 </g>
 </g>
-<!-- Right preview stack -->
-<g transform="translate(418,44)" filter="url(#sh)">
-<rect width="234" height="142" rx="16" fill="#ffffff" stroke="#d8e3ec"/>
-<rect x="16" y="16" width="202" height="36" rx="9" fill="url(#accent)"/>
-<text x="28" y="39" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#e2f7f2">/livepage · 6 大场景</text>
-<rect x="16" y="64" width="202" height="62" rx="10" fill="#f5f9fc"/>
-<rect x="30" y="96" width="20" height="20" rx="4" fill="#067b68"/>
-<rect x="60" y="82" width="20" height="34" rx="4" fill="#315bd1"/>
-<rect x="90" y="74" width="20" height="42" rx="4" fill="#036c9c"/>
-<rect x="120" y="88" width="20" height="28" rx="4" fill="#764ab6"/>
-<rect x="150" y="78" width="20" height="38" rx="4" fill="#ae581b"/>
-<rect x="180" y="90" width="20" height="26" rx="4" fill="#364152"/>
-<g transform="translate(0,158)">
-<rect width="234" height="142" rx="16" fill="#ffffff" stroke="#d8e3ec"/>
-<!-- Left wireframe prototype mini -->
-<rect x="16" y="18" width="96" height="106" rx="10" fill="#f1f8fc" stroke="#8bc7e3" stroke-dasharray="4 3"/>
-<rect x="26" y="32" width="52" height="7" rx="3.5" fill="#036c9c"/>
-<rect x="26" y="48" width="76" height="18" rx="5" fill="#ffffff" stroke="#c8e2f0"/>
-<rect x="26" y="74" width="76" height="18" rx="5" fill="#ffffff" stroke="#c8e2f0"/>
-<rect x="26" y="100" width="44" height="12" rx="6" fill="#036c9c"/>
-<circle cx="96" cy="34" r="9" fill="#036c9c"/>
-<text x="96" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">1</text>
-<!-- Right code repo mini -->
-<rect x="122" y="18" width="96" height="106" rx="10" fill="#17222e"/>
-<text x="134" y="42" font-family="ui-monospace,Menlo,monospace" font-size="11.5" font-weight="700" fill="#7dd3fc">&lt;repo/&gt;</text>
-<rect x="134" y="54" width="66" height="6" rx="3" fill="#32465a"/>
-<rect x="134" y="68" width="72" height="16" rx="4" fill="#223b52"/>
-<rect x="134" y="92" width="54" height="6" rx="3" fill="#38cba9"/>
-<rect x="134" y="105" width="42" height="6" rx="3" fill="#32465a"/>
+
+<!-- Right layered livepage showcase -->
+<!-- Back dark code/repo sheet peeking cleanly from top-right -->
+<g transform="translate(442,22) rotate(5.5)" filter="url(#gc-backSh)">
+<rect width="232" height="248" rx="15" fill="#132233" stroke="#294461"/>
+<circle cx="18" cy="18" r="3.5" fill="#f87171"/>
+<circle cx="30" cy="18" r="3.5" fill="#fbbf24"/>
+<circle cx="42" cy="18" r="3.5" fill="#34d399"/>
+<text x="56" y="21.5" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" fill="#7dd3fc">&lt;repo/&gt;</text>
+<rect x="18" y="38" width="118" height="6.5" rx="3.25" fill="#2c4a68"/>
+<rect x="18" y="53" width="184" height="6.5" rx="3.25" fill="#21384f"/>
+<rect x="18" y="68" width="92" height="6.5" rx="3.25" fill="#34d399" opacity=".75"/>
+<rect x="118" y="68" width="70" height="6.5" rx="3.25" fill="#60a5fa" opacity=".6"/>
+<rect x="18" y="88" width="196" height="44" rx="8" fill="#1a2f46"/>
 </g>
+
+<!-- Front crisp template gallery card -->
+<g transform="translate(378,56)" filter="url(#gc-cardSh)">
+<rect width="272" height="288" rx="16" fill="#ffffff" stroke="#d0e2ec"/>
+
+<!-- Mini browser/app header -->
+<rect x="1" y="1" width="270" height="36" rx="15" fill="#f7fbfc"/>
+<rect x="1" y="22" width="270" height="15" fill="#f7fbfc"/>
+<line x1="1" y1="37" x2="271" y2="37" stroke="#e4eef4"/>
+<circle cx="18" cy="19" r="3.5" fill="#cbd8e2"/>
+<circle cx="30" cy="19" r="3.5" fill="#cbd8e2"/>
+<circle cx="42" cy="19" r="3.5" fill="#cbd8e2"/>
+<rect x="58" y="10" width="144" height="18" rx="9" fill="#e9f5f1"/>
+<text x="130" y="22.5" text-anchor="middle" font-family="-apple-system,'PingFang SC',sans-serif" font-size="10.5" font-weight="600" fill="#067b68">6 大交互场景</text>
+<rect x="212" y="10" width="44" height="18" rx="9" fill="url(#gc-brand)"/>
+<text x="234" y="22.5" text-anchor="middle" font-family="-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="600" fill="#ffffff">试玩</text>
+
+<!-- 2x2 template tiles -->
+<!-- Tile 1: Analytics / Report -->
+<g transform="translate(16,49)">
+<rect width="115" height="88" rx="10" fill="#f1fbf8" stroke="#c5e9de"/>
+<rect x="10" y="10" width="38" height="6" rx="3" fill="#068771"/>
+<rect x="54" y="10" width="24" height="6" rx="3" fill="#b7e2d5"/>
+<rect x="12" y="53" width="13" height="23" rx="3" fill="#8adbc4"/>
+<rect x="31" y="41" width="13" height="35" rx="3" fill="#32b895"/>
+<rect x="50" y="33" width="13" height="43" rx="3" fill="#068771"/>
+<rect x="69" y="46" width="13" height="30" rx="3" fill="#036c9c" opacity=".8"/>
+<rect x="88" y="27" width="13" height="49" rx="3" fill="#036c9c"/>
+<path d="M18 45L37 35 56 28 75 38 94 21" fill="none" stroke="#0f2130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+</g>
+
+<!-- Tile 2: Interactive PPT Slide -->
+<g transform="translate(141,49)">
+<rect width="115" height="88" rx="10" fill="url(#gc-slide)"/>
+<rect x="12" y="13" width="32" height="11" rx="5.5" fill="rgba(255,255,255,.2)"/>
+<rect x="18" y="17" width="20" height="3" rx="1.5" fill="#7dd3fc"/>
+<rect x="12" y="33" width="74" height="8" rx="4" fill="#ffffff"/>
+<rect x="12" y="47" width="52" height="5.5" rx="2.75" fill="#9cc4f4"/>
+<rect x="12" y="62" width="42" height="14" rx="5" fill="#00bf94"/>
+<rect x="60" y="62" width="42" height="14" rx="5" fill="rgba(255,255,255,.14)"/>
+<circle cx="95" cy="19" r="6" fill="#fbbf24" opacity=".92"/>
+</g>
+
+<!-- Tile 3: Clickable Prototype -->
+<g transform="translate(16,147)">
+<rect width="115" height="88" rx="10" fill="#f1f8fd" stroke="#bce0f2"/>
+<rect x="10" y="11" width="54" height="6.5" rx="3.25" fill="#036c9c"/>
+<rect x="10" y="24" width="95" height="16" rx="5" fill="#ffffff" stroke="#c8e1f0"/>
+<rect x="18" y="30" width="44" height="4.5" rx="2.25" fill="#89aec4"/>
+<rect x="10" y="46" width="95" height="16" rx="5" fill="#ffffff" stroke="#c8e1f0"/>
+<rect x="18" y="52" width="58" height="4.5" rx="2.25" fill="#89aec4"/>
+<rect x="10" y="68" width="48" height="11.5" rx="5.75" fill="#036c9c"/>
+<circle cx="96" cy="16" r="8" fill="#036c9c"/>
+<text x="96" y="19.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">1</text>
+</g>
+
+<!-- Tile 4: Architecture / Flow -->
+<g transform="translate(141,147)">
+<rect width="115" height="88" rx="10" fill="#f7f4fd" stroke="#d8ccf2"/>
+<path d="M57.5 31V45M30 45H85M30 45V56M85 45V56" fill="none" stroke="#8b6cd4" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="32.5" y="13" width="50" height="18" rx="6" fill="#6d48b8"/>
+<rect x="42.5" y="20" width="30" height="4" rx="2" fill="#e9e2fb"/>
+<rect x="12" y="56" width="36" height="20" rx="6" fill="#ffffff" stroke="#c4b2eb"/>
+<rect x="19" y="64" width="22" height="4" rx="2" fill="#7c5bc6"/>
+<rect x="67" y="56" width="36" height="20" rx="6" fill="#ffffff" stroke="#c4b2eb"/>
+<rect x="74" y="64" width="22" height="4" rx="2" fill="#068771"/>
+</g>
+
+<!-- Bottom action strip -->
+<rect x="16" y="246" width="240" height="28" rx="9" fill="#f0f7fa"/>
+<circle cx="30" cy="260" r="4" fill="#00bf94"/>
+<text x="41" y="264" font-family="ui-monospace,Menlo,monospace" font-size="10.5" fill="#3a5266">/livepage 生成同款交互活页</text>
+<path d="M240 256l4 4-4 4" fill="none" stroke="#067b68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </svg>

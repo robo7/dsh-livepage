@@ -1,4 +1,30 @@
 // Parent-owned UI. Session data and drafts never cross the preview iframe boundary.
+// Keep active/unconsumed generation jobs at module scope so switching tabs,
+// returning to the library, or unmounting the LivePage panel never interrupts them.
+const weeklyJobs = new Map()
+const weeklyListeners = new Set()
+function notifyWeeklyJobs(job) {
+  for (const fn of [...weeklyListeners]) fn(job)
+}
+function readDraftStorage(draftKey) {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey))
+  } catch {
+    return null
+  }
+}
+function writeDraftStorage(draftKey, draft) {
+  try {
+    localStorage.setItem(draftKey, JSON.stringify(draft))
+    return true
+  } catch {
+    return false
+  }
+}
+function stripRefs(list) {
+  return list.map(({ refs, ...v }) => v)
+}
+
 function weeklyPanel({
   ctx,
   $,
@@ -13,17 +39,15 @@ function weeklyPanel({
   writeStore,
   storage,
   signal,
+  onOpenWeekly,
   onSavedLivepage,
 }) {
   const panel = $('#weekly')
   const tabs = $('#weekly-tabs')
   let start,
     monthly = false,
-    active,
     projectList = [],
-    records = [],
     withinLimit,
-    route,
     items = [],
     plan = '',
     brief = false
@@ -31,27 +55,39 @@ function weeklyPanel({
     [d.getFullYear(), ...[d.getMonth() + 1, d.getDate()].map((v) => String(v).padStart(2, '0'))].join('-')
   const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
   const monday = (d) => plus(d, -((d.getDay() + 6) % 7))
-  const unit = () => monthly ? '月' : '周'
-  const current = () => {
+  const unit = (isMonthly = monthly) => (isMonthly ? '月' : '周')
+  const current = (isMonthly = monthly) => {
     const today = new Date()
-    return monthly ? new Date(today.getFullYear(), today.getMonth(), 1) : monday(today)
+    return isMonthly ? new Date(today.getFullYear(), today.getMonth(), 1) : monday(today)
   }
-  const offset = (n) => monthly
-    ? new Date(start.getFullYear(), start.getMonth() + n, 1)
-    : plus(start, 7 * n)
-  const key = () => storage + (monthly ? 'monthly-draft:' : 'weekly-draft:') + iso(start)
+  const offset = (n, d = start, isMonthly = monthly) =>
+    isMonthly ? new Date(d.getFullYear(), d.getMonth() + n, 1) : plus(d, 7 * n)
+  const key = (d = start, isMonthly = monthly) =>
+    storage + (isMonthly ? 'monthly-draft:' : 'weekly-draft:') + iso(d)
   const range = () => iso(start) + ' 至 ' + iso(plus(offset(1), -1))
-  const period = () => monthly ? { period: 'month' } : {}
+  const period = (isMonthly = monthly) => (isMonthly ? { period: 'month' } : {})
   const label = (path) => path?.split(/[\\/]/).filter(Boolean).at(-1) || '未标明项目'
-  const selected = () => records.filter((v) => v.chosen)
-  function clearRead() {
-    active?.abort()
-    active = null
-    records = []
-    route = null
+  const currentJob = () => (start ? weeklyJobs.get(key()) : null)
+  function latestPendingJob() {
+    let running = null,
+      finished = null
+    for (const job of weeklyJobs.values()) {
+      if (job.storage !== storage) continue
+      if (job.state === 'running') {
+        if (!running || job.updatedAt > running.updatedAt) running = job
+      } else if (!job.applied) {
+        if (!finished || job.updatedAt > finished.updatedAt) finished = job
+      }
+    }
+    return running || finished
+  }
+  function syncTabBadge() {
+    const btn = $('#weekly-open')
+    if (!btn) return
+    const pending = latestPendingJob()
+    btn.dataset.badge = !pending ? '' : pending.state === 'running' ? 'running' : pending.state === 'done' ? 'done' : 'error'
   }
   function close() {
-    clearRead()
     panel.dataset.dirty = ''
     panel.replaceChildren()
     projectList = []
@@ -61,6 +97,7 @@ function weeklyPanel({
     monthly = false
     show(false)
     tabs.hidden = true
+    syncTabBadge()
   }
   function show(open) {
     $('#page').hidden = open
@@ -68,11 +105,35 @@ function weeklyPanel({
     for (const id of ['share', 'source-toggle', 'run', 'more-btn']) $('#' + id).hidden = open
     $('#weekly-open').classList.toggle('active', open)
     $('#stats-open').classList.toggle('active', !open)
-    if (open && !start) load(current())
+    if (open && !start) {
+      const pending = latestPendingJob()
+      if (pending) {
+        monthly = pending.monthly
+        load(pending.start)
+      } else {
+        load(current())
+      }
+    } else if (open && start) {
+      const job = currentJob()
+      if (job) {
+        if (job.state === 'running') applyRunningUi(job)
+        else consumeJob(job, false)
+      }
+    }
+    syncTabBadge()
+  }
+  function focus(target) {
+    if (!start && target?.start) {
+      monthly = !!target.monthly
+      load(target.start)
+    }
+    show(true)
+    if (target?.start && (+start !== +target.start || monthly !== !!target.monthly)) {
+      switchPeriod(target.start, !!target.monthly)
+    }
   }
   on('#stats-open', () => show(false))
   on('#weekly-open', () => show(true))
-  signal.addEventListener('abort', clearRead)
   function projects() {
     const workspaces = ctx.workspaces.list.getSnapshot()
     const archived = new Set(workspaces.archivedSessionIds || [])
@@ -86,13 +147,126 @@ function weeklyPanel({
     }
     return [...map.values()]
   }
+  function applyRunningUi(job) {
+    const running = job?.state === 'running'
+    const fields = $('#wk-fields')
+    if (!fields) return
+    fields.disabled = running
+    $('#wk-cancel').hidden = !running
+    if (job?.status) $('#wk-status').textContent = job.status
+    controls()
+  }
+  function consumeJob(job, fromLiveEvent = false) {
+    if (!job || job.applied) return
+    const statusEl = $('#wk-status')
+    const savedEl = $('#wk-saved')
+    if (job.state === 'done') {
+      const prevItems = fromLiveEvent ? items.slice() : job.prevItems || []
+      const week = start
+      const wasMonthly = monthly
+      const jobKey = job.key
+      items = job.items
+      job.applied = true
+      job.notified = true
+      weeklyJobs.delete(job.key)
+      if (job.saved) {
+        panel.dataset.dirty = ''
+        if (savedEl) savedEl.textContent = '已自动保存'
+      } else {
+        changed()
+      }
+      draw()
+      if (statusEl) statusEl.textContent = job.status
+      applyRunningUi(null)
+      syncTabBadge()
+      if (!panel.hidden) {
+        $('#wk-paper').scrollIntoView({ block: 'nearest' })
+        if (fromLiveEvent && prevItems.length) {
+          notify('已重新生成 ' + job.items.length + ' 项汇报', '撤销', () => {
+            if (week !== start || wasMonthly !== monthly) return
+            items = prevItems
+            if (writeDraftStorage(jobKey, { items: stripRefs(items), plan })) {
+              panel.dataset.dirty = ''
+              if (savedEl) savedEl.textContent = '已恢复上一版'
+            } else {
+              changed()
+            }
+            draw()
+          })
+        }
+      }
+      return
+    }
+    if (job.state === 'error' || job.state === 'aborted') {
+      job.applied = true
+      job.notified = true
+      weeklyJobs.delete(job.key)
+      if (statusEl) statusEl.textContent = job.status
+      applyRunningUi(null)
+      syncTabBadge()
+    }
+  }
+  function onJobUpdate(job) {
+    if (signal.aborted || job.storage !== storage) return
+    syncTabBadge()
+    if (start && key() === job.key) {
+      if (job.state === 'running') {
+        applyRunningUi(job)
+        return
+      }
+      if (!panel.hidden) {
+        consumeJob(job, true)
+        return
+      }
+    }
+    if (job.state === 'done' && !job.notified) {
+      job.notified = true
+      notify(
+        '工作' + job.unit + '报已生成' + (job.saved ? '并保存' : '') + '（' + job.items.length + ' 项）',
+        '查看',
+        () => onOpenWeekly?.({ start: job.start, monthly: job.monthly }),
+      )
+    } else if (job.state === 'error' && !job.notified) {
+      job.notified = true
+      notify('工作' + job.unit + '报生成未完成', '查看', () =>
+        onOpenWeekly?.({ start: job.start, monthly: job.monthly }),
+      )
+    }
+  }
+  weeklyListeners.add(onJobUpdate)
+  signal.addEventListener('abort', () => weeklyListeners.delete(onJobUpdate))
+  queueMicrotask(() => {
+    if (signal.aborted) return
+    syncTabBadge()
+    const pending = latestPendingJob()
+    if (!pending) return
+    if (pending.state === 'done' && !pending.notified) {
+      pending.notified = true
+      notify(
+        '工作' + pending.unit + '报已生成' + (pending.saved ? '并保存' : '') + '（' + pending.items.length + ' 项）',
+        '查看',
+        () => onOpenWeekly?.({ start: pending.start, monthly: pending.monthly }),
+      )
+    } else if (pending.state === 'error' && !pending.notified) {
+      pending.notified = true
+      notify('工作' + pending.unit + '报生成未完成', '查看', () =>
+        onOpenWeekly?.({ start: pending.start, monthly: pending.monthly }),
+      )
+    } else if (pending.state === 'running') {
+      notify('正在后台生成工作' + pending.unit + '报…', '查看', () =>
+        onOpenWeekly?.({ start: pending.start, monthly: pending.monthly }),
+      )
+    }
+  })
   function load(d) {
-    clearRead()
     start = d
     const u = unit()
+    const job = currentJob()
     projectList = projects()
     withinLimit = projectList.reduce((n, p) => n + p.ids.length, 0) <= 500
-    for (const project of projectList) project.selected = withinLimit
+    for (const project of projectList) {
+      project.selected = job?.selectedPaths ? job.selectedPaths.has(project.path) : withinLimit
+    }
     const draft = readStore(key(), null)
     items = Array.isArray(draft?.items)
       ? draft.items
@@ -124,30 +298,26 @@ function weeklyPanel({
         </div>
         <div class="wk-grid">
           <section class="wk-source">
-            <div class="wk-bar"><h3>${icon('folder', 19)}汇报素材</h3><span class="grow"></span><button id="wk-add">${icon('add')}手动补充</button></div>
+            <div class="wk-bar">
+              <h3>${icon('folder', 19)}项目范围</h3>
+              <span class="grow"></span>
+              <button id="wk-toggle">${withinLimit ? '清空选择' : '全选项目'}</button>
+            </div>
+            <small id="wk-count"></small>
             <fieldset id="wk-fields">
-              <details ${withinLimit ? '' : 'open'} id="wk-projects"><summary>项目范围 <small id="wk-count"></small></summary>
-                <button id="wk-toggle">${withinLimit ? '清空选择' : '全选项目'}</button>
-                <div class="wk-projects">${
-                  projectList
-                    .map(
-                      (v, i) => `<label title="${esc(v.path)}">
+              <div class="wk-projects">${
+                projectList
+                  .map(
+                    (v, i) => `<label title="${esc(v.path)}">
                 <input type="checkbox" data-project="${i}" ${v.selected ? 'checked' : ''}><i style="--color:${['#4372da', '#178674', '#9861ce', '#b86c32'][i % 4]}">${esc(Array.from(label(v.path))[0])}</i>
                 <span class="clip">${esc(label(v.path))}</span><small>${v.ids.length} 个会话</small></label>`,
-                    )
-                    .join('') || '<p>暂无未归档会话，可手动补充。</p>'
-                }</div>
-              </details>
-              <button class="btn-outline" id="wk-read">整理本${u}会话</button>
-              <div id="wk-picks" class="wk-bar" hidden><small id="wk-selected"></small><span class="grow"></span><button id="wk-reset"></button></div>
-              <div id="wk-material"></div>
-              <div id="wk-submit" hidden>
-                <div id="wk-confirm"></div>
-                <div class="wk-bar"><button class="btn-outline" id="wk-local">直接添加</button><button class="btn-primary" id="wk-send">确认发送并生成</button></div>
-              </div>
+                  )
+                  .join('') || '<p class="wk-none">暂无未归档会话，可在右侧手动补充。</p>'
+              }</div>
+              <button class="btn-primary" id="wk-generate"></button>
             </fieldset>
-            <div class="wk-bar"><p role="status" id="wk-status"></p><button hidden id="wk-cancel" class="btn-outline">取消</button></div>
-            <div class="wk-private">${icon('info', 15)}<span>本地整理所选项目的最终答复，确认前不会发给模型。</span></div>
+            <div class="wk-bar wk-progress"><p role="status" id="wk-status"></p><button hidden id="wk-cancel" class="btn-outline">取消</button></div>
+            <div class="wk-private">${icon('info', 15)}<span>读取所选项目近期答复，由默认模型直接整理。</span></div>
           </section>
           <section class="wk-sheet">
             <div class="wk-mast">
@@ -165,7 +335,12 @@ function weeklyPanel({
               <h2>工作${u}报</h2><span>${iso(start).replaceAll('-', '.')}　—　${iso(plus(offset(1), -1)).replaceAll('-', '.')}</span>
             </div>
             <div class="wk-body">
-              <div class="wk-bar wk-mode"><small id="wk-stats"></small><span class="grow"></span><div class="seg"><button id="wk-formal">正式版</button><button id="wk-brief">简洁版</button></div></div>
+              <div class="wk-bar wk-mode">
+                <small id="wk-stats"></small>
+                <span class="grow"></span>
+                <button id="wk-add">${icon('add')}手动补充</button>
+                <div class="seg"><button id="wk-formal">正式版</button><button id="wk-brief">简洁版</button></div>
+              </div>
               <article id="wk-paper"></article>
               <div id="wk-items" hidden></div>
               <div class="wk-planbox"><h3>${icon('list', 18)}下${u}计划</h3><textarea rows="1" id="wk-plan" aria-label="下${u}计划" placeholder="写下待办，每行一项…"></textarea></div>
@@ -190,13 +365,19 @@ function weeklyPanel({
     on('#wk-next', () => switchPeriod(offset(1)))
     on('#wk-now', () => switchPeriod(current()))
     on('#wk-save', () => {
-      if (writeStore(key(), { items: items.map(({ refs, ...v }) => v), plan })) {
+      if (writeStore(key(), { items: stripRefs(items), plan })) {
         $('#wk-saved').textContent = '草稿已保存'
         panel.dataset.dirty = ''
       }
     })
     on('#wk-delete', () => {
       if (!window.confirm('清除当前汇报的本地草稿和编辑内容？')) return
+      const running = currentJob()
+      if (running) {
+        running.ac.abort()
+        weeklyJobs.delete(running.key)
+        syncTabBadge()
+      }
       if (writeStore(key(), null)) load(start)
     })
     on('#wk-add', () => append([{ project: '', work: '', gain: '', pending: false, refs: [] }], true))
@@ -210,45 +391,29 @@ function weeklyPanel({
       brief = true
       preview()
     })
-    on('#wk-local', () =>
-      append(
-        selected().map((x) => ({ project: x.project, work: x.text, gain: '', pending: false, refs: [x] })),
-      ),
-    )
-    $('#wk-projects').ontoggle = () => {
-      $('#wk-read').hidden = !!records.length && !$('#wk-projects').open
-    }
-    on('#wk-read', () => void read())
-    on('#wk-send', generate)
-    on('#wk-cancel', () => active?.abort())
-    on('#wk-reset', () => {
-      if (selected().length) {
-        for (const x of records) x.chosen = false
-      } else recommend()
-      for (const cb of $$('[data-pick]')) cb.checked = records[+cb.dataset.pick].chosen
-      controls()
-    })
-    function resetScope() {
-      clearRead()
-      $('#wk-material').replaceChildren()
-      $('#wk-status').textContent = ''
-      $('#wk-confirm').replaceChildren()
-      controls()
-    }
+    on('#wk-generate', () => void generate())
+    on('#wk-cancel', () => currentJob()?.ac.abort())
     on('#wk-toggle', () => {
+      if (currentJob()?.state === 'running') return
       const all = !projectList.some((p) => p.selected)
       for (const cb of $$('[data-project]')) cb.checked = projectList[+cb.dataset.project].selected = all
-      resetScope()
+      $('#wk-status').textContent = ''
+      controls()
     })
     for (const cb of $$('[data-project]'))
       cb.onchange = () => {
         projectList[+cb.dataset.project].selected = cb.checked
-        resetScope()
+        $('#wk-status').textContent = ''
+        controls()
       }
     panel.dataset.dirty = ''
     panel.scrollTop = 0
     controls()
     draw()
+    if (job) {
+      if (job.state === 'running') applyRunningUi(job)
+      else consumeJob(job, false)
+    }
   }
   function changed() {
     panel.dataset.dirty = 'yes'
@@ -261,15 +426,15 @@ function weeklyPanel({
   }
   const chosenIds = () => projectList.filter((v) => v.selected).flatMap((v) => v.ids)
   // Take one recent excerpt per project per pass before filling the remaining budget.
-  function recommend() {
+  function recommend(list, isMonthly) {
     const groups = new Map()
-    for (const x of records) {
+    for (const x of list) {
       x.chosen = false
       if (!groups.has(x.path)) groups.set(x.path, [])
       groups.get(x.path).push(x)
     }
     // Spread monthly picks across the month, even for a single busy project.
-    if (monthly) {
+    if (isMonthly) {
       for (const group of groups.values()) {
         const counts = new Map()
         const ranked = group.map((record) => {
@@ -282,7 +447,8 @@ function weeklyPanel({
         groups.set(group[0].path, ranked.map((item) => item.record))
       }
     }
-    let count = 0, remaining = 24000
+    let count = 0,
+      remaining = 24000
     for (let i = 0; groups.size && count < 40; i++) {
       for (const [path, group] of groups) {
         const x = group[i]
@@ -297,124 +463,129 @@ function weeklyPanel({
         if (++count === 40) break
       }
     }
+    return list.filter((x) => x.chosen)
   }
   function controls() {
+    const genBtn = $('#wk-generate')
+    if (!genBtn) return
     const ids = chosenIds()
     const count = projectList.filter((p) => p.selected).length
-    const texts = selected().map((x) => x.text.trim())
-    const n = texts.length
-    const invalid = texts.some((t) => !t) || n > 40 || texts.join('').length > 24000
-    $('#wk-read').disabled = !ids.length || ids.length > 500
-    $('#wk-read').hidden = !!records.length && !$('#wk-projects').open
-    $('#wk-read').textContent = records.length ? '重新整理会话' :
-      '整理' + (+start === +current() ? '本' : '该') + unit() + '会话'
+    const isNow = +start === +current()
+    const running = currentJob()?.state === 'running'
+    genBtn.disabled = !ids.length || ids.length > 500 || running
+    genBtn.textContent = items.length
+      ? '重新生成汇报'
+      : '生成' + (isNow ? '本' : '该') + unit() + '汇报'
     $('#wk-toggle').textContent = count ? '清空选择' : '全选项目'
     $('#wk-toggle').hidden = !projectList.length || (!count && !withinLimit)
-    $('#wk-count').textContent = ids.length > 500 || (!count && !withinLimit)
-      ? '请缩小范围至 500 个会话以内'
-      : (count && count === projectList.length ? '全部 ' : '') + count + ' 个项目 · ' + ids.length + ' 个会话'
-    $('#wk-selected').textContent = '已选 ' + n + ' / ' + records.length + ' 条'
-    $('#wk-reset').textContent = n ? '清空选择' : '自动选取'
-    $('#wk-submit').hidden = $('#wk-picks').hidden = !records.length
-    $('#wk-local').disabled = !n || texts.some((t) => !t)
-    $('#wk-send').hidden = !route
-    $('#wk-send').disabled = !n || invalid
-    $('#wk-confirm').innerHTML = !route ? '' : invalid
-      ? '<p>请选择 1–40 条非空材料，共不超过 24,000 字。</p>'
-      : '<p>将向 DSH 默认模型 <b>' + esc(route.provider) + ' / ' + esc(route.model) +
-        '</b> 发送所选摘录及整理指令，可能产生费用。请移除敏感信息。</p>' +
-        (n ? '<details><summary>查看发送全文（' + texts.join('').length + ' 字）</summary>' +
-          texts.map((v, i) => '<p class="wk-proof">[' + (i + 1) + '] ' + esc(v) + '</p>').join('') + '</details>' : '')
+    $('#wk-toggle').disabled = running
+    $('#wk-count').textContent = !projectList.length
+      ? ''
+      : ids.length > 500 || (!count && !withinLimit)
+        ? '请缩小范围至 500 个会话以内'
+        : (count && count === projectList.length ? '全部 ' : '') +
+          count +
+          ' 个项目 · ' +
+          ids.length +
+          ' 个会话'
   }
-  async function request(kind, payload, success) {
-    const ac = (active = new AbortController())
-    $('#wk-fields').disabled = true
-    $('#wk-cancel').hidden = false
-    $('#wk-status').textContent =
-      kind === 'read' ? '正在本地读取会话…' : '正在生成汇报，取消无法撤回已提交的内容。'
-    try {
-      const response = await fetch(apiUrl('/livepage-api/weekly/' + kind), {
-        method: 'POST',
-        credentials: 'same-origin',
-        cache: 'no-store',
-        signal: ac.signal,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const data = await response.json().catch(() => null)
-      if (ac.signal.aborted || active !== ac) return
-      if (!response.ok || !data?.ok)
-        throw Error(data?.message || '汇报接口未就绪，请检查插件版本并重启 DSH Web。')
-      success(data)
-    } catch (e) {
-      if (active === ac) $('#wk-status').textContent = ac.signal.aborted ? '已取消操作。' : e.message
-    } finally {
-      if (active === ac) {
-        active = null
-        $('#wk-fields').disabled = false
-        $('#wk-cancel').hidden = true
-      }
-    }
+  async function postApi(kind, payload, ac) {
+    const response = await fetch(apiUrl('/livepage-api/weekly/' + kind), {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: ac.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    const data = await response.json().catch(() => null)
+    if (ac.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (!response.ok || !data?.ok)
+      throw Error(data?.message || '汇报接口未就绪，请检查插件版本并重启 DSH Web。')
+    return data
   }
-  async function read() {
-    const current = new Set(projects().flatMap((p) => p.ids))
-    const ids = chosenIds().filter((id) => current.has(id))
+  function generate() {
+    if (currentJob()?.state === 'running') return
+    const liveIds = new Set(projects().flatMap((p) => p.ids))
+    const ids = chosenIds().filter((id) => liveIds.has(id))
     if (!ids.length) {
       $('#wk-status').textContent = '可用会话已变化，请重新打开汇报。'
       return
     }
     const paths = new Map(projectList.flatMap((v) => v.ids.map((id) => [id, v.path])))
-    clearRead()
-    controls()
-    $('#wk-material').replaceChildren()
-    $('#wk-confirm').replaceChildren()
-    await request('read', { ...period(), ids, start: +start, end: +offset(1) }, (data) => {
-      route = data.route
-      records = data.records.map((x) => ({
-        ...x,
-        path: paths.get(x.id),
-        project: label(paths.get(x.id)),
-        original: x.text,
-        chosen: false,
-      }))
-      recommend()
-      $('#wk-projects').open = !records.length
-      $('#wk-material').scrollTop = 0
-      $('#wk-status').textContent =
-        (!records.length ? '该时段没有可用答复，可切换周期或手动补充。' :
-          selected().length < records.length ? (monthly ? '已按项目和周次选取部分答复，可调整。' : '已优先选取各项目较新的答复，可调整。') : '') +
-        (data.failed ? data.failed + ' 个会话读取失败。' : '') +
-        (data.omitted ? '另有 ' + data.omitted + ' 条超出上限，请缩小范围。' : '') +
-        (!route ? '默认模型不可用，可手动整理。' : '')
-      $('#wk-material').innerHTML = records
-        .map(
-          (x, i) => `
-        <div class="wk-entry"><label><input type="checkbox" data-pick="${i}" ${x.chosen ? 'checked' : ''}> <b>${esc(x.project)}</b> · ${esc(new Date(x.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</label>
-        <span class="wk-snippet">${esc(x.text)}</span><details><summary>编辑摘录 · ${esc(x.id.slice(-8))} #${x.seq}</summary><p>${esc(x.original)}</p>
-        <textarea aria-label="摘录 ${i + 1}" rows="3" maxlength="2500" data-edit="${i}">${esc(x.text)}</textarea></details></div>`,
+    const jobStart = start
+    const jobEnd = offset(1)
+    const jobMonthly = monthly
+    const jobPeriod = period(jobMonthly)
+    const jobKey = key(jobStart, jobMonthly)
+    const job = {
+      key: jobKey,
+      storage,
+      start: jobStart,
+      monthly: jobMonthly,
+      unit: unit(jobMonthly),
+      selectedPaths: new Set(projectList.filter((p) => p.selected).map((p) => p.path)),
+      ac: new AbortController(),
+      state: 'running',
+      status: '正在读取所选项目会话…',
+      items: null,
+      prevItems: items.slice(),
+      initialPlan: plan,
+      saved: false,
+      applied: false,
+      notified: false,
+      updatedAt: Date.now(),
+    }
+    weeklyJobs.set(jobKey, job)
+    notifyWeeklyJobs(job)
+    ;(async () => {
+      try {
+        const readData = await postApi('read', { ...jobPeriod, ids, start: +jobStart, end: +jobEnd }, job.ac)
+        if (weeklyJobs.get(jobKey) !== job) return
+        const records = readData.records.map((x) => ({
+          ...x,
+          path: paths.get(x.id),
+          project: label(paths.get(x.id)),
+          original: x.text,
+          chosen: false,
+        }))
+        const chosen = recommend(records, jobMonthly)
+        const notes = []
+        if (chosen.length < records.length)
+          notes.push('已选取 ' + chosen.length + ' / ' + records.length + ' 条近期答复')
+        if (readData.failed) notes.push(readData.failed + ' 个会话读取失败')
+        if (readData.omitted) notes.push('另有 ' + readData.omitted + ' 条超出上限')
+        if (!chosen.length) {
+          job.state = 'error'
+          job.status =
+            '该时段没有可用答复，可切换周期或手动补充。' +
+            (readData.failed ? ' ' + readData.failed + ' 个会话读取失败。' : '')
+          job.updatedAt = Date.now()
+          notifyWeeklyJobs(job)
+          return
+        }
+        if (!readData.route) {
+          job.state = 'error'
+          job.status = '默认模型不可用，请检查模型配置或手动补充。'
+          job.updatedAt = Date.now()
+          notifyWeeklyJobs(job)
+          return
+        }
+        job.status = '正在由 ' + readData.route.provider + ' / ' + readData.route.model + ' 生成汇报…'
+        job.updatedAt = Date.now()
+        notifyWeeklyJobs(job)
+        const genData = await postApi(
+          'generate',
+          {
+            ...jobPeriod,
+            route: readData.route,
+            records: chosen.map((x) => x.text.trim().slice(0, 2500)),
+            confirmed: true,
+          },
+          job.ac,
         )
-        .join('')
-      for (const cb of $$('[data-pick]'))
-        cb.onchange = () => {
-          records[+cb.dataset.pick].chosen = cb.checked
-          controls()
-        }
-      for (const input of $$('[data-edit]'))
-        input.oninput = () => {
-          records[+input.dataset.edit].text = input.value
-          input.closest('.wk-entry').querySelector('.wk-snippet').textContent = input.value
-          controls()
-        }
-      controls()
-    })
-  }
-  function generate() {
-    const chosen = selected().map((x) => ({ ...x }))
-    const texts = chosen.map((x) => x.text.trim())
-    if (!route || !texts.length || $('#wk-send').disabled || active) return
-    request('generate', { ...period(), route, records: texts, confirmed: true }, (data) => {
-      append(
-        data.items.map((v) => {
+        if (weeklyJobs.get(jobKey) !== job) return
+        const generated = genData.items.map((v) => {
           const refs = v.sources.map((n) => chosen[n - 1])
           return {
             project: [...new Set(refs.map((x) => x.project))].join('、'),
@@ -423,13 +594,35 @@ function weeklyPanel({
             pending: v.pending,
             refs,
           }
-        }),
-      )
-      $('#wk-status').textContent = '已追加 ' + data.items.length + ' 项。请对照依据核实进展和收获。'
-      for (const x of records) x.chosen = false
-      for (const cb of $$('[data-pick]')) cb.checked = false
-      controls()
-    })
+        })
+        const storedDraft = readDraftStorage(jobKey)
+        const latestPlan =
+          !signal.aborted && start && key() === jobKey
+            ? plan
+            : typeof storedDraft?.plan === 'string'
+              ? storedDraft.plan
+              : job.initialPlan || ''
+        const persisted = writeDraftStorage(jobKey, { items: stripRefs(generated), plan: latestPlan })
+        job.state = 'done'
+        job.items = generated
+        job.saved = persisted
+        job.status =
+          '已生成 ' +
+          generated.length +
+          ' 项' +
+          (persisted ? '并自动保存' : '（浏览器存储不足，未能自动保存）') +
+          '，请对照依据核实。' +
+          (notes.length ? '（' + notes.join('，') + '）' : '')
+        job.updatedAt = Date.now()
+        notifyWeeklyJobs(job)
+      } catch (e) {
+        if (weeklyJobs.get(jobKey) !== job) return
+        job.state = job.ac.signal.aborted ? 'aborted' : 'error'
+        job.status = job.ac.signal.aborted ? '已取消操作。' : e.message
+        job.updatedAt = Date.now()
+        notifyWeeklyJobs(job)
+      }
+    })()
   }
   let editing = -1
   let reportText = ''
@@ -455,11 +648,12 @@ function weeklyPanel({
     on('#wk-done', draw)
     box.querySelector('[data-remove]').onclick = () => {
       const removed = items.splice(i, 1)[0],
-        week = start
+        week = start,
+        wasMonthly = monthly
       changed()
       draw()
       notify('已移除工作记录', '撤销', () => {
-        if (week !== start) return
+        if (week !== start || wasMonthly !== monthly) return
         items.splice(i, 0, removed)
         changed()
         draw()
@@ -486,7 +680,7 @@ function weeklyPanel({
     preview()
   }
   function preview(typing = false) {
-    $('#wk-send').textContent = items.length ? '确认发送并追加' : '确认发送并生成'
+    if (!typing) controls()
     $('#wk-brief').classList.toggle('active', brief)
     $('#wk-formal').classList.toggle('active', !brief)
     const lines = ['工作' + unit() + '报　' + range()]
@@ -624,7 +818,7 @@ function weeklyPanel({
     )
   }
   async function saveAsLivepage() {
-    const baseName = (monthly ? '工作月报_' + iso(start).slice(0, 7) : '工作周报_' + iso(start))
+    const baseName = monthly ? '工作月报_' + iso(start).slice(0, 7) : '工作周报_' + iso(start)
     if (
       !window.confirm(
         '将当前成稿另存为全局活页「' +
@@ -663,6 +857,7 @@ function weeklyPanel({
   }
   return {
     close,
+    focus,
     open(enabled) {
       close()
       tabs.hidden = !enabled
