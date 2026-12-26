@@ -7,9 +7,9 @@ import {randomUUID} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {createRequire} from 'node:module'
-import {registerRecycleRoutes,RECYCLE_PATHS} from './recycle.mjs'
-import {registerStoreRoutes} from './index.js'
-const {chromium}=createRequire(import.meta.url)('./playwright-loader.cjs').loadPlaywright()
+import {registerRecycleRoutes,RECYCLE_PATHS} from '../../server/recycle.mjs'
+import {registerStoreRoutes} from '../../index.js'
+const {chromium}=createRequire(import.meta.url)('../helpers/playwright-loader.cjs').loadPlaywright()
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'lp-purge-test-')),bin=path.join(root,'.trash'),old=process.env.LIVEPAGE_DIR
 process.env.LIVEPAGE_DIR=root;fs.mkdirSync(bin)
 const base='合成彻底删除',f1=base+'.v1.livepage.html',f2=base+'.v2.livepage.html',html=x=>`<html><title>${base}</title><body>${x}</body></html>`
@@ -36,7 +36,7 @@ try{
  assert.equal((await req('inspectPurge',{query:'?id=../'})).status,400)
  assert.equal((await purge('../',revision)).status,400)
  assert.equal((await req('purge',{method:'POST',body:{id:a.id,revision,path:'../'}})).status,400)
- const cli=fileURLToPath(new URL('./manage.mjs',import.meta.url));assert.notEqual(spawnSync(process.execPath,[cli,'purge',a.id,revision],{env:process.env}).status,0)
+ const cli=fileURLToPath(new URL('../../skill/manage.mjs',import.meta.url));assert.notEqual(spawnSync(process.execPath,[cli,'purge',a.id,revision],{env:process.env}).status,0)
  assert(fs.existsSync(a.dir))
  // A stale confirmation cannot delete a later version or a substituted file.
  fs.writeFileSync(path.join(a.dir,f2),html('更新后的待确认文件'));assert.equal((await purge(a.id,revision)).status,409);assert(fs.existsSync(path.join(a.dir,f1)))
@@ -55,7 +55,7 @@ try{
  assert.equal(results.filter(r=>r.status===200).length,1);assert(!fs.existsSync(race.dir));assert.equal(fs.existsSync(path.join(root,racedName)),results[1].status===200)
  console.log('OK purge authorization, CSRF, exact ID, confirmation revision, stale/active lock, symlink/unknown-file refusal, restore race')
  browser=await chromium.launch({channel:'chrome'});const p=await browser.newPage({viewport:{width:1280,height:900}});await p.goto(origin)
- const code=fs.readFileSync(new URL('./client.js',import.meta.url),'utf8');await p.addScriptTag({content:code.slice(code.indexOf('const sampleHTML='),code.lastIndexOf('return {inject:'))})
+ const code=fs.readFileSync(new URL('../../client.js',import.meta.url),'utf8');await p.addScriptTag({content:code.slice(code.indexOf('const sampleHTML='),code.lastIndexOf('return {inject:'))})
  await p.evaluate(()=>{const list=v=>({getSnapshot:()=>v,subscribe:()=>()=>{}});window.newChat=()=>{throw Error('purge must not use LLM')};mount(document.querySelector('#app'),{sessions:{list:list({byId:{}})},workspaces:{list:list({items:[],archivedSessionIds:[]})}})})
  await p.locator('.card-title',{hasText:base}).waitFor();await p.locator('#trash').click()
  const row=id=>p.locator('[data-trash-id="'+id+'"]');await row(a.id).waitFor();await row(b.id).waitFor();assert((await row(a.id).innerText()).includes(a.id.slice(0,8)));assert((await row(b.id).innerText()).includes(b.id.slice(0,8)))

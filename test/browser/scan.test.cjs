@@ -1,5 +1,5 @@
 // Browser regression: global list scanning, auto-refresh, JSON subscription and workspace independence.
-const { loadPlaywright } = require('./playwright-loader.cjs')
+const { loadPlaywright } = require('../helpers/playwright-loader.cjs')
 const fs = require('node:fs'), assert = require('node:assert/strict')
 const { chromium } = loadPlaywright()
 
@@ -21,7 +21,7 @@ async function waitFrameText(p, selector, expected) {
     const p = await browser.newPage()
     await p.route('http://localhost/', r => r.fulfill({ contentType: 'text/html', body: '<div id="app" style="height:800px"></div>' }))
     await p.goto('http://localhost/')
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/../../client.js', 'utf8')
     await p.addScriptTag({ content: code.slice(code.indexOf('const sampleHTML='), code.lastIndexOf('return {inject:')) })
 
     const checks = await p.evaluate(async () => {

@@ -10,7 +10,6 @@ function candidates() {
     for (const d of fs.readdirSync(npx)) list.push(path.join(npx, d, 'node_modules', 'playwright-core'))
   } catch {}
   list.push(
-    path.join(os.homedir(), '.cache', 'codex-runtimes', 'codex-primary-runtime', 'dependencies', 'node', 'node_modules', 'playwright-core'),
     path.join(os.homedir(), '.dsh', 'profiles', 'web', 'node_modules', 'playwright-core'),
   )
   return list

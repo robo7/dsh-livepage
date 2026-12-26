@@ -1,6 +1,6 @@
 // All plugin endpoints must enforce the same owner boundary, including GETs.
 import assert from 'node:assert/strict'
-import { apply } from './index.js'
+import { apply } from '../../index.js'
 
 const owner = { principal: { kind: 'owner' }, signal: new AbortController().signal }
 async function routesFor(connection) {

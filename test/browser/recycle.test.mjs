@@ -4,9 +4,9 @@ import os from 'node:os'
 import path from 'node:path'
 import http from 'node:http'
 import {createRequire} from 'node:module'
-import {registerRecycleRoutes,RECYCLE_PATHS} from './recycle.mjs'
-import {registerStoreRoutes} from './index.js'
-const {chromium}=createRequire(import.meta.url)('./playwright-loader.cjs').loadPlaywright()
+import {registerRecycleRoutes,RECYCLE_PATHS} from '../../server/recycle.mjs'
+import {registerStoreRoutes} from '../../index.js'
+const {chromium}=createRequire(import.meta.url)('../helpers/playwright-loader.cjs').loadPlaywright()
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'lp-recycle-test-')),old=process.env.LIVEPAGE_DIR
 process.env.LIVEPAGE_DIR=root
 const base='合成回收',name1=base+'.v1.livepage.html',name2=base+'.v2.livepage.html',v1='<html><title>合成回收</title><body>旧版本</body></html>',v2='<html><title>合成回收</title><body>最新版本</body></html>'
@@ -35,7 +35,7 @@ try{
  sharing=true;assert.equal((await req('recycle',{method:'POST',body:{base,revision:rev.revision}})).status,409);assert.equal(fileList().length,2);sharing=false
  console.log('OK recycle auth/CSRF, path restrictions, stale revision refusal, share guard')
  browser=await chromium.launch({channel:'chrome'});const p=await browser.newPage({viewport:{width:1280,height:900}});await p.goto(origin)
- const code=fs.readFileSync(new URL('./client.js',import.meta.url),'utf8');await p.addScriptTag({content:code.slice(code.indexOf('const sampleHTML='),code.lastIndexOf('return {inject:'))})
+ const code=fs.readFileSync(new URL('../../client.js',import.meta.url),'utf8');await p.addScriptTag({content:code.slice(code.indexOf('const sampleHTML='),code.lastIndexOf('return {inject:'))})
  await p.evaluate(()=>{const list=v=>({getSnapshot:()=>v,subscribe:()=>()=>{}});window.newChat=()=>{throw Error('recycle must not start an LLM session')};mount(document.querySelector('#app'),{sessions:{list:list({byId:{}})},workspaces:{list:list({items:[],archivedSessionIds:[]})}})})
  const card=p.locator('.card-title',{hasText:base});await card.waitFor();await card.click();await p.locator('#more-btn').click();await p.locator('#menu-remove').click();await p.locator('#trash-confirm').waitFor()
  assert((await p.locator('#catbox').innerText()).includes('全部 2 个版本'));assert.equal(fileList().length,2);await p.locator('#trash-cancel').click();assert.equal(fileList().length,2)

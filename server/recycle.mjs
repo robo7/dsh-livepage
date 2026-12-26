@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {globalDir,NAME_RE} from './store.mjs'
 
 const exec=promisify(execFile)
-const manage=fileURLToPath(new URL('./manage.mjs',import.meta.url))
+const manage=fileURLToPath(new URL('../skill/manage.mjs',import.meta.url))
 const ID_RE=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 const REV_RE=/^[0-9a-f]{24}$/
 const fail=(status,message)=>Object.assign(new Error(message),{status})

@@ -78,7 +78,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 - 所有插件管理接口统一鉴权。旧版由 `connection.requestRejection` 检查登录状态与请求来源。新版注册 `auth: required` 路由，仅接受 WebServer 传入且仍有效的 owner 身份。缺少鉴权能力时拒绝请求。不支持跨域访问，只读接口收到非 GET 请求时返回 405。
 - iframe 沙箱和 CSP 保持原有限制；但允许脚本执行的 iframe 能主动导航自身地址，并在 URL 中携带收到的数据。因此不得自动信任任意来源的 HTML。自建页的授权只针对已确认的具体 HTML 内容和数据源，浏览器内仅存储授权指纹，不保存数据快照。
 - 文件名和作品名严格匹配白名单正则（不含 `.`、`/`、空格），拒绝路径穿越；读取时用 `lstat` 校验为普通文件并拒绝符号链接。
-- `manage.mjs` 对正式 HTML 版本采用锁目录串行化 + 临时 `.part` 文件 `link` 原子安装；草稿 `.tmp` 从调用方会话当前工作目录读取（允许相对或绝对路径，拒绝符号链接），不会留在项目 `livepages/` 下。陈旧超过 60 秒的空锁目录会自动回收。
+- `skill/manage.mjs` 对正式 HTML 版本采用锁目录串行化 + 临时 `.part` 文件 `link` 原子安装；草稿 `.tmp` 从调用方会话当前工作目录读取（允许相对或绝对路径，拒绝符号链接），不会留在项目 `livepages/` 下。陈旧超过 60 秒的空锁目录会自动回收。
 
 ## 统计口径与限制
 
@@ -98,7 +98,7 @@ npm run test:browser
 npm pack
 ```
 
-浏览器测试通过 `playwright-loader.cjs` 查找 `playwright-core`（也可用环境变量 `PLAYWRIGHT_CORE` 指定）并启动本机 Chrome。
+浏览器测试通过 `test/helpers/playwright-loader.cjs` 查找 `playwright-core`（也可用环境变量 `PLAYWRIGHT_CORE` 指定）并启动本机 Chrome。
 
 ## 卸载
 

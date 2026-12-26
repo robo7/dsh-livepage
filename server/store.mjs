@@ -4,7 +4,7 @@ import path from 'node:path'
 
 export const NAME_RE = /^[-_\p{L}\d]{1,80}$/u
 export const FILE_RE = /^([-_\p{L}\d]{1,80})\.v([1-9]\d{0,6})\.livepage\.html$/u
-export const MAX_HTML_BYTES = JSON.parse(fs.readFileSync(new URL('./limits.json',import.meta.url),'utf8')).htmlBytes
+export const MAX_HTML_BYTES = JSON.parse(fs.readFileSync(new URL('../config/limits.json',import.meta.url),'utf8')).htmlBytes
 export const MAX_JSON_BYTES = 262_144
 
 function expandHome(value) {

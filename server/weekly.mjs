@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { registerOwnerRoute, sameOrigin } from './web-auth.mjs'
 import { NAME_RE, MAX_HTML_BYTES, listEntries } from './store.mjs'
 
-const managePath = fileURLToPath(new URL('./manage.mjs', import.meta.url))
+const managePath = fileURLToPath(new URL('../skill/manage.mjs', import.meta.url))
 
 const bad = (status, message) => Object.assign(new Error(message), { status, public: true })
 const modelSchema = z.object({ provider: z.string().min(1), model: z.string().min(1) }).strict()

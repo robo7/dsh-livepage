@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {createHash} from 'node:crypto'
-import {globalDir,ensureStoreDir,readRegularFile,MAX_HTML_BYTES} from './store.mjs'
+import {globalDir,ensureStoreDir,readRegularFile,MAX_HTML_BYTES} from '../server/store.mjs'
 const [action,name,arg,extra,...rest]=process.argv.slice(2)
 const dir=globalDir(),bin=path.join(dir,'.trash'),lock=path.join(dir,'.livepage.lock')
 const fail=s=>{throw Error(s)}

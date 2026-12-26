@@ -132,6 +132,22 @@ dsh plugin --profile web add dsh-livepage@0.7.0-alpha.9
 - **保留历史**　改版会生成新版本。移至回收站后，恢复时会带回全部历史版本。
 - **分享当前画面**　调整筛选条件后点「分享」，可设置密码，生成局域网只读快照。内容不会随原页更新。停止分享能关闭链接，无法收回已保存的副本。
 
+## 目录结构
+
+```text
+├── index.js           # 插件入口：注册会话投影、内置技能与宿主路由
+├── config/            # 运行时限额与分享安全白名单（limits.json、share-view-schema.json）
+├── server/            # 宿主服务端模块（store、changes、web-auth、recycle、share、share-view、weekly）
+├── skill/             # 内置 /livepage 会话技能说明与管理 CLI（SKILL.md、manage.mjs）
+├── locale/            # 多语言元数据（zh.json、en.json）
+├── src/               # 客户端源码（经 scripts/build.cjs 构建生成 client.js，不提交构建产物）
+│   ├── client/        # 侧栏主视图、工作汇报与快照捕获脚本
+│   └── templates/     # 内嵌示例活页源码与封面 SVG
+├── scripts/           # 客户端构建脚本（build.cjs）
+├── docs/              # 使用手册、兼容性说明与演示截图
+└── test/              # 自动化测试（unit/、browser/、helpers/）
+```
+
 更多说明见[使用手册](docs/guide.md)，包括存储位置、动态数据订阅、统计口径、开发测试与卸载。
 
 ---

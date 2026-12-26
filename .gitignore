@@ -1,4 +1,14 @@
-node_modules/
-*.tgz
+# OS & Editor
 .DS_Store
+
+# Environment & Logs
 .env*
+*.log
+*.tmp
+
+# Dependencies
+node_modules/
+
+# Build & Release Artifacts
+client.js
+*.tgz

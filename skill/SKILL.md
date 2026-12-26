@@ -11,7 +11,7 @@ description: 活页 · 在任意项目会话中创建、修改、回收、恢复
 - 若环境显式设置了 `LIVEPAGE_DIR`，则以该目录为准（优先级最高）。
 - **不要把正式活页写进当前项目的 `./livepages/`。** 正式文件与回收站只由管理脚本写入和维护。
 
-把下文命令中的 `LP` 换成本技能 `resourceBase` 目录下 `manage.mjs` 的绝对路径（如 `/path/to/dsh-livepage/manage.mjs`）。脚本自动解析全局目录，跨平台使用 Node 执行，不依赖当前工作目录。
+把下文命令中的 `LP` 换成本技能 `resourceBase` 目录下 `manage.mjs` 的绝对路径（如 `/path/to/dsh-livepage/skill/manage.mjs`）。脚本自动解析全局目录，跨平台使用 Node 执行，不依赖当前工作目录。
 
 ## 作品命名与 HTML 要求
 

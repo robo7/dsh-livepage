@@ -1,4 +1,4 @@
-const { chromium } = require('./playwright-loader.cjs').loadPlaywright()
+const { chromium } = require('../helpers/playwright-loader.cjs').loadPlaywright()
 const assert = require('node:assert/strict'),
   fs = require('node:fs')
 ;(async () => {
@@ -8,7 +8,7 @@ const assert = require('node:assert/strict'),
     p.setDefaultTimeout(4500)
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/../../client.js', 'utf8')
     await p.route('http://localhost/', (r) =>
       r.fulfill({ contentType: 'text/html', body: '<div id="app" style="height:870px"></div>' }),
     )

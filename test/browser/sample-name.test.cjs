@@ -1,12 +1,12 @@
 // Browser regression: sample identity, global scope storage and legacy localStorage migration.
-const { loadPlaywright } = require('./playwright-loader.cjs')
+const { loadPlaywright } = require('../helpers/playwright-loader.cjs')
 const fs = require('node:fs'), assert = require('node:assert/strict')
 const { chromium } = loadPlaywright()
 
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/../../client.js', 'utf8')
     for (const mode of ['fresh', 'global-existing', 'legacy-migration', 'hidden', 'legacy-hidden', 'old-default', 'existing-example', 'docs-in-use', 'manual-docs', 'deleted-after-upgrade']) {
       const p = await browser.newPage({ viewport: { width: 1280, height: 860 } })
       try {

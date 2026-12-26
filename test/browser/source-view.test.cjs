@@ -1,7 +1,7 @@
 // Browser regression: viewing and copying HTML source across versions, samples, imports, large files, fallback copy, and viewer interactions.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const { loadPlaywright } = require('./playwright-loader.cjs')
+const { loadPlaywright } = require('../helpers/playwright-loader.cjs')
 const { chromium } = loadPlaywright()
 
 ;(async () => {
@@ -11,7 +11,7 @@ const { chromium } = loadPlaywright()
     p.setDefaultTimeout(8000)
     await p.route('http://localhost/', r => r.fulfill({ contentType: 'text/html', body: '<div id="app" style="height:800px"></div>' }))
     await p.goto('http://localhost/')
-    const code = fs.readFileSync(__dirname + '/client.js', 'utf8')
+    const code = fs.readFileSync(__dirname + '/../../client.js', 'utf8')
     await p.addScriptTag({ content: code.slice(code.indexOf('const sampleHTML='), code.lastIndexOf('return {inject:')) })
 
     const v1Html = [

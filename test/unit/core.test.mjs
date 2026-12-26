@@ -4,14 +4,14 @@ import path from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
-import {globalDir,listEntries,readHtml,readData,MAX_HTML_BYTES} from './store.mjs'
-import {changes,measure} from './changes.js'
-import {apply,parseSkillFile,registerStoreRoutes,API_PATHS} from './index.js'
+import {globalDir,listEntries,readHtml,readData,MAX_HTML_BYTES} from '../../server/store.mjs'
+import {changes,measure} from '../../server/changes.js'
+import {apply,parseSkillFile,registerStoreRoutes,API_PATHS} from '../../index.js'
 
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'lp-global-'))
 const wsA=path.join(root,'projectA'),wsB=path.join(root,'projectB'),storeDir=path.join(root,'shared-livepages'),dshHome=path.join(root,'custom-dsh-home')
 fs.mkdirSync(wsA);fs.mkdirSync(wsB)
-const cli=fileURLToPath(new URL('./manage.mjs',import.meta.url))
+const cli=fileURLToPath(new URL('../../skill/manage.mjs',import.meta.url))
 
 function envFor(mode='dir'){
  const env={...process.env}
@@ -85,7 +85,7 @@ assert.equal(firstCreated(),birth,'mtime is never the creation date')
 
 
 // Bundled sample works with create/update from any cwd.
-const sampleHtml=fs.readFileSync(new URL('./sample/工作统计.v1.livepage.html',import.meta.url))
+const sampleHtml=fs.readFileSync(new URL('../../src/templates/工作统计.v1.livepage.html',import.meta.url))
 fs.writeFileSync(draftA,sampleHtml)
 assert.equal(cmd(wsA,'create','工作统计','测试.tmp').version,1)
 assert.equal(cmd(wsB,'update','工作统计',draftA,'1').version,2)

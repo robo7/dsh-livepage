@@ -1,11 +1,11 @@
-import {registerOwnerRoute} from './web-auth.mjs'
-import {registerWeeklyRoutes} from './weekly.mjs'
-import {changes} from './changes.js'
+import {registerOwnerRoute} from './server/web-auth.mjs'
+import {registerWeeklyRoutes} from './server/weekly.mjs'
+import {changes} from './server/changes.js'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {globalDir,listEntries,readHtml,readData} from './store.mjs'
-import {registerShareRoutes} from './share.mjs'
-import {registerRecycleRoutes} from './recycle.mjs'
+import {globalDir,listEntries,readHtml,readData} from './server/store.mjs'
+import {registerShareRoutes} from './server/share.mjs'
+import {registerRecycleRoutes} from './server/recycle.mjs'
 
 export const name = 'livepage'
 export const inject = ['skills', 'sessionProjections']
@@ -64,8 +64,8 @@ export function parseSkillFile(raw) {
 
 export async function apply(ctx) {
   await ctx.sessionProjections.register(changes)
-  const skillPath = fileURLToPath(new URL('./SKILL.md', import.meta.url))
-  const resourceBase = { kind: 'directory', path: fileURLToPath(new URL('.', import.meta.url)) }
+  const skillPath = fileURLToPath(new URL('./skill/SKILL.md', import.meta.url))
+  const resourceBase = { kind: 'directory', path: fileURLToPath(new URL('./skill/', import.meta.url)) }
   const parsed = parseSkillFile(readFileSync(skillPath, 'utf8'))
   if (typeof ctx.skills.registerProvider === 'function') {
     const providerName = 'dsh-livepage'

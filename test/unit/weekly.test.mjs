@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { Readable } from 'node:stream'
-import { registerWeeklyRoutes } from './weekly.mjs'
+import { registerWeeklyRoutes } from '../../server/weekly.mjs'
 const routes = new Map(),
   read = [],
   calls = []

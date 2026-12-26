@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
-const {tags,styles}=JSON.parse(readFileSync(new URL('./share-view-schema.json',import.meta.url),'utf8'))
-const limits=JSON.parse(readFileSync(new URL('./limits.json',import.meta.url),'utf8'))
+const {tags,styles}=JSON.parse(readFileSync(new URL('../config/share-view-schema.json',import.meta.url),'utf8'))
+const limits=JSON.parse(readFileSync(new URL('../config/limits.json',import.meta.url),'utf8'))
 const allowedTags=new Set(tags),allowedStyles=new Set(styles)
 const voidTags=new Set(['br','hr','img','input'])
 const text=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')

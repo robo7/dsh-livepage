@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import fs from 'node:fs'
 import {createRequire} from 'node:module'
-import {ShareRegistry,SHARE_PATHS,registerShareRoutes,lanInterfaces,privateIP,sameSubnet} from './share.mjs'
-const {chromium}=createRequire(import.meta.url)('./playwright-loader.cjs').loadPlaywright()
+import {ShareRegistry,SHARE_PATHS,registerShareRoutes,lanInterfaces,privateIP,sameSubnet} from '../../server/share.mjs'
+const {chromium}=createRequire(import.meta.url)('../helpers/playwright-loader.cjs').loadPlaywright()
 const registry=new ShareRegistry({interfaces:()=>[{name:'loopback-test-only',address:'127.0.0.1',mask:'255.0.0.0'}]})
 const view=value=>({width:840,root:{tag:'div',children:[{tag:'h1',children:[value]}]}})
 const payload=(key,extra={})=>({key,name:key+'.v1.livepage.html',title:'测试 '+key,view:view('SYNTHETIC_VISIBLE'),...extra})
@@ -91,7 +91,7 @@ try{
  const p=await browser.newPage(), visitor=await browser.newPage()
  p.setDefaultTimeout(7000);visitor.setDefaultTimeout(7000)
  await p.goto(origin)
- const code=fs.readFileSync(new URL('./client.js',import.meta.url),'utf8')
+ const code=fs.readFileSync(new URL('../../client.js',import.meta.url),'utf8')
  await p.addScriptTag({content:code.slice(code.indexOf('const sampleHTML='),code.lastIndexOf('return {inject:'))})
  await p.evaluate(()=>{
   const watchers=new Set(),now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
