@@ -142,7 +142,27 @@ function shareViewCapture(nonce,schema,limits){
   }
   return node
  }
+ // A file reader may render asynchronously. Watch only the short import window,
+ // not arbitrary clicks, animations or typing elsewhere on the page.
+ let watching=false, stopWatching, quiet
+ function imported(){
+  clearTimeout(quiet)
+  quiet=setTimeout(()=>port1.postMessage({kind:'file-rendered'}),400)
+ }
+ const changes=new MutationObserver(imported)
+ doc.addEventListener('change',e=>{
+  if(!watching||!e.isTrusted||e.target.type!=='file'||!e.target.files?.length)return
+  changes.observe(doc.body,{childList:true,subtree:true,characterData:true})
+  imported()
+  clearTimeout(stopWatching)
+  stopWatching=setTimeout(()=>changes.disconnect(),5000)
+ },true)
  port1.onmessage=async e=>{
+  if(e.data?.kind==='watch-files'){
+   watching=e.data.enabled
+   if(!watching){changes.disconnect();clearTimeout(stopWatching);clearTimeout(quiet)}
+   return
+  }
   if(e.data?.kind!=='capture'||typeof e.data.id!=='string')return
   try{
    if(doc.readyState==='loading')await new Promise(resolve=>doc.addEventListener('DOMContentLoaded',resolve,{once:true}))
@@ -153,7 +173,7 @@ function shareViewCapture(nonce,schema,limits){
    const root=await visit(doc.body,{left:0,right:width,top:-win.scrollY,bottom:height-win.scrollY})
    const view={width,root}
    if(!root||new TextEncoder().encode(JSON.stringify(view)).length>maxBytes)throw Error('当前视图过大，请缩小内容后再分享')
-   port1.postMessage({id:e.data.id,view})
+   port1.postMessage({id:e.data.id,view,files:!!doc.querySelector('input[type=file]')})
   }catch(error){port1.postMessage({id:e.data.id,error:String(error?.message||'无法捕获当前视图')})}
  }
  parent.postMessage({kind:'share-view-ready',nonce},'*',[port2])

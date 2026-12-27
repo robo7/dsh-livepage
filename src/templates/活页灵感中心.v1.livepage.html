@@ -3729,6 +3729,29 @@
       border-color: #506278;
       color: #cbd7e6;
     }
+    main .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 20px 0 22px;
+    }
+    main .ways {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    main .ways button:first-child {
+      color: #006d5e;
+      background: #e2f3ed;
+      border-color: #cae8e0;
+      font-weight: 600;
+    }
+    @media (max-width: 620px) {
+      main .hero h1 { font-size: 21px; }
+      main .ways button { padding: 8px; font-size: 13px; }
+    }
   </style>
   <header>
     <nav>
@@ -3744,7 +3767,10 @@
   <main>
     <div class="hero row">
       <h1>把 AI 的回答变成什么？</h1>
-      <small class="right">选一个场景，直接动手试试</small>
+      <div class="ways">
+        <button onclick="guide(1)">从已有对话生成活页　›</button>
+        <button onclick="guide(8)">查看指令示例</button>
+      </div>
     </div>
     <div class="menu"></div>
     <div class="work">
@@ -3752,7 +3778,7 @@
         <div id="title"></div>
         <section id="controls"></section>
         <div class="actions">
-          <button class="main" onclick="createPage()">用这个模板创建</button
+          <button class="main" onclick="createPage()">参考示例创建</button
           ><button class="plain" onclick="reset()">恢复示例</button>
         </div>
       </div>
@@ -3868,13 +3894,14 @@
       if (document.documentElement.dataset.theme) host.dataset.theme = document.documentElement.dataset.theme
       // __HELP_BEHAVIOR__
     }
-    function guide() {
+    function guide(n) {
       stopFlow()
       if (k === 3) render()
       const f = $('#help')
       f.hidden = !f.hidden
       $('main').hidden = !f.hidden
       if (!f.shadowRoot) mountHelp(f)
+      if (typeof n === 'number') f.go(n)
       $('#guide').textContent = f.hidden ? '使用指南' : '返回灵感中心'
       window.scrollTo(0, 0)
     }

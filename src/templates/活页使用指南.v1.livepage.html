@@ -1,73 +1,111 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>活页使用指南</title>
     <style>
-      :root {
-        --bg: #f7f9fb;
-        --card: #ffffff;
-        --soft: #f0f4f7;
-        --ink: #172b39;
-        --ink2: #4a5e70;
-        --muted: #687b8d;
-        --line: #dde6eb;
-        --c: #067b68;
-        --c-soft: #e3f6ef;
-        --blue: #036c9c;
-        --blue-soft: #e4f4fc;
-        --amber: #94520c;
-        --amber-soft: #fef6ea;
-        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        --sans: 'PingFang SC', 'Microsoft Yahei', -apple-system, BlinkMacSystemFont, sans-serif;
-      }
-      html[data-theme='dark'],
-      :host([data-theme='dark']) {
-        --bg: #10151c;
-        --card: #171e27;
-        --soft: #202935;
-        --ink: #ecf2f8;
-        --ink2: #a5b5c6;
-        --muted: #7d8fa2;
-        --line: #283443;
-        --c: #20b496;
-        --c-soft: rgba(32, 180, 150, 0.16);
-        --blue: #45b3e5;
-        --blue-soft: rgba(69, 179, 229, 0.16);
-        --amber: #f2b458;
-        --amber-soft: rgba(242, 180, 88, 0.14);
-      }
-      html[data-theme='dark'] code,
-      :host([data-theme='dark']) code {
-        color: #cfe4f5;
-      }
-      html[data-theme='dark'] .warn-card,
-      :host([data-theme='dark']) .warn-card {
-        border-color: rgba(242, 180, 88, 0.35);
-      }
-      html[data-theme='dark'] .warn-card h3,
-      :host([data-theme='dark']) .warn-card h3 {
-        color: #f6c779;
-      }
-      html[data-theme='dark'] .prompt-row,
-      :host([data-theme='dark']) .prompt-row {
-        border-color: #283443;
+      :host {
+        display: block;
+        color: #192f40;
+        font:
+          15px/1.7 'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        --ink: #192f40;
+        --green: #087a69;
+        --mute: #5b7080;
+        --edge: #dde6eb;
+        --tint: #e5f5ef;
       }
       * {
         box-sizing: border-box;
       }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font: 14px/1.68 var(--sans);
-        -webkit-font-smoothing: antialiased;
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+        padding: 7px 13px;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      button:hover {
+        border-color: var(--green);
+        color: var(--green);
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #57bca6;
+        outline-offset: 2px;
+      }
+      svg {
+        vertical-align: middle;
+        flex-shrink: 0;
+      }
+      .solid,
+      .solid:hover {
+        background: var(--green);
+        color: white;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      .solid:hover {
+        background: #006454;
       }
       .wrap {
-        width: min(1040px, 94%);
-        margin: 0 auto;
-        padding: 28px 0 44px;
+        width: min(1180px, 94%);
+        margin: auto;
+        display: grid;
+        grid-template-columns: 214px minmax(0, 1fr);
+        gap: clamp(30px, 5vw, 70px);
+        padding: 38px 0 72px;
+      }
+      aside {
+        align-self: start;
+        position: sticky;
+        top: 26px;
+      }
+      aside strong {
+        font-size: 20px;
+        display: block;
+        padding: 0 12px 18px;
+      }
+      aside button {
+        border: 0;
+        background: none;
+        width: 100%;
+        padding: 11px 13px;
+        justify-content: start;
+        gap: 12px;
+        color: #415a6b;
+        font-size: 15px;
+        margin-bottom: 4px;
+      }
+      aside button[aria-current='true'] {
+        color: #006c5c;
+        font-weight: 600;
+        background: #dff2eb;
+      }
+      aside button:hover {
+        background: #edf3f5;
+      }
+      aside hr {
+        border: 0;
+        border-top: 1px solid var(--edge);
+        margin: 17px 10px;
+      }
+      aside small {
+        display: block;
+        margin: 8px 13px;
+        color: var(--mute);
+      }
+      article {
+        min-width: 0;
+        max-width: 860px;
       }
       h1,
       h2,
@@ -75,604 +113,939 @@
       p {
         margin: 0;
       }
-      code {
-        font-family: var(--mono);
-        font-size: 12.5px;
-        background: var(--soft);
-        color: #163247;
-        padding: 1.5px 6px;
-        border-radius: 6px;
+      h1 {
+        font-size: clamp(25px, 2.4vw, 32px);
+        letter-spacing: -0.7px;
+        line-height: 1.4;
       }
-      .top {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 18px;
+      h2 {
+        font-size: 20px;
+        margin: 29px 0 13px;
       }
-      .top h1 {
-        font-size: 26px;
-        letter-spacing: -0.6px;
-        line-height: 1.25;
+      h3 {
+        font-size: 16px;
       }
-      .top p {
-        margin-top: 6px;
-        color: var(--ink2);
-        font-size: 14px;
+      .lead {
+        margin: 9px 0 25px;
+        color: var(--mute);
+        font-size: 15px;
       }
-      .quick-cmd {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 11px;
-        padding: 7px 10px 7px 13px;
+      small {
         font-size: 13px;
-        color: var(--ink2);
+        color: var(--mute);
       }
-      .quick-cmd code {
-        background: var(--c-soft);
-        color: var(--c);
-        font-weight: 600;
-      }
-      .quick-cmd button {
-        border: 1px solid var(--line);
-        background: var(--bg);
-        color: var(--ink);
-        font: 600 12px/1 var(--sans);
-        padding: 6px 10px;
-        border-radius: 7px;
-        cursor: pointer;
-      }
-      .quick-cmd button:hover {
-        border-color: var(--c);
-        color: var(--c);
-      }
-      .quick-cmd button.done {
-        background: var(--c);
-        border-color: var(--c);
-        color: #fff;
-      }
-      .nav {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 22px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--line);
-      }
-      .nav a {
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--ink2);
-        background: var(--card);
-        border: 1px solid var(--line);
-        padding: 6px 13px;
-        border-radius: 99px;
-      }
-      .nav a:hover,
-      .nav a.on {
-        border-color: var(--c);
-        background: var(--c-soft);
-        color: var(--c);
-      }
-      .sec {
-        margin-bottom: 26px;
-        scroll-margin-top: 18px;
-      }
-      .sec-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-      }
-      .sec h2 {
-        font-size: 18px;
-        letter-spacing: -0.3px;
-      }
-      .sec-tip {
-        font-size: 12.5px;
-        color: var(--muted);
-      }
-      .grid-3 {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-      }
-      .grid-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px 18px;
-      }
-      .card h3 {
-        font-size: 14.5px;
-        margin-bottom: 6px;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .card p {
-        font-size: 13px;
-        color: var(--ink2);
-        line-height: 1.65;
-      }
-      .card ul {
-        margin: 8px 0 0;
-        padding-left: 18px;
-        color: var(--ink2);
-        font-size: 13px;
-      }
-      .card li + li {
-        margin-top: 5px;
-      }
-      .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--c);
-        flex: none;
-      }
-      .dot.blue {
-        background: var(--blue);
-      }
-      .dot.amber {
-        background: var(--amber);
-      }
-      .warn-card {
-        background: var(--amber-soft);
-        border-color: #ecd6b6;
-      }
-      .warn-card h3 {
-        color: #784208;
-      }
-      .prompt-box {
-        margin-top: 12px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px 16px;
-      }
-      .prompt-box-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
-        flex-wrap: wrap;
-      }
-      .prompt-box-head b {
-        font-size: 13.5px;
-      }
-      .prompt-box-head span {
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .prompt-list {
-        display: grid;
-        gap: 8px;
-      }
-      .prompt-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 9px 12px;
-        border-radius: 10px;
-        background: var(--bg);
-        border: 1px solid #e6edf1;
-      }
-      .prompt-tag {
-        flex: none;
-        font-size: 11.5px;
-        font-weight: 600;
-        color: var(--c);
-        background: var(--c-soft);
-        padding: 2px 8px;
-        border-radius: 6px;
-      }
-      .prompt-text {
-        flex: 1;
-        min-width: 0;
-        font: 12.5px/1.5 var(--mono);
-        color: var(--ink);
-        overflow-wrap: anywhere;
-      }
-      .copy-btn {
-        flex: none;
-        border: 1px solid var(--line);
-        background: var(--card);
-        color: var(--ink);
-        font: 600 12px/1 var(--sans);
-        padding: 6px 11px;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      .copy-btn:hover {
-        border-color: var(--c);
-        color: var(--c);
-      }
-      .copy-btn.done {
-        background: var(--c);
-        border-color: var(--c);
-        color: #fff;
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 12px;
-      }
-      .step {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-top: 3px solid var(--c);
-        border-radius: 12px;
-        padding: 14px 16px;
-      }
-      .step b {
-        display: inline-block;
-        font: 700 11.5px/1 var(--mono);
-        color: var(--c);
-        margin-bottom: 6px;
-      }
-      .step h3 {
-        font-size: 14px;
-        margin-bottom: 5px;
-      }
-      .step p {
-        font-size: 13px;
-        color: var(--ink2);
-      }
-      .specs {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 14px;
-      }
-      .spec {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 12px 14px;
-      }
-      .spec small {
-        display: block;
-        font-size: 11.5px;
-        color: var(--muted);
-      }
-      .spec b {
-        display: block;
-        margin-top: 3px;
-        font: 700 15px/1.3 var(--mono);
-        color: var(--ink);
-      }
-      .faq {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
+      .box {
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 15px;
         overflow: hidden;
       }
+      .tabs {
+        display: flex;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--edge);
+        gap: 18px;
+      }
+      .tabs button {
+        padding: 16px 6px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        font-weight: 500;
+        color: var(--mute);
+      }
+      .tabs button.active {
+        color: var(--green);
+        border-color: var(--green);
+        font-weight: 650;
+      }
+      .tabs i {
+        border-radius: 50%;
+        background: #edf1f4;
+        font: 600 13px/22px system-ui;
+        width: 22px;
+      }
+      .active i {
+        background: var(--green);
+        color: white;
+      }
+      .tabs .reset {
+        margin-left: auto;
+        padding: 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .row > * {
+        min-width: 0;
+      }
+      .flow {
+        padding: 24px 28px;
+      }
+      .caption {
+        font-size: 13px;
+        color: var(--mute);
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .bubble {
+        background: #eff3f7;
+        padding: 11px 17px;
+        border-radius: 15px 15px 3px 15px;
+        width: fit-content;
+        max-width: 92%;
+        margin: 16px 0 20px auto;
+        font-size: 14px;
+      }
+      .bubble svg {
+        color: var(--green);
+        margin-right: 7px;
+      }
+      .reply {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) minmax(180px, 30%);
+        gap: 15px;
+        align-items: start;
+        margin: 12px 0 24px;
+      }
+      .spark {
+        color: var(--green);
+        background: var(--tint);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+      }
+      .reply p {
+        font-size: 14px;
+        color: #445c6b;
+        margin-top: 5px;
+      }
+      .compose {
+        border: 1.5px solid #86bfb4;
+        border-radius: 14px;
+        box-shadow: 0 0 0 3px #e8f5f1;
+        padding: 15px 16px;
+        background: white;
+      }
+      .compose p {
+        font-size: 15px;
+        margin-bottom: 11px;
+      }
+      .send {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        padding: 0;
+      }
+      .note {
+        background: #f0f8f5;
+        padding: 14px 24px;
+        color: #32695c;
+        font-size: 14px;
+        border-top: 1px solid #dfeee9;
+      }
+      .note svg {
+        margin-right: 8px;
+      }
+      .prompt {
+        border-bottom: 1px solid var(--edge);
+        padding: 18px 21px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        justify-content: space-between;
+      }
+      .prompt:last-child {
+        border: 0;
+      }
+      .prompt p {
+        font-size: 14px;
+        color: #4b6272;
+        margin-top: 4px;
+        white-space: pre-wrap;
+      }
+      .prompt button {
+        flex-shrink: 0;
+      }
+      .plain {
+        border: 0;
+        background: transparent;
+        color: var(--green);
+        padding: 5px 0;
+      }
+      .mini {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .green {
+        color: var(--green);
+      }
+      .report {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        align-items: center;
+        gap: 24px;
+        margin: 20px 0;
+        padding: 18px 22px;
+        background: #f5f9f9;
+        border-radius: 10px;
+      }
+      .number {
+        font-size: 28px;
+        line-height: 1.5;
+        font-weight: 700;
+      }
+      .report svg,
+      .reply svg.plot {
+        width: 100%;
+        height: auto;
+      }
+      .result {
+        padding: 14px 0;
+        border-top: 1px solid var(--edge);
+        font-size: 14px;
+        white-space: pre-line;
+      }
+      .result b {
+        color: var(--green);
+      }
+      .wraprow {
+        flex-wrap: wrap;
+      }
+      .info {
+        padding: 21px 24px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .info:last-child {
+        border: 0;
+      }
+      .info p,
+      details p {
+        color: #48606e;
+        line-height: 1.85;
+        margin-top: 6px;
+        font-size: 15px;
+      }
       details {
-        padding: 13px 18px;
-        border-bottom: 1px solid var(--line);
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--edge);
       }
       details:last-child {
-        border-bottom: 0;
+        border: 0;
       }
       summary {
         cursor: pointer;
-        list-style: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
         font-weight: 600;
-        font-size: 13.5px;
       }
-      summary::-webkit-details-marker {
-        display: none;
+      summary::marker {
+        color: #138573;
       }
-      summary::after {
-        content: '+';
-        font: 600 16px/1 var(--mono);
-        color: var(--muted);
+      dialog {
+        border: 1px solid var(--edge);
+        border-radius: 16px;
+        color: inherit;
+        width: min(500px, 92vw);
+        padding: 24px;
       }
-      details[open] summary::after {
-        content: '−';
-        color: var(--c);
+      dialog::backdrop {
+        background: #15263550;
       }
-      details p {
-        margin-top: 8px;
-        font-size: 13px;
-        color: var(--ink2);
-        line-height: 1.65;
+      dialog h2 {
+        margin: 0 0 10px;
+      }
+      dialog p {
+        font-size: 14px;
+        color: #48606e;
+      }
+      pre {
+        font: 14px/1.8 system-ui;
+        white-space: pre-wrap;
+        overflow: auto;
+        max-height: 38vh;
+        color: #233c4a;
+        background: #f1f6f7;
+        border-radius: 9px;
+        padding: 15px;
       }
       footer {
-        margin-top: 24px;
-        padding-top: 14px;
-        border-top: 1px solid var(--line);
+        margin-top: 23px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .subhead {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        flex-wrap: wrap;
+        margin: 26px 0 13px;
+      }
+      .subhead h2 {
+        margin: 0;
+      }
+      .scope {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .scope select {
+        padding: 6px;
+      }
+      .tag {
+        background: var(--tint);
+        color: var(--green);
+        padding: 3px 8px;
+        border-radius: 6px;
         font-size: 12px;
-        color: var(--muted);
       }
-      @media (max-width: 820px) {
-        .grid-3,
-        .steps {
+      @media (max-width: 930px) {
+        .wrap {
           grid-template-columns: 1fr;
+          padding-top: 12px;
+          gap: 22px;
         }
-        .specs {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        aside {
+          display: flex;
+          position: static;
+          overflow-x: auto;
+          gap: 6px;
+        }
+        aside strong,
+        aside hr,
+        aside small {
+          display: none;
+        }
+        aside button {
+          width: auto;
+          white-space: nowrap;
+          flex-shrink: 0;
+          padding: 9px 12px;
+          margin: 0;
+          font-size: 14px;
+        }
+        article {
+          max-width: none;
+        }
+        .flow {
+          padding: 21px;
+        }
+        .tabs {
+          gap: 10px;
         }
       }
-      @media (max-width: 680px) {
-        .grid-2 {
+      @media (max-width: 590px) {
+        h1 {
+          font-size: clamp(20px, 6vw, 25px);
+        }
+        .wrap {
+          width: 92%;
+        }
+        .lead {
+          font-size: 14px;
+          margin-bottom: 18px;
+        }
+        .flow {
+          padding: 15px;
+        }
+        .tabs {
+          gap: 0;
+          padding: 0 7px;
+          justify-content: space-between;
+        }
+        .tabs button {
+          gap: 4px;
+          font-size: 13px;
+          padding: 13px 3px;
+        }
+        .tabs .reset {
+          margin-left: 0;
+        }
+        .tabs .reset span,
+        .tabs i,
+        .reply .spark {
+          display: none;
+        }
+        .reply {
+          display: block;
+        }
+        .reply svg.plot {
+          max-width: 220px;
+          display: block;
+          margin: 12px auto 0;
+        }
+        .prompt {
+          display: block;
+          padding: 16px;
+        }
+        .prompt button {
+          margin-top: 9px;
+        }
+        .compose p {
+          font-size: 14px;
+        }
+        .compose {
+          padding: 12px;
+        }
+        .report {
           grid-template-columns: 1fr;
+          gap: 6px;
+          padding: 12px;
         }
-        .prompt-row {
-          flex-wrap: wrap;
+        .note {
+          padding: 13px 15px;
         }
-        .copy-btn {
-          margin-left: auto;
+        .subhead h2 {
+          font-size: 18px;
         }
+        .bubble {
+          max-width: 100%;
+        }
+        .info {
+          padding: 16px;
+        }
+        .row {
+          gap: 8px;
+        }
+        .caption {
+          font-size: 12px;
+        }
+        .subhead button {
+          font-size: 13px;
+        }
+      }
+
+      :host([data-theme='dark']) {
+        --ink: #e6edf3;
+        --edge: #415366;
+        --green: #65dac1;
+        --mute: #acbdca;
+        --tint: #183d39;
+        color: var(--ink);
+        color-scheme: dark;
+      }
+      :host([data-theme='dark']) :is(button, select, dialog, .box, .compose) {
+        background: #1c2937;
+        color: var(--ink);
+      }
+      :host([data-theme='dark'])
+        :is(
+          .tabs i,
+          .bubble,
+          .report,
+          .note,
+          pre,
+          .prompt p,
+          aside button:hover,
+          aside button[aria-current='true']
+        ) {
+        background: #253749;
+        color: var(--ink);
+      }
+      :host([data-theme='dark']) :is(.solid, .active i) {
+        background: #067966;
+        color: white;
+      }
+      :host([data-theme='dark']) :is(.plain, .tabs .active) {
+        color: var(--green);
       }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <div class="top">
-        <h1>活页使用指南</h1>
-        <div class="quick-cmd">
-          <span>任意会话输入</span>
-          <code>/livepage 你的想法</code>
-          <button type="button" data-copy="/livepage ">复制前缀</button>
-        </div>
-      </div>
-
-      <nav class="nav" aria-label="指南导航">
-        <a href="#create" class="on">创建与改版</a>
-        <a href="#manage">全局管理与回收站</a>
-        <a href="#dynamic">动态数据与周报</a>
-        <a href="#share">局域网分享</a>
-        <a href="#faq">规格与常见疑问</a>
-      </nav>
-
-      <section class="sec" id="create">
-        <div class="sec-head">
-          <h2>创建与改版</h2>
-          <span class="sec-tip">需要参考样式时，可点右上角「返回灵感中心」直接试玩 6 类模板</span>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <h3><i class="dot"></i>三种创建入口</h3>
-            <p>在灵感中心选模板复制指令；点列表右上角「新建活页」；或在任意项目会话里直接发送 <code>/livepage</code> 加需求。</p>
-          </div>
-          <div class="card">
-            <h3><i class="dot"></i>多版本自动留底</h3>
-            <p>同名活页按 V1、V2、V3 自动归组，绝不覆盖旧版。点详情顶栏「在 DSH 中修改」继续迭代，随时可切回旧版查看。</p>
-          </div>
-          <div class="card">
-            <h3><i class="dot"></i>查看源码与离线导出</h3>
-            <p>每张活页都是自包含单文件 HTML。详情页支持直接查看或复制 HTML 源码，也可在「⋯」菜单导出文件离线打开。</p>
-          </div>
-        </div>
-
-        <div class="prompt-box">
-          <div class="prompt-box-head">
-            <b>日常改版与轻量工具常用写法</b>
-            <span>把样式、数据和交互要求写清楚，更容易一次到位</span>
-          </div>
-          <div class="prompt-list">
-            <div class="prompt-row">
-              <span class="prompt-tag">已有改版</span>
-              <span class="prompt-text">/livepage 基于已有活页继续修改，新增按状态筛选和手机窄屏适配，保留旧版本。</span>
-              <button type="button" class="copy-btn" data-copy="/livepage 基于已有活页继续修改，新增按状态筛选和手机窄屏适配，保留旧版本。">复制</button>
-            </div>
-            <div class="prompt-row">
-              <span class="prompt-tag">速查工具</span>
-              <span class="prompt-text">/livepage 做一个「内部接口与错误码速查卡」，支持关键词高亮搜索和一键复制字段名，纯离线运行。</span>
-              <button type="button" class="copy-btn" data-copy="/livepage 做一个「内部接口与错误码速查卡」，支持关键词高亮搜索和一键复制字段名，纯离线运行。">复制</button>
-            </div>
-            <div class="prompt-row">
-              <span class="prompt-tag">接数据文件</span>
-              <span class="prompt-text">/livepage 创建一个动态活页，读取全局目录下同名 .data.json 自动更新数据，刷新时保留我填的筛选和备注。</span>
-              <button type="button" class="copy-btn" data-copy="/livepage 创建一个动态活页，读取全局目录下同名 .data.json 自动更新数据，刷新时保留我填的筛选和备注。">复制</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec" id="manage">
-        <div class="sec-head">
-          <h2>全局管理与回收站</h2>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3><i class="dot"></i>统一全局目录，跨项目互通</h3>
-            <p>所有项目会话生成的活页统一保存在 <code>~/.dsh/livepages</code>（设置 <code>LIVEPAGE_DIR</code> 时以环境变量为准）。列表自动定时扫描新作品，无需先选工作区。</p>
-          </div>
-          <div class="card">
-            <h3><i class="dot"></i>分类、收藏与示例管理</h3>
-            <p>点「管理分类」可新建、改名、排序或合并分类；AI 生成 HTML 时也可写入 <code>livepage-category</code> 元标签自动归类。内置示例可在「⋯」单独隐藏，并在「管理分类」恢复。</p>
-          </div>
-          <div class="card">
-            <h3><i class="dot blue"></i>全局活页与本机导入的区别</h3>
-            <p>「导入 HTML」只保存在当前浏览器本地（单文件 ≤ 10 MiB），适合临时预览外部网页；不会写入全局目录，也不支持自动订阅全局 JSON 数据。</p>
-          </div>
-          <div class="card">
-            <h3><i class="dot amber"></i>回收站保护与彻底删除</h3>
-            <p>点「移至回收站」经核对确认后会将该作品全部版本移出列表，可在顶部「回收站」一键还原。只有二次确认「彻底删除」才会永久清除回收记录中的 HTML 版本。</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec" id="dynamic">
-        <div class="sec-head">
-          <h2>动态数据与工作周报</h2>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3><i class="dot"></i>动态数据订阅（先信任，再更新）</h3>
-            <ul>
-              <li><strong>全局 JSON 数据源</strong>：读取全局目录下 <code>&lt;作品名&gt;.data.json</code>（≤ 256 KiB），约每 2.5 秒刷新；写入异常时保留上次有效画面。</li>
-              <li><strong>会话编辑摘要</strong>：只读汇总全部未归档会话的文件编辑行数与文档改动，不向页面传对话正文或文件路径。</li>
-              <li><strong>版本信任机制</strong>：自建动态页首次打开需手动点「信任此版本并更新」，改版或改数据源后重新确认，随时可暂停或撤销。</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3><i class="dot blue"></i>内置「工作统计」与「工作周报」</h3>
-            <ul>
-              <li><strong>工作统计</strong>：打开即汇总全部未归档会话的文件新增、改写、删除及文档变更，支持今天、3 / 7 / 14 / 30 天切换。</li>
-              <li><strong>工作周报</strong>：点「整理本周会话」可先核对预选摘录与当前默认模型，再确认发送生成；支持编辑条目、切换正式版与简洁版。</li>
-              <li><strong>本地草稿隔离</strong>：周报草稿按周保存在当前浏览器本地；导出 HTML、查看源码及局域网分享均不含周报内容。</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec" id="share">
-        <div class="sec-head">
-          <h2>局域网分享</h2>
-          <span class="sec-tip">同一网段打开链接即可浏览，无需手动选择网卡</span>
-        </div>
-        <div class="steps">
-          <div class="step">
-            <b>第 1 步</b>
-            <h3>调好当前画面</h3>
-            <p>先把筛选条件、日期、页码或演示状态切到要给同事看的样子，再点详情顶部的「分享」。</p>
-          </div>
-          <div class="step">
-            <b>第 2 步</b>
-            <h3>按需设密码并生成</h3>
-            <p>访问密码可选填（至少 4 个字符），留空则免密。点击「生成分享链接」，复制发给同一局域网同事。</p>
-          </div>
-          <div class="step">
-            <b>第 3 步</b>
-            <h3>看完随时停掉</h3>
-            <p>点详情顶部「分享中 → 停止分享」原链接立即失效，也可在列表顶部「正在分享」统一管理。</p>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3><i class="dot"></i>所见即所得，脚本与源数据不外发</h3>
-            <p>访客看到的是启动分享瞬间的静态视图（支持滚动与复制文字，数据上限 12 MiB）。原页脚本、隐藏内容、本地 JSON 与会话数据都不会发给访客；原页更新后需停掉重发。</p>
-          </div>
-          <div class="card warn-card">
-            <h3><i class="dot amber"></i>仅限可信局域网内使用</h3>
-            <p>分享服务随本机 DSH 运行并仅绑定私有网段地址，关闭 DSH 自动停止。当前使用 HTTP 传输，请勿分享敏感资料或复用重要账号密码，已保存的页面无法收回。</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec" id="faq">
-        <div class="sec-head">
-          <h2>规格与常见疑问</h2>
-        </div>
-        <div class="specs">
-          <div class="spec"><small>单张活页上限</small><b>10 MiB</b></div>
-          <div class="spec"><small>动态 JSON 上限</small><b>256 KiB</b></div>
-          <div class="spec"><small>分享快照上限</small><b>12 MiB</b></div>
-          <div class="spec"><small>运行环境</small><b>离线沙箱 · 无外链</b></div>
-        </div>
-        <div class="faq">
-          <details>
-            <summary>活页存在哪里？旧版项目目录里的活页怎么并进来？</summary>
-            <p>正式活页默认存在 <code>~/.dsh/livepages</code>（或 <code>$DSH_HOME/livepages</code> / <code>$LIVEPAGE_DIR</code>）。旧版分散在各项目 <code>livepages/</code> 下的 <code>.vN.livepage.html</code> 与 <code>.data.json</code> 不会自动搬迁，手动移入全局目录即可在列表看到。</p>
-          </details>
-          <details>
-            <summary>为什么在某个仓库会话里用 /livepage 没出现在全局列表？</summary>
-            <p>DSH 中项目级同名技能会覆盖插件内置技能。如果该仓库下遗留了旧版 <code>.dsh/skills/livepage</code>，请确认技能来源为插件内置 <code>dsh-livepage</code>，或改在普通工作区会话中调用。</p>
-          </details>
-          <details>
-            <summary>动态活页和工作周报会不会泄露聊天记录？</summary>
-            <p>动态活页只接收你显式信任的全局 JSON 文件或会话数值统计，不读取对话正文和路径。工作周报在发送给默认模型前会先列出预选摘录并过滤常见凭据，必须经你核对点击「确认发送并生成」才会发出，仍建议发送前人工复查敏感信息。</p>
-          </details>
-          <details>
-            <summary>同事打不开局域网分享链接怎么排查？</summary>
-            <p>依次确认：双方在同一局域网网段、本机 DSH 仍在运行且活页处于「分享中」、未命中公司网段隔离或本机防火墙拦截；若设置了密码需输入对应访问口令。</p>
-          </details>
-          <details>
-            <summary>不想看示例活页，或者误删了作品怎么恢复？</summary>
-            <p>内置示例可在详情右上角「⋯ → 隐藏示例」收起，需要时在「管理分类 → 恢复示例」找回；移入回收站的全局活页可在列表顶部「回收站」一键还原全部版本。</p>
-          </details>
-        </div>
-      </section>
-
-      <footer>
-        <span>全局目录：<code>~/.dsh/livepages/*.vN.livepage.html</code> · 默认离线沙箱运行</span>
-        <span>活页插件使用指南</span>
-      </footer>
+      <aside></aside>
+      <article></article>
     </div>
-
+    <dialog>
+      <div>
+        <h2>核对发送内容</h2>
+        <p>工作区 · 华南区演示项目</p>
+        <pre></pre>
+        <p>正式运行会新建独立会话，可能消耗模型额度或调用工具。结果会交给当前版本的活页。</p>
+        <footer>
+          <small>演示数据，不会实际发送</small>
+          <div class="row">
+            <button value="cancel">取消</button><button value="ok" class="solid">确认发送</button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
     <script>
-      const $ = (s) => document.querySelector(s)
-      const $$ = (s) => [...document.querySelectorAll(s)]
+      const q = (s) => root.querySelector(s),
+        art = q('article')
+      const paths = [
+        'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        'M4 4h16v13H9l-5 4zM8 9h8M8 13h5',
+        'M10 3l2.6 6.4L19 12l-6.4 2.6L10 21l-2.6-6.4L1 12l6.4-2.6zM19 2v6m-3-3h6',
+        'M14 5l5 5M4 20l5-1L21 7l-5-5L4 14zM14 20h7',
+        'M5 3h14v18H5zM9 16v-4m3 4V7m3 9v-6',
+        'M4 5h16v15H4zM4 10h16M10 5v15',
+        'M9 10l8-5M9 14l8 5M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+        'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01',
+        'M9 4h6v3H9zM8 5H5v16h14V5h-4M9 12h6m-6 4h4',
+        'M8 8h12v13H8zM15 5V3H4v13h1',
+        'M12 20V4m-7 7 7-7 7 7',
+        'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+        'M4 2h11l5 5v15H4zM15 2v6h5M8 12l6 6m0-6-6 6',
+        'M12 11v6m0-10h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+      ]
+      const ic = (n, w = 18) =>
+        `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`
+      const names = [
+        '快速上手',
+        '从对话生成活页',
+        '让活页使用 AI',
+        '更新与改版',
+        '工作统计与汇报',
+        '管理与导入',
+        '局域网分享',
+        '隐私与常见问题',
+        '指令示例',
+      ]
+      const tips = [
+        [
+          '做一张新活页',
+          '/livepage 做一张项目进度表，可以录入任务、负责人和截止日期，按状态筛选，并标出已逾期的任务。',
+        ],
+        [
+          '复用刚才的工作',
+          '/livepage 把刚才的工作做成一张能反复使用的活页。保留我们确认的处理方法和展示方式，让我下次可以换一份材料。',
+        ],
+        [
+          '再次调用 AI',
+          '/livepage 把刚才的分析做成活页。更换材料后，先在本地更新图表。点「AI 深度分析」时只发送当前筛选的汇总数据，给出判断依据和建议。',
+        ],
+        [
+          '修改当前活页',
+          '保留现有功能。把退款预警线从 5% 调到 7%，按退款率从高到低排序，AI 也优先分析高退款门店。',
+        ],
+        [
+          '连接数据文件',
+          '/livepage 创建一张项目进度看板，订阅同名 .data.json 数据文件，更新时保留当前筛选。',
+        ],
+        [
+          '会议整理',
+          '/livepage 做一张会议整理助手。粘贴会议记录，点击「提炼行动项」后由 AI 列出决策、负责人和截止日期。缺失的信息标为待确认。',
+        ],
+        [
+          '需求评审',
+          '/livepage 制作需求评审页。输入需求和验收条件，点击「开始评审」让 AI 找出遗漏、歧义和边界情况，按风险排序。',
+        ],
+        [
+          '经营分析',
+          '/livepage 做一张经营分析页。先和我确认表头和计算口径，支持每月替换工作簿，按筛选范围更新图表，点按钮让 AI 分析异常。',
+        ],
+        [
+          '文案优化',
+          '/livepage 做一张文案修改页，让我提供原文、目标读者和语气，点击「改写」后由 AI 生成新版，左右对照，保留原始数字和事实。',
+        ],
+        [
+          '项目复盘',
+          '/livepage 做一张复盘工具。输入目标、实际结果和关键事件，让 AI 区分事实与推测，整理下次可以尝试的改进。',
+        ],
+        [
+          '工作交接',
+          '/livepage 做一张交接助手，能更换负责人和交接记录，点「整理交接」由 AI 提取未完成事项、风险和下一步。',
+        ],
+      ]
+      const docs = [
+        [
+          '把做过的工作，变成能反复用的活页',
+          [
+            '从一个具体需求开始',
+            '在任意会话里输入 /livepage，说明你要处理什么、有哪些输入、希望看到什么。也可以点列表里的「新建活页」，补充需求后发送。',
+          ],
+          [
+            '已有满意的结果？',
+            '回到得到这份结果的原对话，让 AI 按刚才的方法做成活页。新会话不会自动获得这段上下文。',
+          ],
+          ['去哪里打开？', '收到保存成功的回复后，打开侧栏「活页」。同一个全局目录里的作品可以跨项目使用。'],
+        ],
+        null,
+        [
+          '让活页使用 AI',
+          [
+            '哪些操作需要 AI？',
+            '筛选、计算和画图可以直接在本地完成。提炼、评审、改写等工作，可以在创建或改版时要求加一个 AI 按钮。',
+          ],
+          [
+            '点击后会发送什么？',
+            '在活页外层确认工作区、接收结果的版本和完整消息。确认后会新建一个独立会话，可能消耗额度、使用工具或修改工作区。只向可信活页返回结果。',
+          ],
+          [
+            '执行时可以做什么？',
+            '通过顶栏查看进度。遇到审批或追问，点「打开会话」处理。运行中有停止权限时可点「停止」，已执行的操作不会自动撤销。',
+          ],
+          [
+            '切走了，如何找回？',
+            '切页不会停止任务。同一客户端内，重新打开同版活页并恢复相同输入，点原按钮，在确认框选「取回上次结果」。刷新后去原任务会话查看。',
+          ],
+        ],
+        [
+          '更新数据与修改活页',
+          [
+            '只换这次的材料',
+            '如果页面提供了文件选择、粘贴或输入框，直接替换即可。数据改变后，需再次点击 AI 按钮才能重新分析。',
+          ],
+          [
+            '让数据自动更新',
+            '动态活页可以订阅全局目录下同名 .data.json，约每 2.5 秒刷新。首次需点「信任此版本并更新」，改版或更换数据源后重新确认。订阅不会自动发起 AI 任务。',
+          ],
+          [
+            '让新规则长期生效',
+            '打开想修改的版本，点「在 DSH 中修改」。在预填内容后补充要求，再发送。保存后通过顶部版本选择器切换新旧版。',
+          ],
+        ],
+        [
+          '工作统计与汇报',
+          [
+            '先看统计概览',
+            '打开内置「工作统计」，查看全部项目未归档会话的文本改动和文档变更。支持今天、3 天、7 天、14 天和 30 天。',
+          ],
+          [
+            '选周期与项目',
+            '切到「工作汇报」，选「按周」或「按月」，核对周期与勾选的项目。点生成后，默认模型会直接整理所选项目的近期答复，没有逐条摘录确认步骤。',
+          ],
+          [
+            '后台生成，回来编辑',
+            '生成时可以继续做其他事。完成后可编辑条目，在正式版和简洁版间切换，保存本地草稿或复制汇报。',
+          ],
+          [
+            '把成稿分享给同事',
+            '统计页的分享不包含汇报正文。需要发给同事时，先点「另存为活页」，打开新作品并检查内容后再分享。',
+          ],
+        ],
+        [
+          '管理与导入',
+          [
+            '全局活页',
+            '默认保存在 ~/.dsh/livepages。自定义目录优先使用 LIVEPAGE_DIR，其次使用 DSH_HOME 下的 livepages。可按关键词搜索、收藏或管理分类。',
+          ],
+          [
+            '本机导入',
+            '「导入 HTML」仅保存在当前浏览器，单文件最多 10 MiB。导入页不能直接调用 Agent 或订阅全局 JSON。',
+          ],
+          [
+            '移除与找回',
+            '全局作品移入回收站时会一起移走所有版本。可以从回收站恢复，彻底删除后无法找回。隐藏的内置示例可从「管理分类」恢复。',
+          ],
+        ],
+        [
+          '局域网分享',
+          [
+            '生成链接',
+            '打开活页，点右上角「分享」。可以设置至少 4 个字符的访问密码，也可以留空。点「生成分享链接」，复制链接发给同一局域网的同事。',
+          ],
+          [
+            '数据更新后会怎样？',
+            '若分享框列出后台同步范围，生成链接后即使关闭浏览器，DSH 也会继续更新已授权的工作统计或 JSON 指标，访客的筛选保持不变。其他页面只分享可见画面；换表等更新需要详情页保持打开。访客无法调用 AI。',
+          ],
+          ['分享前检查内容', '核对当前展示的表格、姓名和 AI 结果。局域网 HTTP 不适合敏感资料。'],
+          ['停止分享', '点详情页的「分享中」，再点「停止分享」。链接随即失效，已经保存的内容无法收回。'],
+        ],
+        [
+          '隐私与常见问题',
+          [
+            '同事打不开局域网分享链接怎么排查？',
+            '确认双方在同一网段，分享仍在运行，链接复制完整，防火墙允许访问。请勿将局域网服务暴露到公网。',
+          ],
+          [
+            '为什么找不到 AI 按钮？',
+            '普通活页不会自动长出按钮。可在「在 DSH 中修改」里提出需求。还需要宿主支持，并从全局详情页打开。',
+          ],
+          [
+            '信任动态数据就会自动发送给 AI 吗？',
+            '不会。订阅授权允许读取声明的数据源。活页发起的 AI 任务仍需每次核对消息。内置工作汇报有独立流程，点击生成即由默认模型处理。',
+          ],
+          [
+            'AI 会继承之前的对话吗？',
+            '每次确认发送都会新建独立会话。应把必要的方法写进活页，并提供这次的材料。任务消息可能留在会话历史中。',
+          ],
+          [
+            '导出后还能做什么？',
+            '导出的单文件 HTML 可以离线打开，保留页面内的本地功能。宿主提供的 Agent 和动态订阅能力需要回到全局活页使用。',
+          ],
+          [
+            '文件和数据有多大限制？',
+            '单张活页最多 10 MiB，订阅 JSON 最多 256 KiB，分享视图最多 12 MiB。AI 任务输入和最终文本各最多 32 KiB，表格最多 100 行，过大时先筛选或汇总。',
+          ],
+          [
+            '创建后没有出现在列表？',
+            '检查是否已经保存成功，以及当前工作区是否存在覆盖内置技能的同名 /livepage。若写入全局目录需要授权，请在原会话核对请求。',
+          ],
+        ],
+        ['指令示例'],
+      ]
+      let section = 0,
+        step = 0,
+        month = 11,
+        v = 1,
+        result = false,
+        editing = false
+      function prompts(indices) {
+        return (
+          '<div class="box">' +
+          indices
+            .map(
+              (i) =>
+                `<div class="prompt"><div><h3>${tips[i][0]}</h3><p>${tips[i][1]}</p></div><button data-copy="${i}" class="mini">${ic(9, 15)}复制</button></div>`,
+            )
+            .join('') +
+          '</div>'
+        )
+      }
+      function plot() {
+        const days = data[month].days,
+          top = Math.max(...days.flat()),
+          w = 240 / days.length
+        return `<svg class="plot" viewBox="0 0 240 100" role="img" aria-label="每日净销售额与目标"><path d="M1 22H238M1 51H238M1 80H238" stroke="#e3eaee"/>${days.map(([n, t], i) => `<rect x="${i * w + 1}" y="${80 - (n * 72) / top}" width="${w - 2}" height="${(n * 72) / top}" rx="1.5" fill="${n >= t ? '#098676' : '#8dd2c4'}"><title>${i + 1}日 净额 ${n} 元，目标 ${t} 元</title></rect>`).join('')}<polyline points="${days.map(([n, t], i) => i * w + w / 2 + ',' + (80 - (t * 72) / top)).join(' ')}" fill="none" stroke="#69879a" stroke-dasharray="4 3"/><g font-size="10" fill="#698092"><text x="1" y="95">${month} 月每日销售</text><text x="187" y="95">┄ 目标额</text></g></svg>`
+      }
+      const data = {
+        11: {
+          stores: [
+            ['深圳南山店', 1050000, 1190000, 37400],
+            ['广州天河店', 950000, 1020000, 39700],
+            ['厦门思明店', 800000, 792000, 24000],
+            ['佛山禅城店', 720000, 671000, 47000],
+            ['东莞南城店', 660000, 580000, 39000],
+          ],
+          days: [
+            [142767, 139334],
+            [99033, 139334],
+            [137048, 139334],
+            [89922, 139334],
+            [142707, 139334],
+            [145384, 139334],
+            [177436, 139334],
+            [98954, 139334],
+            [137852, 139334],
+            [103776, 139334],
+            [289293, 139334],
+            [109729, 139334],
+            [173480, 139334],
+            [157261, 139334],
+            [115151, 139334],
+            [122028, 139334],
+            [115833, 139334],
+            [118980, 139334],
+            [106707, 139334],
+            [170543, 139334],
+            [150842, 139334],
+            [128835, 139334],
+            [100572, 139334],
+            [139675, 139334],
+            [95041, 139334],
+            [135096, 139334],
+            [142184, 139334],
+            [189618, 139334],
+            [91600, 139334],
+            [138553, 139314],
+          ],
+          total: 406.59,
+          rate: 97.3,
+          desc: '东莞南城店距目标还差 11.9 万元，缺口最大。',
+        },
+        12: {
+          stores: [
+            ['深圳南山店', 1050000, 1092000, 92100],
+            ['广州天河店', 950000, 1195000, 37200],
+            ['厦门思明店', 800000, 941000, 51300],
+            ['佛山禅城店', 720000, 816000, 19800],
+            ['东莞南城店', 660000, 671000, 14300],
+          ],
+          days: [
+            [123528, 134838],
+            [82825, 134838],
+            [125558, 134838],
+            [80952, 134838],
+            [129189, 134838],
+            [132193, 134838],
+            [167416, 134838],
+            [96870, 134838],
+            [134127, 134838],
+            [106809, 134838],
+            [126931, 134838],
+            [258590, 134838],
+            [172801, 134838],
+            [161420, 134838],
+            [127663, 134838],
+            [133571, 134838],
+            [131775, 134838],
+            [137313, 134838],
+            [125303, 134838],
+            [184404, 134838],
+            [168639, 134838],
+            [155073, 134838],
+            [128478, 134838],
+            [168102, 134838],
+            [127943, 134838],
+            [167311, 134838],
+            [171940, 134838],
+            [218921, 134838],
+            [133360, 134838],
+            [180023, 134838],
+            [141272, 134860],
+          ],
+          total: 450.03,
+          rate: 107.7,
+          desc: '深圳南山店距目标还差 5.01 万元，缺口最大。',
+        },
+      }
+      function report() {
+        const d = data[month],
+          line = v === 1 ? 5 : 7,
+          alerts = d.stores
+            .filter((t) => (t[3] / t[2]) * 100 > line)
+            .sort((a, b) => b[3] / b[2] - a[3] / a[2])
+        return `<div class="row between wraprow"><h3>华南区经营分析　<span class="tag">V${v}</span></h3><div class="scope"><select aria-label="切换示例数据" id="file"><option value="11" ${month === 11 ? 'selected' : ''}>11 月经营明细.xlsx</option><option value="12" ${month === 12 ? 'selected' : ''}>12 月经营明细.xlsx</option></select>${step === 2 ? '<button data-act="switch">对比 V' + (3 - v) + '</button>' : ''}</div></div>
+<div class="report"><div><small>${month} 月净销售额</small><div class="number">${d.total} <small>万元</small></div><div>目标达成率　<b class="green">${d.rate}%</b></div><small>退款率超过 ${line}% 的门店共 ${alerts.length} 家</small></div>${plot()}</div>
+<div class="result">${result ? '<b>AI 分析 · 模拟回复</b><br>' + (v === 1 ? d.desc : '按退款率降序排列，优先核查高退款门店。') + '<br>退款预警　' + (alerts.map((t) => t[0] + ' ' + ((100 * t[3]) / t[2]).toFixed(1) + '%').join('、') || '无') : '<small>本地数据已更新。点「AI 深度分析」查看发送范围。</small>'}</div>
+<div class="row between wraprow"><button data-act="edit">${step === 2 ? '再看改版过程' : '在 DSH 中修改'}</button><button class="solid" data-act="run">${ic(2)}AI 深度分析</button></div>`
+      }
+      function demo() {
+        const chat = step === 0 || editing
+        return `<div class="box"><div class="tabs">${['从对话生成', '换数据再分析', '对话改版'].map((s, i) => `<button class="${step === i ? 'active' : ''}" data-step="${i}"><i>${i + 1}</i>${s}</button>`).join('')}<button class="reset" data-act="reset" aria-label="重置演示">${ic(11, 16)}<span>重置</span></button></div>
+<div class="flow">${
+          chat
+            ? `<div class="caption">${ic(1, 16)}${editing ? '修改华南区经营分析 · 新会话' : '华南区经营分析 · 原会话'}<span style="margin-left:auto">交互演示</span></div>
+${editing ? '<div style="padding:22px 0"><b>当前版本 V1</b><p>按销售目标达成率排序，退款率超过 5% 的门店会标出预警。</p></div>' : `<div class="bubble">${ic(12)}帮我分析这份 11 月经营明细，找出未达标的门店。</div><div class="reply"><div class="spark">${ic(2, 23)}</div><div><h3>11 月净销售额 406.59 万元</h3><p>目标达成率 97.3%。5 家门店中，厦门思明、佛山禅城和东莞南城未达标。</p></div>${plot()}</div>`}
+<div class="compose"><p>${editing ? '修改「华南区经营分析」，保留旧版。' + tips[3][1] : '把刚才的分析做成一张活页。下个月我换一份 Excel，就能更新图表，点击按钮让 AI 再分析一次。'}</p><div class="row between"><small>${editing ? '发送后生成 V2，保留 V1' : '点右侧发送，试试创建活页'}</small><button data-act="send" class="send solid" aria-label="发送">${ic(10, 22)}</button></div></div>`
+            : report()
+        }</div>
+<div class="note">${ic(13, 16)}${['请在完成工作的原会话里继续发送。新会话不会自动带上刚才的分析。', '这里用示例数据模拟操作，不发送消息。真实运行前需核对材料和工作区。', editing ? '从详情页点「在 DSH 中修改」，在预填的指令后补充修改要求。' : 'V2 已生成。可以切回 V1 对比，或重新运行 AI 分析。'][step]}</div></div>
+<div class="subhead"><h2>${['在原会话里试一句', '让活页支持再次分析', '在修改要求后补充'][step]}</h2><button class="plain" data-nav="8">更多指令示例　›</button></div>${prompts([[1, 2], [2], [3]][step])}`
+      }
+      function render() {
+        q('aside').innerHTML =
+          '<strong>使用指南</strong>' +
+          names
+            .map(
+              (n, i) =>
+                (i === 8 ? '<hr>' : '') +
+                `<button data-nav="${i}" aria-current="${section === i}">${ic(i)}${n}</button>`,
+            )
+            .join('')
+        const a = docs[section]
+        art.innerHTML =
+          section === 1
+            ? '<h1>把一次对话变成可复用的活页</h1><p class="lead">以经营分析为例，试试怎样把这次的做法留下来，下次只需更换数据。</p>' +
+              demo()
+            : `<h1>${a[0]}</h1><p class="lead">${['从想法开始，或者接着一次已经完成的对话。', '', '把重复的判断和整理工作交给 AI，发送前由你确认。', '换一份材料，或让 AI 改变以后的处理方法。', '从「活页 → 工作统计」进入，统计概览和工作汇报共用一个入口。', '全局保存与浏览器导入的使用范围不同。', '把当前画面分享给同一局域网的同事。', '点击问题查看答案。', '复制到会话中，按你的实际工作改写。以下是指令示例，点击复制不会发送。'][section]}</p>${
+                section === 8
+                  ? prompts([5, 6, 7, 8, 9, 10])
+                  : '<div class="box">' +
+                    a
+                      .slice(1)
+                      .map(([h, t]) =>
+                        section === 7
+                          ? `<details><summary>${h}</summary><p>${t}</p></details>`
+                          : `<div class="info"><h3>${h}</h3><p>${t}</p></div>`,
+                      )
+                      .join('') +
+                    '</div>'
+              }${[0, 2, 3].includes(section) ? '<h2>试着这样说</h2>' + prompts(section === 0 ? [0, 1] : section === 2 ? [5, 10] : [3, 4]) : ''}`
+        if (section === 0)
+          art.innerHTML += `<div class="row wraprow" style="margin-top:20px"><button class="solid" data-nav="1">试试从对话生成活页</button><button data-nav="8">找一条指令</button><button data-act="home">试玩六个示例</button></div>`
 
-      function copyText(text, btn) {
-        const old = btn.dataset.old || btn.textContent
-        btn.dataset.old = old
-        const done = (label, ok) => {
-          btn.textContent = label
-          btn.classList.toggle('done', ok)
-          setTimeout(() => {
-            btn.textContent = old
-            btn.classList.remove('done')
-          }, 1800)
+        art.innerHTML += `<footer><button class="plain" data-act="home">‹　返回灵感中心</button><button data-nav="${(section + 1) % 9}">${names[(section + 1) % 9]}　›</button></footer>`
+        q('aside [aria-current=true]').scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
+      function go(n) {
+        section = n
+        render()
+        window.scrollTo(0, 0)
+      }
+      host.go = go
+      function resetDemo() {
+        step = 0
+        month = 11
+        result = false
+        editing = false
+        v = 1
+      }
+      root.addEventListener('change', (e) => {
+        if (e.target.id === 'file') {
+          month = +e.target.value
+          result = false
+          render()
         }
-        const ta = document.createElement('textarea')
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;border:0;padding:0'
-        document.body.appendChild(ta)
-        ta.focus({ preventScroll: true })
-        ta.select()
-        ta.setSelectionRange(0, text.length)
-        let ok = false
-        try {
-          ok = document.execCommand('copy')
-        } catch {}
-        ta.remove()
-        if (ok) return done('已复制', true)
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard
-            .writeText(text)
-            .then(() => done('已复制', true))
-            .catch(() => done('复制失败', false))
+      })
+      root.addEventListener('click', async (e) => {
+        const b = e.target.closest('button')
+        if (!b) return
+        if (b.closest('dialog')) {
+          q('dialog').close(b.value)
           return
         }
-        done('请手动复制', false)
+        const { nav, step: s, copy, act } = b.dataset
+        if (nav != null) return go(+nav)
+        if (copy != null) {
+          const t = tips[+copy][1],
+            o = b.innerHTML
+          try {
+            await navigator.clipboard.writeText(t)
+            b.textContent = '已复制'
+          } catch {
+            const r = document.createRange()
+            r.selectNodeContents(b.parentNode.querySelector('p'))
+            getSelection().removeAllRanges()
+            getSelection().addRange(r)
+            b.textContent = document.execCommand('copy') ? '已复制' : '请手动复制'
+          }
+          setTimeout(() => (b.innerHTML = o), 1500)
+          return
+        }
+        if (s != null) {
+          resetDemo()
+          step = +s
+          editing = step === 2
+          if (step > 0) month = 12
+        } else if (act === 'reset') resetDemo()
+        else if (act === 'home') return guide()
+        else if (act === 'edit') {
+          step = 2
+          editing = true
+          v = 1
+          result = false
+        } else if (act === 'send') {
+          step = editing ? 2 : 1
+          v = editing ? 2 : 1
+          editing = false
+          result = false
+        } else if (act === 'switch') {
+          v = 3 - v
+          result = false
+        } else if (act === 'run') {
+          q('pre').textContent =
+            month +
+            ' 月 · 全部门店 · 单位元\n' +
+            (v === 1 ? '优先分析销售缺口，退款率超过 5% 时预警。' : '按退款率降序，超过 7% 时预警。') +
+            '\n\n门店　销售额　退款额　目标额\n' +
+            data[month].stores.map(([n, t, g, r]) => [n, g, r, t].join('　')).join('\n')
+          q('dialog').returnValue = ''
+          q('dialog').showModal()
+          return
+        } else return
+        render()
+      })
+      q('dialog').onclose = () => {
+        if (q('dialog').returnValue === 'ok') {
+          result = true
+          render()
+        }
       }
+      render()
 
-      $$('[data-copy]').forEach((btn) => {
-        btn.onclick = () => copyText(btn.dataset.copy, btn)
-      })
-
-      const links = $$('.nav a[href^="#"]')
-      links.forEach((link) => {
-        link.addEventListener('click', (e) => {
-          const id = link.getAttribute('href').slice(1)
-          const target = document.getElementById(id)
-          if (!target) return
-          e.preventDefault()
-          links.forEach((a) => a.classList.toggle('on', a === link))
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        })
-      })
-
-      document.body.dataset.ready = '1'
+      host.dataset.ready = '1'
     </script>
   </body>
 </html>

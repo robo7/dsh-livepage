@@ -20,9 +20,9 @@ Turn your ideas into tools you can use anytime.</p>
 <details>
 <summary>English · Quick start</summary>
 
-Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share a read-only snapshot over your local network.
+Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share a read-only view over your local network. Supported metrics keep updating while DSH runs, even with the author’s browser closed.
 
-LivePage 0.7.0-alpha.10 supports 13 tested DSH Web versions, including 0.3.0-rc.5. Support for 0.4.0-alpha.1 and alpha.2 is experimental. See the [compatibility table](#支持版本). Restart DSH Web after installation.
+For the 0.7.0-rc.1 source revision, background sharing was verified on DSH Web 0.2.0-rc.2, 0.2.2-rc.5, and 0.3.0-rc.5 on macOS. The 13-host table records the earlier alpha.9 baseline. Restart DSH Web after installing.
 
 Try this prompt in a conversation.
 
@@ -34,7 +34,9 @@ Try this prompt in a conversation.
 
 ## 支持版本
 
-**活页 0.7.0-alpha.10** 已在以下 13 个 DSH Web 版本完成安装和主要功能回归。
+**当前源码：0.7.0-rc.1。** 后台动态分享已在 DSH Web `0.2.0-rc.2`、`0.2.2-rc.5`、`0.3.0-rc.5` 的真实隔离环境中验证，每版 8 组场景，详见[验收报告](docs/background-share-validation.md)。本轮没有重跑其余宿主或 Windows。
+
+下表是 [0.7.0-alpha.9 的历史兼容基线](docs/compatibility.md)，共 13 个 DSH Web 版本。安装声明沿用该范围；请勿将这 13 版等同于 rc.1 新功能的实测范围。
 
 | DSH Web | 支持情况 |
 | --- | --- |
@@ -47,21 +49,17 @@ Try this prompt in a conversation.
 
 ## 快速开始
 
-准备好 Node.js 和 pnpm。新版 DSH 要求 Node.js `^24.22.3 || >=26.13.1`。
-
-下载 [GitHub 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-alpha.10/dsh-livepage-0.7.0-alpha.10.tgz)，进入下载目录后运行
+要试用当前 `main` 的 **0.7.0-rc.1 源码**，准备好 Node.js 和 pnpm，克隆或更新仓库，然后在根目录运行：
 
 ```sh
-dsh plugin --profile web add ./dsh-livepage-0.7.0-alpha.10.tgz
+npm ci
+npm pack --offline
+dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.1.tgz
 ```
 
-也可以在 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions) 确认版本后指定安装
+如果只需要已发布的安装包，可在 [GitHub Releases](https://github.com/robo7/dsh-livepage/releases) 或 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions) 选择实际可用版本。源码提交不会自动发布安装包。
 
-```sh
-dsh plugin --profile web add dsh-livepage@0.7.0-alpha.10
-```
-
-**安装后重启 DSH Web**，打开侧栏的「活页」。可以先到「活页灵感中心」试玩，也可以在任意项目会话中直接发送下面的指令。
+**安装后重启 DSH Web**，打开侧栏的「活页」。可以先到「活页灵感中心」试玩六个示例，用「从已有对话生成活页」演练创建、换数据和改版，也可以在任意项目会话中直接发送下面的指令。
 
 ```text
 /livepage 创建「发版检查板」，列出接口兼容检查、移动端回归、回滚方案演练。
@@ -130,7 +128,7 @@ dsh plugin --profile web add dsh-livepage@0.7.0-alpha.10
 
 - **跨项目打开**　会话创建的活页默认保存在 `~/.dsh/livepages`。切换项目后仍能在侧栏找到。手动导入的 HTML 只保存在当前浏览器。
 - **保留历史**　改版会生成新版本。移至回收站后，恢复时会带回全部历史版本。
-- **分享当前画面**　调整筛选条件后点「分享」，可设置密码，生成局域网只读快照。内容不会随原页更新。停止分享能关闭链接，无法收回已保存的副本。
+- **局域网只读分享**　点「分享」即可生成链接，密码可选。内置工作统计和已声明公开数值的受信 JSON 活页会先列明同步范围，确认后由 DSH 后台更新，关闭浏览器也能继续。每位访客保留自己的筛选。其他作品分享当前画面；本地换表可跟随已打开的详情页更新。停止分享或退出 DSH 后链接失效。 [三版真实宿主验收](docs/background-share-validation.md)。
 
 ## 目录结构
 

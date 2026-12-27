@@ -11,4 +11,5 @@ node_modules/
 
 # Build & Release Artifacts
 client.js
+server/guest-workstats.html
 *.tgz

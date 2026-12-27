@@ -1,3 +1,4 @@
+import {checkAgent} from './check.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {randomUUID} from 'node:crypto'
@@ -118,7 +119,9 @@ function task(){
  if(!update&&v)fail('已存在同名活页')
  if(update&&(!v||String(v)!==extra))fail('目标版本已经变化，请重新核对')
  if(v>=9999999)fail('版本号超限')
- writeVersion(v,readDraft(arg))
+ const html=readDraft(arg)
+ checkAgent(html)
+ writeVersion(v,html)
 }
 function acquireLock(){
  const owner=path.join(lock,'owner.json'),token=randomUUID(),record=JSON.stringify({pid:process.pid,token})
@@ -153,9 +156,21 @@ function acquireLock(){
 }
 let unlock
 try{
- checkDir(dir);if(['trash','restore','delete','inspect-trash','purge'].includes(action))checkDir(bin)
- if(rest.length)fail('参数过多')
- unlock=acquireLock()
- task()
+ if(action==='check'){
+  if(!name||extra!==undefined||rest.length)fail('用法 check 草稿.tmp [请求样例.json]')
+  let sample
+  if(arg!==undefined){
+    if(!arg.endsWith('.json'))fail('请使用 JSON 样例文件')
+    const buf=readRegularFile(path.resolve(arg),65536)
+    if(!buf)fail('样例文件不存在或超过 64 KiB')
+    sample=buf.toString('utf8')
+  }
+  print({valid:true,agent:checkAgent(readDraft(name),sample)})
+ }else{
+  checkDir(dir);if(['trash','restore','delete','inspect-trash','purge'].includes(action))checkDir(bin)
+  if(rest.length)fail('参数过多')
+  unlock=acquireLock()
+  task()
+ }
 }catch(e){console.error(e.message);process.exitCode=1}
 finally{unlock?.()}

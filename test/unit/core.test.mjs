@@ -29,11 +29,43 @@ assert.equal(globalDir({DSH_HOME:dshHome}),path.join(path.resolve(dshHome),'live
 assert.equal(globalDir({DSH_HOME:'   '}),path.join(os.homedir(),'.dsh','livepages'))
 assert.equal(globalDir({}),path.join(os.homedir(),'.dsh','livepages'))
 
+// Draft validation is read-only and applies identically on create/update.
+const template=fs.readFileSync(new URL('../../examples/华南区经营分析.v1.livepage.html',import.meta.url),'utf8')
+const checked=path.join(wsA,'check.tmp')
+fs.writeFileSync(checked,template)
+assert.equal(cmd(wsA,'check',checked).agent.action,'salesReview')
+const requestFile=path.join(wsA,'sample.json')
+const request={action:'estimate',input:{hours:2,ready:false,notes:'synthetic'}}
+const manifest={v:1,id:request.action,title:'核对',instruction:'核对输入',inputs:{hours:'number',ready:'boolean',notes:'text'},output:'text'}
+fs.writeFileSync(checked,'<html><title>自定义</title><script type="application/json" id="livepage-agent">'+JSON.stringify(manifest)+'</script></html>')
+fs.writeFileSync(requestFile,JSON.stringify(request))
+const checkedRequest=cmd(wsA,'check',checked,requestFile)
+assert.equal(checkedRequest.agent.requestValid,true)
+assert(!JSON.stringify(checkedRequest).includes('synthetic'))
+for(const invalid of [{...request,action:'unexpected'},{...request,prompt:'injected'},{...request,input:{...request.input,ready:'false'}},{...request,input:{hours:1}},null]){
+ fs.writeFileSync(requestFile,JSON.stringify(invalid))
+ assert.match(failCmd(wsA,'check',checked,requestFile),/样例请求/)
+}
+assert(!fs.existsSync(storeDir))
+for(const bad of [
+ template.replace('"v": 1','"v": 1, "v": 1'),
+ template.replace('"output": "text"','"output": "html"'),
+ template.replace('type="application/json"','type="text/javascript"'),
+ template.replace('</html>','<script type="application/json" id="livepage-agent">{}</script></html>')
+]){
+ fs.writeFileSync(checked,bad)
+ assert.match(failCmd(wsA,'check',checked),/livepage-agent/)
+ assert.match(failCmd(wsA,'create','测试失败',checked),/livepage-agent/)
+}
+assert.deepEqual(cmd(wsA,'list'),[])
+
 // 2. Cross-workspace create/update into one shared global directory (never ./livepages/).
 assert.equal(cmd(wsA,'list').length,0)
 const draftA=path.join(wsA,'测试.tmp')
 fs.writeFileSync(draftA,'<html><title>跨项目</title><body>v1</body></html>')
 assert.equal(cmd(wsA,'create','作品','测试.tmp').version,1)
+assert.match(failCmd(wsA,'update','作品',checked,'1'),/livepage-agent/)
+assert.equal(cmd(wsA,'check',draftA).agent,null)
 assert.ok(fs.existsSync(path.join(storeDir,'作品.v1.livepage.html')))
 assert.ok(!fs.existsSync(path.join(wsA,'livepages')))
 const firstFile=path.join(storeDir,'作品.v1.livepage.html')
@@ -230,7 +262,7 @@ try{
   })},
  }
  await apply(ctx)
- assert.equal(routeCount,15)
+ assert.equal(routeCount,18)
  assert.equal(registeredProvider.name,'dsh-livepage')
  const list=await registeredProvider.list({})
  assert.equal(list.length,1)

@@ -1,6 +1,6 @@
 {
   "name": "dsh-livepage",
-  "version": "0.7.0-alpha.10",
+  "version": "0.7.0-rc.1",
   "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
   "homepage": "https://github.com/robo7/dsh-livepage#readme",
   "repository": {
@@ -73,7 +73,8 @@
     "build": "node scripts/build.cjs",
     "prepare": "npm run build",
     "test": "npm run test:unit",
-    "test:unit": "node test/unit/core.test.mjs && node test/unit/new-chat.test.cjs && node test/unit/weekly.test.mjs && node test/unit/web-auth.test.mjs",
-    "test:browser": "npm run build && node test/browser/scan.test.cjs && node test/browser/sample-name.test.cjs && node test/browser/weekly.test.cjs && node test/browser/auto-update.test.cjs && node test/browser/source-view.test.cjs && node test/browser/share.test.mjs && node test/browser/recycle.test.mjs && node test/browser/purge.test.mjs && node test/browser/import-size.test.cjs"
+    "test:unit": "node test/unit/core.test.mjs && node test/unit/new-chat.test.cjs && node test/unit/weekly.test.mjs && node test/unit/web-auth.test.mjs && node test/unit/agent.test.cjs && node test/unit/share-background.test.mjs",
+    "test:browser": "npm run build && node test/browser/scan.test.cjs && node test/browser/sample-name.test.cjs && node test/browser/weekly.test.cjs && node test/browser/auto-update.test.cjs && node test/browser/source-view.test.cjs && node test/browser/share.test.mjs && node test/browser/recycle.test.mjs && node test/browser/purge.test.mjs && node test/browser/import-size.test.cjs",
+    "watch": "node scripts/watch.cjs"
   }
 }

@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>经营看板</title>
+<script id="livepage" type="application/json">{"v":1,"source":"json","share":{"view":"metrics","fields":[{"key":"month","label":"月份"},{"key":"net","label":"净销售额","divisor":10000,"digits":2,"unit":"万元"},{"key":"target","label":"目标额","divisor":10000,"digits":2,"unit":"万元"}],"compare":{"actual":"net","target":"target"}}}</script>
+<style>
+body{background:#f2f6f6;color:#173734;font:16px/1.65 system-ui;margin:0}
+main{max-width:780px;margin:7vh auto;background:#fff;border:1px solid #d4e5e1;border-radius:20px;padding:40px}
+small{color:#53746b}section{display:flex;gap:14%;margin:32px 0}b{display:block;font-size:36px}
+#rate{color:#00846c}.track{position:relative;background:#edf4f2;height:22px;border-radius:5px}
+#bar{height:100%;background:#0a927b;border-radius:5px}i{position:absolute;left:80%;height:36px;top:-7px;border-left:2px solid #26363c}
+footer{margin-top:36px;background:#eff9f4;padding:14px;color:#016349}
+</style>
+<main><small>经营分析　 /　 月度汇总</small><h1 id="title">经营看板</h1>
+<section><div>净销售额（万元）<b id="net">—</b></div><div>目标达成率<b id="rate">—</b></div></section>
+<p>销售进度　<small>竖线为当月目标</small></p>
+<div class="track"><div id="bar"></div><i></i></div><footer id="delta"></footer></main>
+<script>
+window.LivePage?.subscribe(d=>{
+ const set=(id,value)=>document.getElementById(id).textContent=value
+ set('title',d.month+' 月经营看板')
+ set('net',(d.net/10000).toFixed(2))
+ set('rate',(100*d.net/d.target).toFixed(1)+'%')
+ document.getElementById('bar').style.width=Math.min(100,80*d.net/d.target)+'%'
+ set('delta',(d.net>=d.target?'超过目标 ':'距目标还差 ')+(Math.abs(d.net-d.target)/10000).toFixed(2)+' 万元')
+})
+</script></html>

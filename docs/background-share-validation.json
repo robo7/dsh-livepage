@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-27",
+  "platform": "macOS 15.5 arm64",
+  "node": "24.24.0",
+  "plugin": "0.7.0-rc.1 (unreleased worktree)",
+  "environment": "isolated real DSH Web; loopback-only network substitution",
+  "externalModelCalls": 0,
+  "runs": [
+    {
+      "version": "0.2.0-rc.2",
+      "plugin": "0.7.0-rc.1",
+      "checks": {
+        "staticAndCancel": {
+          "cancelCreatesNoShare": true,
+          "visibleSnapshotOnly": true,
+          "noStateEndpoint": true
+        },
+        "ownerConsent": {
+          "jsonFields": 3,
+          "untrustedHasNoBackground": true,
+          "statsPassword": true
+        },
+        "afterOwnerExit": {
+          "sales": "406.59 → 450.03",
+          "rate": "102.3%",
+          "realWriteAdded": 4,
+          "guestRanges": [
+            3,
+            1
+          ],
+          "metricFilter": "net",
+          "guestNavigations": 0
+        },
+        "scope": {
+          "noPrivateFields": true,
+          "hiddenOnlyChangeKeepsRevision": true,
+          "guestHasNoOwnerRequests": true
+        },
+        "workspaceIsolation": {
+          "secondWorkspaceRealWriteLines": 4,
+          "selectedViewStayedAt": 4,
+          "afterArchivingSelectedSession": 0
+        },
+        "withoutBrowsers": {
+          "hostUpdatedBeforeNextRequest": true,
+          "freshVisitorNet": "480.00",
+          "sameLink": true
+        },
+        "recoverSource": {
+          "malformedDataHidden": true,
+          "sameScopeRecovered": true
+        },
+        "cleanup": {
+          "ownerStopRevoked": true,
+          "hostExitRevokedOther": true
+        }
+      },
+      "errors": [],
+      "chrome": "159.0.8154.113"
+    },
+    {
+      "version": "0.2.2-rc.5",
+      "plugin": "0.7.0-rc.1",
+      "checks": {
+        "staticAndCancel": {
+          "cancelCreatesNoShare": true,
+          "visibleSnapshotOnly": true,
+          "noStateEndpoint": true
+        },
+        "ownerConsent": {
+          "jsonFields": 3,
+          "untrustedHasNoBackground": true,
+          "statsPassword": true
+        },
+        "afterOwnerExit": {
+          "sales": "406.59 → 450.03",
+          "rate": "102.3%",
+          "realWriteAdded": 4,
+          "guestRanges": [
+            3,
+            1
+          ],
+          "metricFilter": "net",
+          "guestNavigations": 0
+        },
+        "scope": {
+          "noPrivateFields": true,
+          "hiddenOnlyChangeKeepsRevision": true,
+          "guestHasNoOwnerRequests": true
+        },
+        "workspaceIsolation": {
+          "secondWorkspaceRealWriteLines": 4,
+          "selectedViewStayedAt": 4,
+          "afterArchivingSelectedSession": 0
+        },
+        "withoutBrowsers": {
+          "hostUpdatedBeforeNextRequest": true,
+          "freshVisitorNet": "480.00",
+          "sameLink": true
+        },
+        "recoverSource": {
+          "malformedDataHidden": true,
+          "sameScopeRecovered": true
+        },
+        "cleanup": {
+          "ownerStopRevoked": true,
+          "hostExitRevokedOther": true
+        }
+      },
+      "errors": [],
+      "chrome": "159.0.8154.113"
+    },
+    {
+      "version": "0.3.0-rc.5",
+      "plugin": "0.7.0-rc.1",
+      "checks": {
+        "staticAndCancel": {
+          "cancelCreatesNoShare": true,
+          "visibleSnapshotOnly": true,
+          "noStateEndpoint": true
+        },
+        "ownerConsent": {
+          "jsonFields": 3,
+          "untrustedHasNoBackground": true,
+          "statsPassword": true
+        },
+        "afterOwnerExit": {
+          "sales": "406.59 → 450.03",
+          "rate": "102.3%",
+          "realWriteAdded": 4,
+          "guestRanges": [
+            3,
+            1
+          ],
+          "metricFilter": "net",
+          "guestNavigations": 0
+        },
+        "scope": {
+          "noPrivateFields": true,
+          "hiddenOnlyChangeKeepsRevision": true,
+          "guestHasNoOwnerRequests": true
+        },
+        "workspaceIsolation": {
+          "secondWorkspaceRealWriteLines": 4,
+          "selectedViewStayedAt": 4,
+          "afterArchivingSelectedSession": 0
+        },
+        "withoutBrowsers": {
+          "hostUpdatedBeforeNextRequest": true,
+          "freshVisitorNet": "480.00",
+          "sameLink": true
+        },
+        "recoverSource": {
+          "malformedDataHidden": true,
+          "sameScopeRecovered": true
+        },
+        "cleanup": {
+          "ownerStopRevoked": true,
+          "hostExitRevokedOther": true
+        }
+      },
+      "errors": [],
+      "chrome": "159.0.8154.113"
+    }
+  ],
+  "runtimeSha256": {
+    "client.js": "e6dbdeb56ee9208b0eb60c1dbc3ddffdb977573b82af795a9e8c9dc3b9251be8",
+    "server/share.mjs": "169aa1a5a5b963bd17cac07fd6c87203d651598d97b6a9d9978de61aea3d1948",
+    "server/share-guest.mjs": "c4a982e086bdb935145678b4d837d9ae97fea639a88a765775fd3027f7dbf971",
+    "server/share-sources.mjs": "9b7a70cab88eb3aaf65d7b24adcb22a420dddf43874f68a8bc0f4e2a2b3d7fb2",
+    "server/guest-workstats.html": "63929a6b458c8cb78fffa85250b99c75528d6f42bd99a2e5c9cb5b5c11318e39",
+    "index.js": "24b51ff1e2d8b1811dbdde2f90c3cc43a1ff686ba96642bc804874981bc9cf27",
+    "skill/SKILL.md": "ed7d076f9a1ee8d5e6b1dfa8e2fa7dd55f4339d7a9f254334f4be03e1f4b029d"
+  }
+}

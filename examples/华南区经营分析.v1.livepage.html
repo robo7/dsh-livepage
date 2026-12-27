@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>华南区经营分析</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      --line: #e1e6eb;
+      --text: #172532;
+      --sub: #69798a;
+      --green: #007f6b;
+      --mint: #e6f7f1;
+      --blue: #315de6;
+      --orange: #c65b24;
+      font:
+        14px/1.65 'PingFang SC',
+        'Microsoft YaHei',
+        system-ui,
+        sans-serif;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    svg {
+      flex: none;
+      vertical-align: middle;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      color: inherit;
+      font: inherit;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: none;
+      white-space: nowrap;
+      font-weight: 500;
+      border: 1px solid transparent;
+      line-height: 1.5;
+      transition: background 0.16s;
+    }
+    button:hover {
+      background: #eef2f5;
+    }
+    button:focus-visible,
+    summary:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #8bb5ff;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    small,
+    .sub {
+      color: var(--sub);
+      font-size: 12px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 22px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    b,
+    strong {
+      font-weight: 620;
+    }
+    .flex,
+    .bar,
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    .small {
+      font-size: 13px;
+      padding: 5px 9px;
+    }
+    .icon {
+      padding: 6px;
+    }
+    .out {
+      background: white;
+      border-color: #d9e1e7;
+      box-shadow: 0 1px 2px #13213804;
+    }
+    .main {
+      background: var(--green);
+      color: white;
+      border-color: #007b68;
+    }
+    .main:hover {
+      background: #006a59;
+    }
+    .blue {
+      background: var(--blue);
+      color: white;
+    }
+    .blue:hover {
+      background: #274cbf;
+    }
+    .green {
+      color: var(--green);
+    }
+    .orange {
+      color: var(--orange);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f0f3f6;
+      color: #526374;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .ok {
+      background: var(--mint);
+      color: var(--green);
+    }
+    .brand {
+      font: bold 20px system-ui;
+      letter-spacing: -0.95px;
+      color: #151b23;
+    }
+    .brand span {
+      font: 700 9px/1.4 system-ui;
+      background: #1b2129;
+      color: white;
+      letter-spacing: 0.3px;
+      border-radius: 3px;
+      padding: 1px 4px;
+      margin-left: 5px;
+    }
+    .logo {
+      margin-right: 5px;
+      color: #121c27;
+    }
+    .workspace {
+      overflow: auto;
+      background: #f2f5f7;
+      min-width: 0;
+      padding: 16px 18px 25px;
+      container-type: inline-size;
+    }
+    .single .workspace {
+      max-width: 1240px;
+      margin: auto;
+      padding: 22px 30px 50px;
+    }
+    .bar {
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #536576;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sheet {
+      background: white;
+      border: 1px solid #dfe6ea;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px #122a4004;
+    }
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+    }
+    .dash {
+      padding: 22px 24px;
+    }
+    .heading .sub {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .heading button {
+      font-size: 13px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 0.85fr;
+      gap: 0;
+      margin-bottom: 22px;
+    }
+    .metric {
+      border-left: 1px solid #e5ebee;
+      padding-left: 19px;
+      min-width: 0;
+    }
+    .metric:first-child {
+      border: 0;
+      padding: 0;
+    }
+    .metric > span {
+      font-size: 13px;
+      color: #546775;
+    }
+    .metric b {
+      display: block;
+      font: 650 clamp(21px, 3.7cqw, 32px) / 1.5 system-ui;
+      letter-spacing: -0.9px;
+    }
+    .metric small {
+      display: block;
+      font-size: 11px;
+    }
+    .section {
+      border-top: 1px solid #e8ecef;
+      padding-top: 16px;
+    }
+    .legend {
+      font-size: 11px;
+      color: var(--sub);
+      gap: 6px;
+    }
+    .key {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #11a48b;
+      border-radius: 2px;
+    }
+    .dashline {
+      width: 15px;
+      border-top: 2px dashed #869ab3;
+      margin-left: 6px;
+    }
+    .chart {
+      margin: 13px 0 19px;
+      position: relative;
+      padding-left: 34px;
+    }
+    .plot {
+      height: clamp(104px, 16vh, 185px);
+      position: relative;
+      display: flex;
+      align-items: end;
+      gap: clamp(2px, 0.65cqw, 10px);
+    }
+    .axis {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      border-top: 1px dashed #e7ecef;
+      pointer-events: none;
+    }
+    .axis span {
+      position: absolute;
+      right: calc(100% + 9px);
+      top: -10px;
+      font-size: 10px;
+      color: #8292a1;
+    }
+    .bars {
+      height: 100%;
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .bars i {
+      display: block;
+      width: 100%;
+      max-width: 32px;
+      background: #64c8b7;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.3s;
+    }
+    .bars i.high {
+      background: #069c83;
+    }
+    .bars:hover i {
+      background: #2069c7;
+    }
+    .bars span {
+      position: absolute;
+      bottom: -21px;
+      font-size: 10px;
+      color: #7b8c98;
+    }
+    .plot svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+    .note {
+      margin: 30px 0 20px;
+      background: #eff9f6;
+      border: 1px solid #dcefe9;
+      color: #1a5c51;
+      font-size: 13px;
+      line-height: 1.7;
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .note svg {
+      margin-top: 2px;
+    }
+    .insights b {
+      font-weight: 650;
+    }
+    .seg {
+      background: #f1f4f6;
+      border-radius: 7px;
+      padding: 3px;
+      display: inline-flex;
+    }
+    .seg button {
+      padding: 3px 9px;
+      font-size: 12px;
+      color: #647483;
+    }
+    .seg .chosen {
+      background: white;
+      box-shadow: 0 1px 4px #16374b16;
+      color: #162637;
+    }
+    .tableWrap {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+      white-space: nowrap;
+      margin-top: 10px;
+    }
+    th {
+      font-weight: 500;
+      font-size: 12px;
+      color: #697b89;
+      background: #f6f8fa;
+    }
+    td,
+    th {
+      padding: 9px 8px;
+    }
+    td {
+      border-bottom: 1px solid #edf1f3;
+    }
+    tr:last-child td {
+      border: 0;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tbody tr:hover {
+      background: #f8fafa;
+    }
+    .rate {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .rate .track {
+      height: 6px;
+      background: #ebf2f2;
+      flex: 1;
+      min-width: 36px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .track div {
+      background: #93cabe;
+      height: 100%;
+      border-radius: 6px;
+    }
+    .rate b {
+      min-width: 52px;
+      font-size: 12px;
+    }
+    .rank {
+      color: #8796a3;
+      display: inline-block;
+      min-width: 23px;
+    }
+    .refund {
+      background: #edf8f5;
+      color: #006a58;
+    }
+    .bad {
+      background: #fff0e9;
+      color: #bd4c22;
+      font-weight: 620;
+    }
+    .under {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #71838c;
+      font-size: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .welcome {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .welcome .grow {
+      min-width: 210px;
+    }
+    .welcome h1 {
+      font-size: 24px;
+    }
+    .welcome p {
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .drop {
+      background: white;
+      border: 1px dashed #95c5bb;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+      flex-wrap: wrap;
+    }
+    .drop .grow {
+      min-width: 170px;
+    }
+    .drop .tile {
+      background: var(--mint);
+      padding: 10px;
+      color: #07816c;
+      border-radius: 10px;
+    }
+    .drop.over {
+      background: #e7faf4;
+      border-color: #008b70;
+    }
+    .hint {
+      font-size: 13px;
+      color: #566877;
+      margin-bottom: 12px;
+    }
+    .highlight {
+      background: #e4f3ff;
+      color: #2052a0;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .old {
+      border-left: 3px solid #e0a949;
+      padding: 8px 12px;
+      background: #fff7e5;
+      margin-bottom: 14px;
+    }
+    .library {
+      max-width: 960px;
+      margin: 38px auto;
+      padding: 0 30px;
+    }
+    @container (max-width:720px) {
+      .dash {
+        padding: 18px;
+      }
+      .metric {
+        padding-left: 13px;
+      }
+      td,
+      th {
+        padding: 8px 6px;
+      }
+      .heading h1 {
+        font-size: 19px;
+      }
+      .metrics {
+        margin-bottom: 17px;
+      }
+      .rate .track {
+        min-width: 29px;
+      }
+      .heading {
+        margin-bottom: 14px;
+      }
+      .note {
+        margin-bottom: 14px;
+      }
+    }
+    @container (max-width:520px) {
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .metric:nth-child(3) {
+        border: 0;
+        padding: 0;
+      }
+      .legend {
+        font-size: 10px;
+      }
+      .dash {
+        padding: 14px;
+      }
+      .rate .track {
+        display: none;
+      }
+      .heading h1 {
+        font-size: 18px;
+      }
+      .plot {
+        gap: 2px;
+      }
+      .bar {
+        gap: 5px;
+      }
+      .rank {
+        display: none;
+      }
+      .note {
+        padding: 10px;
+      }
+      .metric b {
+        font-size: 23px;
+      }
+      .section .flex {
+        flex-wrap: wrap;
+      }
+      .seg button {
+        padding: 3px 6px;
+      }
+      .heading .sub {
+        font-size: 11px;
+      }
+      .chart {
+        padding-left: 27px;
+      }
+      .dash .tableWrap {
+        font-size: 12px;
+      }
+    }
+    body {
+      background: #f2f5f7;
+    }
+    .workspace {
+      max-width: 1160px;
+      margin: auto;
+    }
+    .review {
+      background: white;
+      border: 1px solid var(--line);
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+    }
+    #answer {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #status {
+      color: var(--sub);
+    }
+    #run {
+      background: #007f6b;
+      color: white;
+    }
+    #run:disabled {
+      opacity: 0.5;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .controls b {
+      margin-right: auto;
+      overflow-wrap: anywhere;
+    }
+    input {
+      max-width: 100%;
+    }
+  </style>
+  <script id="livepage-agent" type="application/json">
+    {
+      "v": 1,
+      "id": "salesReview",
+      "title": "AI 深度分析",
+      "instruction": "只依据本次门店汇总，按缺口列出未达标门店、金额依据和建议核查的问题。金额单位为元。区分事实和假设，不补造原因，不要求执行外部操作。",
+      "inputs": {
+        "period": "text",
+        "scope": "text",
+        "stores": [
+          {
+            "name": "text",
+            "netSales": "number",
+            "target": "number",
+            "refund": "number",
+            "grossSales": "number"
+          }
+        ]
+      },
+      "output": "text"
+    }
+  </script>
+
+  <div class="workspace">
+    <section class="review">
+      <div class="controls">
+        <b id="filename">华南区经营分析</b><button class="out" id="import">导入 Excel</button
+        ><input type="file" id="book" accept=".xlsx" hidden /><button id="run" disabled>AI 深度分析</button>
+      </div>
+      <div id="status" role="status">导入单月 Excel，查看净销售额、每日趋势和门店排名。</div>
+      <div id="answer"></div>
+    </section>
+    <div id="report"></div>
+  </div>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      esc = (x) =>
+        String(x ?? '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        )
+    const icons = { spark: 'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z' }
+    const ic = (k, n = 17) =>
+      '<svg width="' +
+      n +
+      '" height="' +
+      n +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      icons[k] +
+      '"/></svg>'
+    const btn = (id, t, k = '', c = '') =>
+      '<button type="button" data-a="' + id + '" class="' + c + '">' + (k ? ic(k) : '') + t + '</button>'
+    const n = (x, d = 1) => x.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d })
+    const w = (x) => n(x / 10000),
+      pct = (x) => n(x * 100) + '%',
+      mon = (r) => r[0][0].slice(0, 7)
+    const month = (r) => mon(r).replace('-', ' 年 ') + ' 月'
+    function calc(rows, r) {
+      const shops = new Map(),
+        days = new Map()
+      function add(o, a, b, c) {
+        o.g += a
+        o.f += b
+        o.t += c
+        o.x = o.g - (r.net ? o.f : 0)
+        o.rate = o.x / o.t
+        o.gap = o.x - o.t
+        o.ref = o.g ? o.f / o.g : 0
+        return o
+      }
+      const zero = (name) => ({ name, g: 0, f: 0, t: 0 }),
+        total = zero('合计')
+      for (const [d, m, a, b, c] of rows) {
+        add(total, a, b, c)
+        shops.set(m, add(shops.get(m) || zero(m), a, b, c))
+        days.set(d, add(days.get(d) || zero(d), a, b, c))
+      }
+      const list = [...shops.values()].sort((a, b) => b[r.sort] - a[r.sort]),
+        worst = [...list].sort((a, b) => a.gap - b.gap)[0],
+        miss = list.filter((a) => a.gap < 0),
+        high = r.refund == null ? [] : list.filter((a) => a.ref * 100 > r.refund)
+      return {
+        ...total,
+        list,
+        days: [...days.values()].sort((a, b) => a.name.localeCompare(b.name)),
+        worst,
+        miss,
+        high,
+      }
+    }
+    const label = (r) => (r.net ? '净销售额' : '销售额')
+    function conclusion(a, r) {
+      let x =
+        a.gap >= 0 ? '整体超出目标 <b>' + w(a.gap) + ' 万元</b>' : '距目标还差 <b>' + w(-a.gap) + ' 万元</b>'
+      x += a.miss.length
+        ? '。' +
+          a.miss.length +
+          ' 家门店未达标，其中 <b>' +
+          esc(a.worst.name) +
+          '</b> 缺口最大，为 ' +
+          w(-a.worst.gap) +
+          ' 万元。'
+        : '，全部门店均已达标。'
+      if (r.refund != null)
+        x += a.high.length
+          ? `<br><b class="orange">退款预警</b>　${a.high.map((t) => esc(t.name) + ' ' + pct(t.ref)).join('、')}，超过 ${r.refund}% 的预警线。`
+          : ` 所有门店的退款率均未超过 ${r.refund}%。`
+      return x
+    }
+    const metric = (k, v, sub, c = '') =>
+      `<div class="metric"><span>${k}</span><b class="${c}">${v}</b><small>${sub}</small></div>`
+    function chart(a) {
+      const max = Math.max(...a.days.flatMap((d) => [d.x, d.t])),
+        step = Math.max(0.001, Math.ceil(max / 30000)),
+        top = step * 30000
+      const pts = a.days
+        .map((d, i) => ((i + 0.5) * 100) / a.days.length + ',' + (100 - (100 * d.t) / top))
+        .join(' ')
+      return `<div class="chart"><div class="plot">${[0, 1, 2, 3].map((i) => `<div class="axis" style="bottom:${(i * 100) / 3}%"><span>${+(step * i).toFixed(3)}</span></div>`).join('')}${a.days.map((d, i) => `<div class="bars" data-day="${i}" tabindex="0" aria-label="${d.name} 销售 ${n(d.x, 2)}"><i class="${d.x >= d.t ? 'high' : ''}" style="height:${Math.max(0.3, (100 * d.x) / top)}%"></i>${i % Math.ceil(a.days.length / 8) === 0 ? '<span>' + d.name.slice(8) + '</span>' : ''}</div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#697f9e" stroke-width="1.7" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg></div></div>`
+    }
+    const orderName = (r) => ({ x: label(r), ref: '退款率', rate: '达成率' })[r.sort]
+    function dashboard(file, r) {
+      const a = calc(file.rows, r),
+        all = a.list.length,
+        avg = a.x / a.days.length
+      const shown = filter === 'miss' ? a.miss : filter === 'high' ? a.high : a.list
+      return `<div class="sheet dash"><div class="heading"><div><h1>${month(file.rows)}经营分析</h1><p class="sub">${all} 家门店　/　${file.rows.length} 条日明细　/　金额单位为万元</p></div></div>
+ <div class="metrics">${metric(label(r), w(a.x), '日均 ' + w(avg) + ' 万元') + metric('目标达成率', pct(a.rate), '目标 ' + w(a.t) + ' 万元', 'green') + metric('达标门店', all - a.miss.length + '<span style="font-size:15px;font-weight:500;color:#80909f"> / ' + all + '</span>', a.miss.length + ' 家未达标') + (r.refund != null ? metric('退款率', pct(a.ref), a.high.length + ' 家超过 ' + r.refund + '%', a.high.length ? 'orange' : '') : metric('退款额', w(a.f), '销售额 ' + w(a.g)))}</div>
+ <div class="section"><div class="flex between"><h3>每日销售趋势</h3><div class="flex legend"><i class="key"></i>${label(r)}<i class="dashline"></i>目标额</div></div>${chart(a)}</div>
+ <div class="note">${ic('spark', 18)}<div class="insights">${conclusion(a, r)}</div></div>
+ <div class="flex between wrap"><h3>门店排名 <small style="font-weight:400">　按${orderName(r)}排序</small></h3><div class="seg">${['all', 'miss', ...(r.refund != null ? ['high'] : [])].map((x, i) => btn('filter-' + x, ['全部', '未达标', '退款预警'][i], '', x === filter ? 'chosen' : '')).join('')}</div></div>
+ <div class="tableWrap"><table><thead><tr><th>门店</th><th>${label(r)}</th><th>目标</th><th style="width:31%">达成率</th><th>差额</th>${r.refund != null ? '<th class="refund">退款率</th>' : ''}</tr></thead><tbody>${shown.map((x) => `<tr><td><span class="rank">${a.list.indexOf(x) + 1}</span>${esc(x.name)}</td><td>${w(x.x)}</td><td>${w(x.t)}</td><td><div class="rate"><div class="track"><div style="width:${(100 * x.rate) / Math.max(1.2, ...a.list.map((y) => y.rate))}%;${x.rate >= 1 ? 'background:#008b76' : ''}"></div></div><b>${pct(x.rate)}</b></div></td><td class="${x.gap < 0 ? 'orange' : 'green'}">${x.gap > 0 ? '+' : ''}${w(x.gap)}</td>${r.refund != null ? '<td class="' + (x.ref * 100 > r.refund ? 'bad' : 'refund') + '">' + pct(x.ref) + '</td>' : ''}</tr>`).join('') || '<tr><td colspan="6">没有符合条件的门店</td></tr>'}</tbody></table></div></div>`
+    }
+    async function readBook(bytes, name) {
+      if (bytes.byteLength > 8 * 1024 * 1024) throw Error('请选择 8 MB 以内的工作簿。')
+      const b = new Uint8Array(bytes),
+        v = new DataView(bytes),
+        u16 = (i) => v.getUint16(i, true),
+        u32 = (i) => v.getUint32(i, true),
+        decoder = new TextDecoder()
+      let pos = b.length - 22
+      while (pos >= 0 && u32(pos) !== 0x06054b50) pos--
+      if (pos < 0) throw Error('请导入未加密的 .xlsx 文件。')
+      const entries = new Map(),
+        count = u16(pos + 10)
+      let i = u32(pos + 16)
+      for (let j = 0; j < count; j++) {
+        if (u32(i) !== 0x02014b50) throw Error('无法识别工作簿目录。')
+        const len = u16(i + 28),
+          path = decoder.decode(b.slice(i + 46, i + 46 + len))
+        entries.set(path, [u32(i + 42), u32(i + 20), u16(i + 10), u32(i + 24)])
+        i += 46 + len + u16(i + 30) + u16(i + 32)
+      }
+      let budget = 18e6
+      async function xml(path) {
+        if (!entries.has(path)) throw Error('无法读取工作表，请另存为标准 .xlsx。')
+        const [offset, size, method, plain] = entries.get(path)
+        if (plain > budget) throw Error('表格太大，请只保留一个月的明细。')
+        const start = offset + 30 + u16(offset + 26) + u16(offset + 28)
+        const stream = new Blob([b.subarray(start, start + size)]).stream()
+        const reader = (
+          method === 0 ? stream : stream.pipeThrough(new DecompressionStream('deflate-raw'))
+        ).getReader()
+        const chunks = []
+        for (;;) {
+          const { value, done } = await reader.read()
+          if (done) break
+          budget -= value.length
+          if (budget < 0) {
+            await reader.cancel()
+            throw Error('工作簿解压后过大。')
+          }
+          chunks.push(value)
+        }
+        const text = await new Blob(chunks).text()
+        if (/<!DOCTYPE/i.test(text)) throw Error('工作簿结构不支持。')
+        const doc = new DOMParser().parseFromString(text, 'application/xml')
+        if (doc.querySelector('parsererror')) throw Error('无法解析工作表。')
+        return doc
+      }
+      const els = (el, t) => [...el.getElementsByTagNameNS('*', t)]
+      const book = await xml('xl/workbook.xml'),
+        first = els(book, 'sheet')[0]
+      if (!first) throw Error('未找到工作表。')
+      const rid = [...first.attributes].find((a) => a.localName === 'id').value
+      const rels = await xml('xl/_rels/workbook.xml.rels')
+      const sheetPath = els(rels, 'Relationship')
+        .find((x) => x.getAttribute('Id') === rid)
+        ?.getAttribute('Target')
+      const sheet = await xml(
+        sheetPath.startsWith('/') ? sheetPath.slice(1) : 'xl/' + sheetPath.replace(/^\.\//, ''),
+      )
+      const texts = (el) =>
+        els(el, 't')
+          .map((x) => x.textContent)
+          .join('')
+      const shared = entries.has('xl/sharedStrings.xml')
+        ? els(await xml('xl/sharedStrings.xml'), 'si').map(texts)
+        : []
+      let matrix = els(sheet, 'row').map((row) => {
+        const cells = []
+        for (const c of els(row, 'c')) {
+          const idx =
+            (c.getAttribute('r')?.match(/^[A-Z]+/)?.[0] || 'A')
+              .split('')
+              .reduce((v, l) => v * 26 + l.charCodeAt(0) - 64, 0) - 1
+          if (idx > 100) continue
+          const t = c.getAttribute('t'),
+            raw = els(c, 'v')[0]?.textContent ?? ''
+          cells[idx] = String(t === 's' ? shared[+raw] : t === 'inlineStr' ? texts(c) : raw).trim()
+        }
+        return cells
+      })
+      const cols = ['日期', '门店', '销售额', '退款额', '目标额']
+      const h = matrix.findIndex((row) => row.includes('门店') && row.includes('日期'))
+      if (h < 0) throw Error('首张工作表需包含日期、门店、销售额、退款额、目标额五列。')
+      const indexes = cols.map((c) => matrix[h].findIndex((k) => k?.replace(/[（(]元[)）]/g, '') === c))
+      if (indexes.includes(-1)) throw Error('缺少列　' + cols.filter((_, i) => indexes[i] < 0).join('、'))
+      const use1904 = ['true', '1'].includes(els(book, 'workbookPr')[0]?.getAttribute('date1904'))
+      const rows = []
+      for (const row of matrix.slice(h + 1)) {
+        const [date, m, ...numbers] = indexes.map((idx) => row[idx] || '')
+        if (!date && !m && numbers.every((x) => !x)) continue
+        const [a, b, c] = numbers.map((x) => (x ? Number(x.replace(/[,，￥¥\s]/g, '')) : NaN))
+        const md = date.match(/^(\d{4})[年\/.-](\d{1,2})[月\/.-](\d{1,2})/)
+        const d = md
+          ? Date.UTC(+md[1], md[2] - 1, +md[3])
+          : (Math.floor(+date) - (use1904 ? 24107 : 25569)) * 86400000
+        if (
+          !date ||
+          !Number.isFinite(d) ||
+          d < 0 ||
+          d > 4133980800000 ||
+          !m ||
+          [a, b, c].some((x) => !Number.isFinite(x) || x < 0) ||
+          c <= 0 ||
+          b > a ||
+          (md && (new Date(d).getUTCMonth() + 1 !== +md[2] || new Date(d).getUTCDate() !== +md[3]))
+        )
+          throw Error(
+            '请核对第 ' + (rows.length + 1) + ' 条记录，日期和门店必填，目标需大于零，退款额不能大于销售额。',
+          )
+        rows.push([new Date(d).toISOString().slice(0, 10), m, a, b, c])
+        if (rows.length > 5000) throw Error('本页最多支持 5000 行数据。')
+      }
+      if (!rows.length || rows.some((r) => r[0].slice(0, 7) !== mon(rows)))
+        throw Error('请提供一个自然月的有效明细。')
+      if (new Set(rows.map((r) => r[1])).size > 100) throw Error('本页最多支持 100 家门店。')
+      return { name, rows }
+    }
+    const rule = { net: true, sort: 'rate', refund: 5 }
+    const statusEl = $('#status'),
+      run = $('#run'),
+      answer = $('#answer')
+    let file,
+      filter = 'all',
+      revision = 0,
+      busy = false,
+      reading = false
+    function snapshot() {
+      const a = calc(file.rows, rule)
+      const shown = filter === 'miss' ? a.miss : filter === 'high' ? a.high : a.list
+      return {
+        period: mon(file.rows),
+        scope: { all: '全部门店', miss: '未达标门店', high: '退款率超过' + rule.refund + '%的门店' }[filter],
+        stores: shown.map(({ name, x, t, f, g }) => ({
+          name,
+          netSales: x,
+          target: t,
+          refund: f,
+          grossSales: g,
+        })),
+      }
+    }
+    function refresh() {
+      run.disabled = reading || busy || !window.LivePage?.agent?.run || !file || !snapshot().stores.length
+    }
+    function render() {
+      revision++
+      answer.textContent = ''
+      if (file) {
+        $('#import').textContent = '更换 Excel'
+        $('#filename').textContent = file.name
+        $('#report').innerHTML = dashboard(file, rule)
+        statusEl.textContent = snapshot().scope + ' · 仅提交本月筛选后的门店汇总，原表留在本页。'
+      } else statusEl.textContent = '请选择单月 .xlsx，首张表需包含日期、门店、销售额、退款额、目标额（元）。'
+      if (!window.LivePage?.agent?.run) statusEl.textContent += ' 当前环境不支持 Agent，可继续本地分析。'
+      refresh()
+    }
+    $('#import').onclick = () => $('#book').click()
+    $('#book').onchange = async (e) => {
+      const f = e.target.files[0]
+      if (!f) return
+      e.target.value = ''
+      reading = true
+      $('#import').disabled = true
+      refresh()
+      try {
+        if (f.size > 8388608) throw Error('请选择 8 MB 以内的工作簿。')
+        file = await readBook(await f.arrayBuffer(), f.name)
+        filter = 'all'
+        render()
+      } catch (err) {
+        statusEl.textContent = err.message + ' 未替换数据。'
+      } finally {
+        reading = false
+        $('#import').disabled = false
+        refresh()
+      }
+    }
+    $('#report').onclick = (e) => {
+      const a = e.target.closest('button')?.dataset.a
+      if (a?.startsWith('filter-')) {
+        filter = a.slice(7)
+        render()
+      }
+    }
+    run.onclick = async () => {
+      if (run.disabled) return
+      const rev = revision,
+        input = snapshot()
+      busy = true
+      refresh()
+      const stage = (t) => {
+        if (rev === revision) statusEl.textContent = t
+      }
+      stage('请核对发送内容')
+      try {
+        const result = await LivePage.agent.run({
+          action: 'salesReview',
+          input,
+          onProgress: ({ phase }) =>
+            stage(
+              {
+                creating: '创建会话',
+                queued: '等待执行',
+                running: '正在分析',
+                tool: '正在使用工具',
+                checking: '核对结果',
+                'input-required': '请打开会话处理审批或追问',
+              }[phase],
+            ),
+        })
+        if (revision === rev) {
+          stage(input.period + ' · ' + input.scope + ' · AI 分析')
+          answer.textContent = result.text
+        } else statusEl.textContent = '数据或筛选已更换，上次结果保留在原会话。'
+      } catch (e) {
+        stage(
+          {
+            USER_DECLINED: '已取消发送',
+            CANCELLED: '已停止',
+            BUSY: '已有分析任务',
+            DENIED: '权限不足',
+            INVALID_INPUT: '请检查数据或缩小范围',
+          }[e.code] || '请在会话中核对任务状态',
+        )
+      } finally {
+        busy = false
+        refresh()
+      }
+    }
+    render()
+  </script>
+</html>

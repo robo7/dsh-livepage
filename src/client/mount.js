@@ -1469,6 +1469,7 @@ button.type-tag svg{opacity:.8}
       <button type="button" id="error-disconnect" class="btn-outline btn-xs">暂停更新</button>
     </div>
 
+    <div class="banner" hidden id="agent-bar"></div>
     <div id="canvas">
       <div class="frame-shell">
         <div id="weekly-tabs" hidden>
@@ -1941,11 +1942,12 @@ button.type-tag svg{opacity:.8}
     closePopovers()
     // Keep the last rendered snapshot in place while paused.
     showSourceNotice(m, 'paused', () => { livePaused = false; prepare() })
-    notify('已暂停自动更新')
+    notify(shareFor(version)?.mode==='background'?'已暂停本页更新。后台分享仍在运行，可在「正在分享」停止。':'已暂停自动更新')
   }
 
-  function revokeTrust() {
+  async function revokeTrust() {
     if (!version || version.example) return
+    const revokedPage=version
     let saved = true
     if (activeTrustKey) {
       revokedKeys.add(activeTrustKey)
@@ -1956,10 +1958,53 @@ button.type-tag svg{opacity:.8}
     sessionGrant = null
     livePaused = false
     prepare()
+    try{
+      if(!backgroundCapable)await refreshShares(true)
+      if(backgroundCapable){await sharePost('revoke',{key:shareKey(revokedPage),name:revokedPage.name});void refreshShares()}
+    }catch{notify('本页已撤销授权，但未确认后台分享已停止。请到「正在分享」核对。');return}
     notify(saved ? '已撤销此版本的实时数据授权' : '本次已停止更新，但无法保存撤销；请检查浏览器存储')
   }
 
+  let agentBridge, publisher
+  function stopPublishing(){
+    if(!publisher)return
+    clearTimeout(publisher.timer)
+    publisher.port.postMessage({kind:'watch-files',enabled:false})
+    publisher=null
+  }
+  // Bind publishing to the exact frame that started the share. Never attach
+  // another tab or a different version to a link discovered through the list.
+  function schedulePublish(){
+    const job=publisher
+    if(!job)return
+    job.dirty=true
+    if(job.busy||job.timer||sourceOpen)return
+    job.timer=setTimeout(async()=>{
+      job.timer=null
+      if(job!==publisher||signal.aborted||version!==job.page||sourceOpen)return
+      job.dirty=false
+      job.busy=true
+      try{
+        const {view}=await captureView(job.page)
+        if(job!==publisher||version!==job.page)return
+        if(sourceOpen){job.dirty=true;return}
+        const {id,key,name}=job.item
+        await sharePost('update',{id,key,name,view})
+        job.failed=false
+      }catch(e){
+        if(job!==publisher)return
+        if(!job.failed)notify('分享未更新，访客仍看到上次画面。'+e.message)
+        job.failed=true
+        void refreshShares()
+      }finally{
+        job.busy=false
+        if(job===publisher&&job.dirty)schedulePublish()
+      }
+    },400)
+  }
   function clearShareCapture(){
+    stopPublishing()
+    agentBridge?.close();agentBridge=null
     if(captureListener)window.removeEventListener('message',captureListener)
     captureListener=null
     if(guideChatListener)window.removeEventListener('message',guideChatListener)
@@ -1976,16 +2021,18 @@ button.type-tag svg{opacity:.8}
       window.removeEventListener('message',captureListener)
       captureListener=null;capturePort=e.ports[0]
       capturePort.onmessage=ev=>{
+        if(ev.data?.kind==='file-rendered'){schedulePublish();return}
         const pending=capturePending
         if(!pending||ev.data?.id!==pending.id)return
         capturePending=null;clearTimeout(pending.timer)
         if(ev.data.error)pending.reject(Error(String(ev.data.error).slice(0,180)))
-        else if(ev.data.view?.root)pending.resolve(ev.data.view)
+        else if(ev.data.view?.root)pending.resolve({...ev.data,port:ev.target})
         else pending.reject(Error('当前视图不可用'))
       }
     }
     window.addEventListener('message',captureListener,{signal})
-    let hostBridge = ''
+    if(storeDir&&!page.local&&!page.example)agentBridge=connectAgent(ctx,frame,version,storeDir,$('#agent-bar'))
+    let hostBridge = agentBridge?.script||''
     if (version?.example) {
       const darkNow = el.hasAttribute('data-night')
       hostBridge += '<script>(()=>{const apply=d=>{document.documentElement.dataset.theme=d?"dark":"light";const h=document.getElementById("help");if(h)h.dataset.theme=d?"dark":"light"};apply(' + JSON.stringify(darkNow) + ');window.addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.kind==="livepage-theme")apply(!!e.data.dark)})})()<\/script>'
@@ -2083,6 +2130,7 @@ button.type-tag svg{opacity:.8}
           previous = payload
           lastTime = new Date().toLocaleTimeString('zh-CN', { hour12: false })
           port.postMessage({ data, at: Date.now() })
+          schedulePublish()
         }
         updateUI(true)
       }
@@ -2109,7 +2157,7 @@ button.type-tag svg{opacity:.8}
       }
 
       const refresh = () => {
-        if (sig.aborted || document.hidden) return
+        if (sig.aborted || (document.hidden && !publisher)) return
         clearTimeout(delay)
         delay = setTimeout(readData, 100)
       }
@@ -2144,7 +2192,7 @@ button.type-tag svg{opacity:.8}
       window.addEventListener('message', ready, { signal: sig })
       updateUI(true)
       $('#live-capsule-text').textContent = '连接中…'
-      const bridge = '<script>(()=>{const ch=new MessageChannel(),callbacks=new Set();let last;window.LivePage=Object.freeze({subscribe(fn){callbacks.add(fn);if(last)fn(last.data,last.at);return ()=>callbacks.delete(fn)}});ch.port1.onmessage=e=>{last=e.data;for(const f of callbacks)try{f(last.data,last.at)}catch(err){console.error(err)}};parent.postMessage("' + nonce + '","*",[ch.port2])})()<\/script>'
+      const bridge = '<script>(()=>{const ch=new MessageChannel(),callbacks=new Set();let last;window.LivePage=Object.freeze({...window.LivePage,subscribe(fn){callbacks.add(fn);if(last)fn(last.data,last.at);return ()=>callbacks.delete(fn)}});ch.port1.onmessage=e=>{last=e.data;for(const f of callbacks)try{f(last.data,last.at)}catch(err){console.error(err)}};parent.postMessage("' + nonce + '","*",[ch.port2])})()<\/script>'
       setViewerFrame(bridge + a.html)
     }
 
@@ -2325,9 +2373,11 @@ button.type-tag svg{opacity:.8}
     if(!dlg.open)dlg.showModal()
     dlg.scrollTop=0
   }
+  let backgroundCapable=false
   const shareKey=a=>(a.example?'example:':a.local?'local:':'file:')+a.base
   const shareFor=a=>a&&shares.find(x=>x.key===shareKey(a))
   function updateShareButtons(){
+    if(publisher&&!shares.some(x=>x.id===publisher.item.id))stopPublishing()
     $('#share-manage').hidden=!shares.length
     $('#share-manage span').textContent='正在分享 '+shares.length
     $('#share span').textContent=shareFor(version)?'分享中':'分享'
@@ -2337,7 +2387,7 @@ button.type-tag svg{opacity:.8}
     try{
       const result=await apiGet('/livepage-api/shares')
       if(!Array.isArray(result.shares)||!Array.isArray(result.networks))throw Error('分享状态不可用')
-      if(seq===sharesEpoch&&!signal.aborted){shares=result.shares;shareNetworks=result.networks;updateShareButtons()}
+      if(seq===sharesEpoch&&!signal.aborted){shares=result.shares;shareNetworks=result.networks;backgroundCapable=result.backgroundVersion===1;updateShareButtons()}
       return result
     }catch(e){if(strict)throw e}
   }
@@ -2525,16 +2575,40 @@ button.type-tag svg{opacity:.8}
       void refreshShares()
     }
   }
+  const shareStateText=x=>x.mode==='background'?(x.status==='revoked'?'来源已变更，需重新分享':x.status==='paused'?'后台同步已暂停':'后台自动同步'):(x.mode==='foreground'?'跟随打开的详情页':'当前快照')
+  function eligibleScope(a){
+    if(!liveConnected||livePaused||!a)return null
+    if(a.example&&a.html===sampleHTML){
+      const ws=ctx.workspaces?.list?.getSnapshot(),sessions=ctx.sessions?.list?.getSnapshot()
+      if(!ws?.items?.length||ws.phase&&ws.phase!=='ready'||sessions?.phase&&sessions.phase!=='ready')return null
+      const byId=sessions?.byId||{},items=ws.items
+      const active=items.find(w=>w.sessionIds?.some(id=>byId[id]?.retainedBy?.mainView>0))
+      const newest=w=>(w.sessionIds||[]).reduce((t,id)=>Math.max(t,byId[id]?.updatedAt||0),Date.parse(w.createdAt)||0)
+      const chosen=active||items.reduce((a,b)=>newest(b)>newest(a)?b:a)
+      return chosen?.workspaceId?{workspaceId:chosen.workspaceId}:null
+    }
+    if(a.local||spec(a)?.source!=='json'||!activeTrustKey||revokedKeys.has(activeTrustKey)||readStore(activeTrustKey,false)!==true||!crypto.subtle)return null
+    return {html:a.html}
+  }
+  async function backgroundOffer(a){
+    const which=eligibleScope(a);if(!which)return null
+    const req={key:shareKey(a),name:a.name}
+    if(which.html){req.digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(which.html)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+    else req.workspaceId=which.workspaceId
+    const offer=(await sharePost('prepare',req)).background
+    return offer&&typeof offer.ticket==='string'&&typeof offer.notice==='string'?{...offer,workspaceId:which.workspaceId}:null
+  }
   function showShareDetails(item,a) {
     const seq=shareUiEpoch
     box('局域网分享','正在分享 · '+item.title,
-      '<p id="share-current" class="share-note">当前视图已分享'+(item.passwordProtected?' · 需要访问密码':' · 无需密码')+'。停止前请勿转发给无关人员。</p>'+
+      '<p id="share-current" class="share-note">'+esc(shareStateText(item))+' · 已分享'+(item.passwordProtected?' · 需要访问密码':' · 无需密码')+'。停止前请勿转发给无关人员。</p>'+
       '<input id="share-url" class="share-link" readonly aria-label="分享链接" value="'+esc(item.url)+'">'+
       '<div class="bar"><button id="share-copy" class="btn-outline">复制链接</button><button id="share-stop" class="btn-primary">停止分享</button></div>')
     on('#share-copy',()=>copyShare($('#share-url')))
     on('#share-stop',()=>void stopShare(item,$('#share-stop'),()=>{if(seq===shareUiEpoch&&dlg.open&&$('#share-current')&&version===a)void showShareDialog(a)}))
   }
   async function showShareDialog(a){
+    if(agentBridge&&!window.confirm("当前视图可能包含 AI 结果，分享后对方也能看到。继续分享吗？"))return
     if(!a||signal.aborted)return
     closePopovers()
     if(sourceOpen){
@@ -2553,8 +2627,12 @@ button.type-tag svg{opacity:.8}
     const existing=state.shares.find(x=>x.key===shareKey(a))
     if(existing){showShareDetails(existing,a);return}
     const available=state.networks.length>0
+    const sourceSpec=spec(a),snapshotOnly=!!(a.local&&!a.example||sourceSpec?.invalid||sourceSpec&&!liveConnected)
+    let offer=null
+    if(available&&state.backgroundVersion===1)try{offer=await backgroundOffer(a)}catch{}
+    if(!current()||!$('#share-loading'))return
     box('局域网分享',a.title,
-      '<p class="share-note">分享当前显示的页面内容和状态。自动选择本机局域网地址；链接在停止分享前有效。局域网 HTTP 不适合敏感资料。</p>'+
+      (offer?'<p class="share-note" id="share-scope"><b>将持续分享以下数据：</b>'+esc(offer.notice)+(offer.preview?'<br>当前公开数值：'+esc(offer.preview):'')+'<br>点「生成分享链接」即允许 DSH 在浏览器关闭后继续同步，直到停止分享或退出 DSH。局域网 HTTP 不适合敏感资料。</p>':snapshotOnly?'<p class="share-note">仅分享现在的可见画面。此来源不会后台读取，后续改动不会同步。局域网 HTTP 不适合敏感资料。</p>':'<p class="share-note">分享当前可见画面，不会在后台读取数据。已连接的数据或本地换表可跟随打开的详情页更新；离开详情页后保留最后画面。局域网 HTTP 不适合敏感资料。</p>')+
       '<label for="share-password">访问密码（可选）</label><input id="share-password" type="password" maxlength="128" placeholder="留空则无需密码" autocomplete="new-password" aria-describedby="share-password-error"><p id="share-password-error" class="field-error" role="alert" hidden></p>'+
       (!available?'<p class="danger">未发现可用的局域网地址。</p>':'')+
       '<div class="bar"><button id="share-start" class="btn-primary" '+(!available?'disabled':'')+'>生成分享链接</button></div>')
@@ -2570,11 +2648,26 @@ button.type-tag svg{opacity:.8}
       if(new TextEncoder().encode(password).length>128){showPasswordError('访问密码最多 128 字节',true);return}
       button.disabled=true;button.textContent='正在分享…'
       try{
-        const view=await captureView(a)
-        if(!current())return
+        let view,files=false,port,dynamic=false
+        if(offer){
+          const scope=eligibleScope(a)
+          if(!scope||scope.workspaceId!==offer.workspaceId)throw Error('本页数据授权或工作区已改变，请关闭并重新打开分享框')
+        }else{
+          const cap=await captureView(a);view=cap.view;files=cap.files;port=cap.port
+          if(!current()||capturePort!==port)return
+          dynamic=!snapshotOnly&&(liveConnected||files)
+        }
         input.value=''
-        const response=await sharePost('start',{key:shareKey(a),name:a.name,title:a.title,view,password})
+        const req={key:shareKey(a),name:a.name,title:a.title,password}
+        if(offer)req.backgroundTicket=offer.ticket
+        else {req.view=view;if(dynamic)req.dynamic=true}
+        const response=await sharePost('start',req)
         const item=response.share
+        if(dynamic&&version===a&&capturePort===port){
+          publisher={page:a,item,port}
+          if(files)port.postMessage({kind:'watch-files',enabled:true})
+        }
+        sharesEpoch++
         shares=[...shares.filter(x=>x.key!==item.key),item];updateShareButtons()
         if(current()&&$('#share-start'))showShareDetails(item,a)
         else notify('局域网分享已启动，可在分享管理中停止')
@@ -2588,7 +2681,7 @@ button.type-tag svg{opacity:.8}
       const state=await refreshShares(true)
       if(signal.aborted||seq!==shareUiEpoch||!dlg.open||!$('#share-loading'))return
       box('局域网分享管理','停止后链接立即失效。已保存的内容无法收回。',
-        state.shares.map((x,i)=>'<div class="share-entry"><b>'+esc(x.title)+'</b><p class="share-note">'+esc(x.name)+(x.passwordProtected?' · 需要密码':'')+'</p><input readonly class="share-link" id="share-link-'+i+'" value="'+esc(x.url)+'"><div class="bar"><button id="share-cp-'+i+'" class="btn-outline">复制链接</button><button id="share-off-'+i+'" class="btn-outline">停止分享</button></div></div>').join('')||'<p>当前没有正在分享的活页。</p>')
+        state.shares.map((x,i)=>'<div class="share-entry"><b>'+esc(x.title)+'</b><p class="share-note">'+esc(x.name)+' · '+esc(shareStateText(x))+(x.passwordProtected?' · 需要密码':'')+'</p><input readonly class="share-link" id="share-link-'+i+'" value="'+esc(x.url)+'"><div class="bar"><button id="share-cp-'+i+'" class="btn-outline">复制链接</button><button id="share-off-'+i+'" class="btn-outline">停止分享</button></div></div>').join('')||'<p>当前没有正在分享的活页。</p>')
       state.shares.forEach((x,i)=>{on('#share-cp-'+i,()=>copyShare($('#share-link-'+i)));on('#share-off-'+i,()=>void stopShare(x,$('#share-off-'+i),()=>{if(dlg.open&&seq===shareUiEpoch)void showShareManager()}))})
     }catch(e){if(dlg.open&&seq===shareUiEpoch&&$('#share-loading'))box('局域网分享管理','分享状态不可用','<p class="danger">'+esc(e.message)+'</p>')}
   }
@@ -2967,6 +3060,7 @@ button.type-tag svg{opacity:.8}
       resetSourceCopyBtn()
     }
     $('#canvas').hidden = sourceOpen
+    if(!sourceOpen&&publisher?.dirty)schedulePublish()
     $('#source-view').hidden = !sourceOpen
     const toggle = $('#source-toggle')
     toggle.classList.toggle('active', sourceOpen)
@@ -3236,7 +3330,7 @@ button.type-tag svg{opacity:.8}
 
   root.addEventListener('click', e => {
     if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap') && !e.target.closest('.cat-more-wrap') && !e.target.closest('.search-wrap')) closePopovers()
-  })
+  }, {signal})
 
   async function startWithPrompt(promptText) {
     if (pending) return
@@ -3258,7 +3352,7 @@ button.type-tag svg{opacity:.8}
     $('#create').disabled = true
     try {
       const prompt = edit
-        ? `/livepage 活页统一存放在全局目录。请用 manage.mjs 修改全局活页「${target.base}」（当前最新 ${(ver || target).name}），用 update 保留旧版本。`
+        ? `/livepage 活页统一存放在全局目录。请用 manage.mjs 修改全局活页「${target.base}」（查看版本 ${(ver || target).name}）。先 inspect 核对最新版本，读取所选版本作为修改基线，用 update 保留旧版本。若有 LivePage.agent.run，同步修改界面、筛选、输入和固定指令，保留每次运行的宿主确认。`
         : '/livepage 我想创建一个活页，关于 '
       const names=db.groups.map(c=>JSON.stringify(c.name))
       const hint=!edit||!names.length?'':'\n可选分类：'+names.join('、')+'\n'
@@ -3357,7 +3451,7 @@ button.type-tag svg{opacity:.8}
   on('#refresh', () => scan(true))
 
   // Keyboard shortcuts: '/' focuses search, 'Esc' closes popovers, source view, or returns from viewer
-  const onKey = e => {if(dlg.open||el.hidden)return
+  const onKey = e => {if(dlg.open||$('dialog[open]')||el.hidden)return
     if (e.key === 'Escape') {
       if (!$('#live-popover').hidden || !$('#more-menu').hidden || !$('#cat-more-pop').hidden || !$('#recent-pop').hidden) { closePopovers(); return }
       if (page && sourceOpen) { setSourceView(false); return }

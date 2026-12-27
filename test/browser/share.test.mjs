@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import http from 'node:http'
+import {fileURLToPath} from 'node:url'
 import fs from 'node:fs'
 import {createRequire} from 'node:module'
 import {ShareRegistry,SHARE_PATHS,registerShareRoutes,lanInterfaces,privateIP,sameSubnet} from '../../server/share.mjs'
@@ -13,6 +14,7 @@ synthetic=synthetic.replace('</body>','<!--'+'x'.repeat(10*1024*1024-Buffer.byte
 assert.equal(Buffer.byteLength(synthetic),10*1024*1024)
 const get=async(path,options={})=>fetch(path,{...options,signal:AbortSignal.timeout(5000)})
 const routeMap=new Map(),disposers=[]
+const excel=fs.readFileSync(new URL('../../examples/华南区经营分析.v1.livepage.html',import.meta.url),'utf8')
 registerShareRoutes({
  connection:{requestRejection:req=>req.headers.cookie?.includes('lp-test=ok')?undefined:401},
  webServer:{register:r=>{routeMap.set(r.path,r);return()=>routeMap.delete(r.path)}},
@@ -26,7 +28,8 @@ const owner=http.createServer((req,res)=>{
   res.end('<html><body><div id="app" style="height:850px"></div></body></html>');return
  }
  let body
- if(url.pathname==='/livepage-api/list')body={ok:true,dir:'/synthetic',entries:[{name:'demo.v1.livepage.html',size:Buffer.byteLength(synthetic)}]}
+ if(url.pathname==='/livepage-api/list')body={ok:true,dir:'/synthetic',entries:[{name:'demo.v1.livepage.html',size:Buffer.byteLength(synthetic)},{name:'excel.v1.livepage.html',size:Buffer.byteLength(excel)}]}
+ else if(url.pathname==='/livepage-api/file'&&url.searchParams.get('name')==='excel.v1.livepage.html')body={ok:true,html:excel}
  else if(url.pathname==='/livepage-api/file'&&url.searchParams.get('name')==='demo.v1.livepage.html')body={ok:true,html:synthetic}
  else{res.statusCode=404;body={ok:false}}
  res.setHeader('content-type','application/json');res.end(JSON.stringify(body))
@@ -78,6 +81,17 @@ try{
  assert.equal((await control(SHARE_PATHS.start,{method:'POST',auth:false,body:payload('no-auth')})).status,401)
  assert.equal((await control(SHARE_PATHS.start,{method:'POST',from:'https://other.invalid',body:payload('cross-origin')})).status,403)
  assert.equal((await control(SHARE_PATHS.start,{method:'POST',from:null,body:payload('missing-origin')})).status,403)
+ const update=(body,options={})=>control(SHARE_PATHS.update,{method:'POST',body,...options})
+ const live=await registry.start(payload('dynamic',{dynamic:true}))
+ const change={id:live.id,key:live.key,name:live.name,view:view('new view')}
+ assert.equal((await update(change,{auth:false})).status,401)
+ assert.equal((await update(change,{from:'https://other.invalid'})).status,403)
+ assert.equal((await update({...change,name:'other'})).status,409)
+ assert.equal((await update({...change,view:{}})).status,400)
+ assert.equal((await update(change)).status,200)
+ assert((await (await get(live.url)).text()).includes('new view'))
+ registry.stop(live.id)
+ assert.equal((await update(change)).status,404)
  const bigView=view('x'.repeat(4*1024*1024))
  const big=await control(SHARE_PATHS.start,{method:'POST',body:payload('big-view',{view:bigView})})
  assert.equal(big.status,200);const bigShare=(await big.json()).share
@@ -147,10 +161,53 @@ try{
  assert(!protectedHtml.includes('synthetic-view-password'))
  await p.evaluate(()=>window.changeStats(84))
  await p.frameLocator('#page').locator('article b').first().getByText('84',{exact:true}).waitFor()
- assert(await visitor.getByText('12',{exact:true}).first().isVisible(),'shared displayed state stays fixed')
- assert.equal(await visitor.getByText('84',{exact:true}).count(),0)
+ await visitor.getByText('84',{exact:true}).first().waitFor({timeout:12000})
+ assert.equal(visitor.url(),frozen)
+ assert(!(await visitor.content()).includes('PRIVATE_DATA_SENTINEL'))
+ assert.equal((await get(frozen,{method:'HEAD'})).status,401)
  await p.locator('#share-stop').click();await p.locator('#share-start').waitFor()
  await assert.rejects(get(frozen))
+ await p.getByRole('button',{name:'关闭',exact:true}).click()
+ await p.locator('#back').click()
+ await p.locator('.card-title',{hasText:'华南区经营分析'}).click()
+ const dashboard=p.frameLocator('#page')
+ const loadBook=async month=>{
+   const file=fileURLToPath(new URL('../../examples/华南区经营明细-'+month+'月.xlsx',import.meta.url))
+   await dashboard.locator('#book').setInputFiles(file)
+   await dashboard.locator('#filename',{hasText:month+'月.xlsx'}).waitFor()
+ }
+ await loadBook(11)
+ p.on('dialog',d=>d.accept())
+ await p.locator('#share').click()
+ await p.locator('#share-start').click()
+ const excelUrl=await p.locator('#share-url').inputValue()
+ await visitor.goto(excelUrl)
+ await visitor.getByText('406.6',{exact:true}).first().waitFor()
+ await p.getByRole('button',{name:'关闭',exact:true}).click()
+ await loadBook(12)
+ await visitor.getByText('450.0',{exact:true}).first().waitFor({timeout:12000})
+ assert.equal(visitor.url(),excelUrl)
+ assert.equal(await visitor.locator('input[type=file]').count(),0)
+ await p.locator('#share').click()
+ await p.locator('#share-stop').click()
+ await p.locator('#share-start').waitFor()
+ await p.getByRole('button',{name:'关闭',exact:true}).click()
+ await p.locator('#back').click()
+ const imported='<!doctype html><html><title>本地换表快照</title><body><h1>导入前</h1><input type="file"><script>document.querySelector("input").onchange=()=>document.querySelector("h1").textContent="导入后"</script></body></html>'
+ await p.locator('#upload').setInputFiles({name:'本地换表快照.html',mimeType:'text/html',buffer:Buffer.from(imported)})
+ await p.locator('.card-title').filter({hasText:'本地换表快照'}).first().click()
+ await p.locator('#share').click();await p.getByText(/仅分享现在的可见画面/).waitFor()
+ await p.locator('#share-start').click();const localUrl=await p.locator('#share-url').inputValue()
+ const record=registry.list().find(x=>x.url===localUrl)
+ assert.equal(record.mode,'snapshot')
+ await p.getByRole('button',{name:'关闭',exact:true}).click()
+ await p.frameLocator('#page').locator('input[type=file]').setInputFiles({name:'ordinary.txt',mimeType:'text/plain',buffer:Buffer.from('private local selection')})
+ await p.frameLocator('#page').getByText('导入后',{exact:true}).waitFor()
+ await visitor.goto(localUrl);await visitor.getByText('导入前',{exact:true}).waitFor()
+ assert.equal((await get(localUrl+'/state')).status,404)
+ await p.locator('#share').click();await p.locator('#share-stop').click();await p.locator('#share-start').waitFor()
+ console.log('OK: imported file-input page remains a frozen snapshot after local changes')
+ console.log('OK: session and Excel data changed on the same visitor URL without manual refresh')
  assert.equal(registry.list().length,0)
  console.log('OK: one-action actual rendered state share, hidden source/data/password excluded, visible session numbers captured, optional password UI, revocation')
 }finally{
