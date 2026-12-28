@@ -1,11 +1,12 @@
+import {sharePolicy} from './share-policy.mjs'
 import {registerOwnerRoute,sameOrigin} from './web-auth.mjs'
 import {createShareSources} from './share-sources.mjs'
-import {readyRenderer,guestDocument,publicState} from './share-guest.mjs'
+import {readyRenderer,guestShell,guestFrameDocument,publicState,publicFiles} from './share-guest.mjs'
 import http from 'node:http'
 import os from 'node:os'
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { renderView } from './share-view.mjs'
+import { MAX_HTML_BYTES } from './store.mjs'
 const deriveKey=promisify(scrypt)
 
 function boundedCall(operation,signal){
@@ -16,10 +17,14 @@ function boundedCall(operation,signal){
   })
 }
 const MAX_SHARES = 16
-const MAX_BODY_BYTES = 14 * 1024 * 1024
+const MAX_BODY_BYTES = 26 * 1024 * 1024
+const MAX_DATA_BYTES = 512 * 1024
+const MAX_FILES_BYTES = 10 * 1024 * 1024
+const MAX_FILE_ENTRIES = 8
+const MAX_FILE_COUNT = 16
+const FRAME_HANDLE_TTL_MS = 30000
 const token = bytes => randomBytes(bytes).toString('hex')
 const fail = (status, message) => Object.assign(new Error(message), { status })
-const escapeHtml = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
 function ipv4(value) {
   const p = String(value).replace(/^::ffff:/i,'').split('.')
@@ -48,17 +53,89 @@ export function lanInterfaces(networks=os.networkInterfaces()) {
   return choices.sort((a,b)=>a.name.localeCompare(b.name)||a.address.localeCompare(b.address))
 }
 
+function normalizeTheme(theme) {
+  if (theme === undefined || theme === '') return ''
+  if (theme === 'light' || theme === 'dark') return theme
+  throw fail(400, '主题参数无效')
+}
+
+function validateData(data, scope) {
+  if (data === undefined) return { hasData: false, stateData: null, stateJSON: '' }
+  try { data=sharePolicy.project(scope,data) } catch(e) { throw fail(400,e.message) }
+  let encoded
+  try { encoded = JSON.stringify(data) } catch { throw fail(400, '分享数据格式无效') }
+  if (encoded === undefined || Buffer.byteLength(encoded, 'utf8') > MAX_DATA_BYTES) throw fail(400, '分享数据过大')
+  return { hasData: true, stateData: data, stateJSON: encoded }
+}
+
+function validateFiles(files) {
+  if (files === undefined) return { files: [], filesJSON: '' }
+  if (!Array.isArray(files) || files.length > MAX_FILE_ENTRIES) throw fail(400, '导入文件参数无效')
+  let totalCount = 0, totalBytes = 0
+  const normalized = []
+  for (const entry of files) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw fail(400, '导入文件参数无效')
+    const { inputId = '', inputName = '', inputIndex = 0, files: list } = entry
+    if (typeof inputId !== 'string' || inputId.length > 256 ||
+        typeof inputName !== 'string' || inputName.length > 256 ||
+        !Number.isInteger(inputIndex) || inputIndex < 0 || inputIndex > 64 ||
+        !Array.isArray(list) || !list.length) throw fail(400, '导入文件参数无效')
+    const outFiles = []
+    for (const f of list) {
+      if (!f || typeof f !== 'object' || Array.isArray(f)) throw fail(400, '导入文件参数无效')
+      if (++totalCount > MAX_FILE_COUNT) throw fail(400, '导入文件数量过多')
+      const { name, type = '', lastModified = 0, base64 } = f
+      if (typeof name !== 'string' || !name || name.length > 256 || /[\x00-\x1f]/.test(name) ||
+          typeof type !== 'string' || type.length > 128 || /[\x00-\x1f]/.test(type) ||
+          typeof base64 !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length % 4 !== 0) {
+        throw fail(400, '导入文件内容无效')
+      }
+      const approxBytes = Math.floor(base64.length * 3 / 4) - (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0)
+      totalBytes += approxBytes
+      if (totalBytes > MAX_FILES_BYTES) throw fail(413, '导入文件总大小不能超过 10 MiB')
+      outFiles.push({
+        name,
+        type,
+        lastModified: Number.isFinite(lastModified) && lastModified >= 0 ? Math.trunc(lastModified) : 0,
+        base64
+      })
+    }
+    normalized.push({ inputId, inputName, inputIndex, files: outFiles })
+  }
+  return { files: normalized, filesJSON: normalized.length ? JSON.stringify(normalized) : '' }
+}
+
 function validate(input) {
   if (!input || typeof input!=='object' || Array.isArray(input)) throw fail(400,'分享参数无效')
-  const {key,name,title,view,password='',dynamic=false,backgroundTicket}=input
-  if(backgroundTicket!==undefined&&(typeof backgroundTicket!=='string'||!/^([a-f0-9]{48})$/.test(backgroundTicket)||view!==undefined||dynamic))throw fail(400,'后台分享确认无效')
-  if(typeof dynamic!=='boolean'||Object.keys(input).some(k=>!['key','name','title','view','password','dynamic','backgroundTicket'].includes(k))||
+  const allowed=['key','name','title','html','theme','data','files','password','dynamic','backgroundTicket']
+  const {key,name,title,html,theme='',data,files,password='',dynamic=false,backgroundTicket}=input
+  if(backgroundTicket!==undefined&&(typeof backgroundTicket!=='string'||!/^([a-f0-9]{48})$/.test(backgroundTicket)||html!==undefined||data!==undefined||files!==undefined||dynamic))throw fail(400,'后台分享确认无效')
+  if(typeof dynamic!=='boolean'||Object.keys(input).some(k=>!allowed.includes(k))||
       typeof key!=='string'||key.length<1||key.length>512||/[\x00-\x1f]/.test(key)||
       typeof name!=='string'||name.length>512||/[\x00-\x1f]/.test(name)||
       typeof title!=='string'||!title.trim()||title.length>200||
       typeof password!=='string'||Buffer.byteLength(password)>128)throw fail(400,'分享参数或密码无效')
   if(password&&password.length<4)throw fail(400,'访问密码至少 4 个字符')
-  return {key,name,title,viewHTML:backgroundTicket?'':renderView(view),password,dynamic,backgroundTicket,revision:1}
+  let checkedHtml=''
+  if(!backgroundTicket){
+    if(typeof html!=='string'||!html.trim())throw fail(400,'当前活页内容无效')
+    if(Buffer.byteLength(html,'utf8')>MAX_HTML_BYTES)throw fail(413,'当前活页内容过大，无法分享')
+    checkedHtml=html
+  }
+  const checkedTheme=normalizeTheme(theme)
+  const scope=sharePolicy.foreground(checkedHtml)
+  if(scope?.kind==='invalid')throw fail(400,'分享声明无效，请检查活页的数据源和公开字段。')
+  if(scope?.kind==='metrics'&&files!==undefined)throw fail(400,'公开指标分享不允许附带原始文件')
+  const checkedData=validateData(data,scope)
+  const checkedFiles=validateFiles(files)
+  return {
+    key,name,title,html:checkedHtml,theme:checkedTheme,
+    ...checkedData,scope,allowFiles:files!==undefined,allowData:data!==undefined,
+    files:checkedFiles.files,
+    filesJSON:checkedFiles.filesJSON,
+    filesRevision:checkedFiles.files.length?1:0,
+    password,dynamic,backgroundTicket,revision:1
+  }
 }
 
 function headers(res, type, policy) {
@@ -71,26 +148,7 @@ function headers(res, type, policy) {
   if(policy)res.setHeader('content-security-policy',policy)
 }
 const policyBase="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; object-src 'none'; base-uri 'none'; connect-src 'none'; frame-ancestors 'none'; script-src 'none'"
-// Only this fixed observer can run. Never forward scripts from the source page.
-const observer = `const revision = document.documentElement.dataset.revision;
-async function check() {
-  try {
-    const r = await fetch(location.pathname, {method:'HEAD', cache:'no-store', redirect:'error'});
-    if (r.status === 401 || (r.ok && r.headers.get('X-View-Revision') !== revision)) {
-      location.reload();
-      return;
-    }
-    if (r.status === 404) return;
-  } catch { /* The owner may be temporarily offline. */ }
-  setTimeout(check, 3000);
-}
-setTimeout(check, 3000);`
-const dynamicPolicy = policyBase.replace("connect-src 'none'", "connect-src 'self'")
-  .replace("script-src 'none'", "script-src 'sha256-"+createHash('sha256').update(observer).digest('base64')+"'")
-function sharedDocument(record) {
-  const script=record.dynamic?'<script>'+observer+'</script>':''
-  return '<!doctype html><html lang="zh-CN" data-revision="'+record.revision+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHtml(record.title)+'</title><style>html,body{margin:0;min-height:100%;background:white}</style><body>'+record.viewHTML+script+'</body></html>'
-}
+
 function loginDocument(record,wrong=false) {
   return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>访问活页</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172324;font:16px/1.6 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}main{width:min(100%,390px);background:white;padding:28px;border:1px solid #dfe6e4;border-radius:16px}h1{font-size:24px;margin:0 0 12px}p{font-size:14px;color:#64716e}input,button{width:100%;font:inherit;padding:12px;border-radius:8px;margin-top:12px}input{border:1px solid #c7d2ce}button{border:0;background:#009d7c;color:white;font-weight:600}.error{color:#b42d2d}</style><main><h1>请输入访问密码</h1><p>分享者已为此活页设置密码。</p>'+(wrong?'<p class="error">密码不正确，请重试。</p>':'')+'<form method="post" action="/'+record.publicToken+'/unlock"><label for="password">访问密码</label><input id="password" name="password" type="password" maxlength="128" required autocomplete="current-password"><button type="submit">查看活页</button></form></main></html>'
 }
@@ -106,13 +164,33 @@ function attemptAllowed(record,ip){
   if(global.length>=25||local.length>=5)return false
   global.push(now);local.push(now);record.attempts.set(ip,local);return true
 }
-function authorized(record,req){
-  if(!record.passwordHash)return true
+function sessionHashOf(record,req){
+  if(!record.passwordHash)return null
   const c=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(passwordCookie+'='))
   const value=c?.slice(passwordCookie.length+1)
   if(!value||!/^[a-f0-9]{64}$/.test(value))return false
-  const expiry=record.sessions.get(digest(value))
-  return !!expiry&&expiry>Date.now()
+  const hash=digest(value)
+  const expiry=record.sessions.get(hash)
+  return expiry&&expiry>Date.now()?hash:false
+}
+function issueFrameHandle(record,sessionHash){
+  const now=Date.now()
+  for(const [k,v] of record.frameHandles)if(v.expiresAt<=now)record.frameHandles.delete(k)
+  while(record.frameHandles.size>=128)record.frameHandles.delete(record.frameHandles.keys().next().value)
+  const handle=token(24),nonce=token(16)
+  record.frameHandles.set(handle,{nonce,sessionHash,expiresAt:now+FRAME_HANDLE_TTL_MS})
+  return {handle,nonce}
+}
+function consumeFrameHandle(record,handle){
+  const entry=record.frameHandles.get(handle)
+  if(!entry)return null
+  record.frameHandles.delete(handle)
+  if(entry.expiresAt<=Date.now())return null
+  if(record.passwordHash){
+    const expiry=entry.sessionHash&&record.sessions.get(entry.sessionHash)
+    if(!expiry||expiry<=Date.now())return null
+  }
+  return entry
 }
 async function unlock(record,req,res){
   headers(res,'text/html; charset=utf-8',policyBase+"; form-action 'self'")
@@ -151,7 +229,7 @@ export class ShareRegistry {
   }
   networks() {return this.interfaces().map(({name,address})=>({name,address}))}
   publicInfo(r) {
-    return {id:r.id,key:r.key,name:r.name,title:r.title,address:r.address,url:'http://'+r.address+':'+r.port+'/'+r.publicToken,passwordProtected:!!r.passwordHash,startedAt:r.startedAt,mode:r.source?'background':r.dynamic?'foreground':'snapshot',status:r.bgStatus||'ready',revision:r.revision,updatedAt:r.updatedAt||r.startedAt}
+    return {id:r.id,key:r.key,name:r.name,title:r.title,address:r.address,url:'http://'+r.address+':'+r.port+'/'+r.publicToken,passwordProtected:!!r.passwordHash,startedAt:r.startedAt,mode:r.source?'background':r.dynamic?'foreground':'interactive',status:r.bgStatus||'ready',revision:r.revision,updatedAt:r.updatedAt||r.startedAt}
   }
   list() {return [...this.records.values()].filter(r=>r.ready).map(r=>this.publicInfo(r))}
   dropTickets(key){for(const [t,v] of this.tickets)if(v.key===key||v.until<=Date.now())this.tickets.delete(t)}
@@ -160,7 +238,7 @@ export class ShareRegistry {
     if(typeof key!=='string'||typeof name!=='string'||key.length>512||name.length>512)throw fail(400,'来源无效')
     this.invalidate(key)
     const r=this.records.get(this.keys.get(key))
-    if(r?.source&&r.name===name)this.close(r)
+    if(r&&r.name===name&&(r.source||r.allowData))this.close(r)
   }
   async prepare(input){
     if(this.disposed||!input||typeof input.key!=='string'||input.key.length>512||this.preparing>=8||this.keys.has(input.key))return null
@@ -205,15 +283,16 @@ export class ShareRegistry {
     if(this.records.size>=MAX_SHARES)throw fail(429,'本机分享数量已达上限')
     const network=this.interfaces()[0]
     if(!network)throw fail(400,'请选择本机可用的局域网地址')
-    const {password,backgroundTicket,...view}=p
+    const {password,backgroundTicket,...rest}=p
     let source
     if(backgroundTicket){
       const v=this.tickets.get(backgroundTicket)
       if(!v||v.until<=Date.now()||v.key!==p.key||v.name!==p.name)throw fail(409,'分享确认已失效，请重新打开分享框')
       source=v.source
+      rest.html=typeof source.html==='string'?source.html:''
     }
     this.invalidate(p.key)
-    const record={...view,source,controller:new AbortController(),bgStatus:source?'starting':null,address:network.address,network,id:token(16),publicToken:token(32),startedAt:Date.now(),ready:false,sockets:new Set(),passwordSalt:null,passwordHash:null,sessions:new Map(),attempts:new Map(),attemptsGlobal:[]}
+    const record={...rest,source,controller:new AbortController(),bgStatus:source?'starting':null,address:network.address,network,id:token(16),publicToken:token(32),startedAt:Date.now(),ready:false,sockets:new Set(),passwordSalt:null,passwordHash:null,sessions:new Map(),frameHandles:new Map(),attempts:new Map(),attemptsGlobal:[]}
     const server=http.createServer({maxHeaderSize:8192,requestTimeout:10000,headersTimeout:5000,keepAliveTimeout:2000},(req,res)=>{
       // No routes, directory access, host APIs, login cookies, or file resolution on this listener.
       if(!record.ready || !sameSubnet(record.address,record.network.mask,req.socket.remoteAddress) || req.headers.host!==record.address+':'+record.port) {
@@ -227,26 +306,47 @@ export class ShareRegistry {
       if(req.method!=='GET'&&req.method!=='HEAD') {
         headers(res,'text/plain; charset=utf-8');res.statusCode=405;res.setHeader('allow','GET, HEAD');return res.end()
       }
-      const stateURL=record.source&&req.url===root+'/state'
-      if(!stateURL&&req.url!==root){headers(res,'text/plain; charset=utf-8');res.statusCode=404;return res.end('Not found')}
-      if(!authorized(record,req)){
+      const framePrefix=root+'/frame/'
+      if(req.url&&req.url.startsWith(framePrefix)){
+        if(req.method!=='GET'){headers(res,'text/plain; charset=utf-8');res.statusCode=405;res.setHeader('allow','GET');return res.end()}
+        const handle=req.url.slice(framePrefix.length)
+        if(!/^[a-f0-9]{48}$/.test(handle)){headers(res,'text/plain; charset=utf-8');res.statusCode=404;return res.end('Not found')}
+        const entry=consumeFrameHandle(record,handle)
+        if(!entry){headers(res,'text/plain; charset=utf-8');res.statusCode=404;return res.end('Not found')}
+        const doc=guestFrameDocument(record,entry.nonce)
+        headers(res,'text/html; charset=utf-8',doc.policy)
+        return res.end(doc.body)
+      }
+      const hasState=!!(record.source||record.dynamic)
+      const stateURL=hasState&&req.url===root+'/state'
+      const filesURL=record.allowFiles&&req.url===root+'/files'
+      if(!stateURL&&!filesURL&&req.url!==root){headers(res,'text/plain; charset=utf-8');res.statusCode=404;return res.end('Not found')}
+      const sessionHash=sessionHashOf(record,req)
+      if(sessionHash===false){
         headers(res,'text/html; charset=utf-8',policyBase+"; form-action 'self'")
         res.statusCode=401;return res.end(req.method==='HEAD'?undefined:loginDocument(record))
       }
-      if(record.source){
-        res.setHeader('X-View-Revision',String(record.revision))
-        if(stateURL){
-          const etag='"'+record.revision+'"'
-          headers(res,'application/json; charset=utf-8',policyBase);res.setHeader('etag',etag)
-          if(req.headers['if-none-match']===etag){res.statusCode=304;return res.end()}
-          return res.end(req.method==='HEAD'?undefined:JSON.stringify(publicState(record)))
-        }
-        const page=guestDocument(record);headers(res,'text/html; charset=utf-8',page.policy)
-        return res.end(req.method==='HEAD'?undefined:page.body)
+      if(hasState)res.setHeader('X-View-Revision',String(record.revision))
+      if(stateURL){
+        const etag='"'+record.revision+'"'
+        headers(res,'application/json; charset=utf-8',policyBase);res.setHeader('etag',etag)
+        if(req.headers['if-none-match']===etag){res.statusCode=304;return res.end()}
+        return res.end(req.method==='HEAD'?undefined:JSON.stringify(publicState(record)))
       }
-      headers(res,'text/html; charset=utf-8',(record.dynamic?dynamicPolicy:policyBase)+"; form-action 'none'")
-      if(record.dynamic)res.setHeader('X-View-Revision',String(record.revision))
-      res.end(req.method==='HEAD'?undefined:sharedDocument(record))
+      if(filesURL){
+        const etag='"f'+record.filesRevision+'"'
+        headers(res,'application/json; charset=utf-8',policyBase);res.setHeader('etag',etag)
+        if(req.headers['if-none-match']===etag){res.statusCode=304;return res.end()}
+        return res.end(req.method==='HEAD'?undefined:JSON.stringify(publicFiles(record)))
+      }
+      if(req.method==='HEAD'){
+        headers(res,'text/html; charset=utf-8',policyBase)
+        return res.end()
+      }
+      const {handle,nonce}=issueFrameHandle(record,sessionHash)
+      const page=guestShell(record,handle,nonce)
+      headers(res,'text/html; charset=utf-8',page.policy)
+      return res.end(page.body)
     })
     server.maxConnections=64
     server.maxHeadersCount=64
@@ -275,21 +375,49 @@ export class ShareRegistry {
       return this.publicInfo(record)
     }catch(e){this.close(record);if(e?.status)throw e;throw fail(503,'无法在该局域网地址启动分享服务，请检查网络')}
   }
-  update({id,key,name,view}) {
+  update(input) {
+    if(!input||typeof input!=='object'||Array.isArray(input))throw fail(400,'分享更新参数无效')
+    const allowed=['id','key','name','data','files','theme']
+    if(Object.keys(input).some(k=>!allowed.includes(k)))throw fail(400,'分享更新参数无效')
+    const {id,key,name,data,files,theme}=input
     const record=this.records.get(id)
     if(!record?.ready)throw fail(404,'分享已停止或不存在')
-    if(!record.dynamic||record.key!==key||record.name!==name)throw fail(409,'分享版本不匹配')
-    const html=renderView(view)
-    if(record.viewHTML!==html){
-      record.viewHTML=html
+    if(!record.dynamic||record.source||record.key!==key||record.name!==name)throw fail(409,'分享版本不匹配')
+    if(data!==undefined&&!record.allowData)throw fail(409,'本次分享未授权实时数据')
+    if(files!==undefined&&!record.allowFiles)throw fail(409,'本次分享未授权原始文件')
+    const nextData=validateData(data,record.scope)
+    const nextFiles=validateFiles(files)
+    let changed=false
+    if(theme!==undefined){
+      const nextTheme=normalizeTheme(theme)
+      if(record.theme!==nextTheme){record.theme=nextTheme;changed=true}
+    }
+    if(data!==undefined){
+      if(!record.hasData||record.stateJSON!==nextData.stateJSON){
+        record.hasData=nextData.hasData
+        record.stateData=nextData.stateData
+        record.stateJSON=nextData.stateJSON
+        changed=true
+      }
+    }
+    if(files!==undefined){
+      if(record.filesJSON!==nextFiles.filesJSON){
+        record.files=nextFiles.files
+        record.filesJSON=nextFiles.filesJSON
+        record.filesRevision++
+        changed=true
+      }
+    }
+    if(changed){
+      record.updatedAt=Date.now()
       record.revision++
     }
   }
   close(record) {
     if(this.records.get(record.id)!==record)return
     record.ready=false
-    clearInterval(record.timer);record.controller.abort();record.publicData=null;record.publicJSON=null;this.invalidate(record.key)
-    record.sessions.clear();record.attempts.clear();record.attemptsGlobal=[]
+    clearInterval(record.timer);record.controller.abort();record.publicData=null;record.publicJSON=null;record.stateData=null;record.stateJSON='';record.files=[];record.filesJSON='';record.html='';this.invalidate(record.key)
+    record.sessions.clear();record.frameHandles.clear();record.attempts.clear();record.attemptsGlobal=[]
     record.passwordHash?.fill(0);record.passwordSalt?.fill(0);record.passwordHash=null;record.passwordSalt=null
     this.records.delete(record.id)
     if(this.keys.get(record.key)===record.id)this.keys.delete(record.key)

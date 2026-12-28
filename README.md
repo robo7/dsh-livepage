@@ -20,9 +20,9 @@ Turn your ideas into tools you can use anytime.</p>
 <details>
 <summary>English · Quick start</summary>
 
-Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share a read-only view over your local network. Supported metrics keep updating while DSH runs, even with the author’s browser closed.
+Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share an interactive page over your local network. Supported metrics keep updating while DSH runs, even with the author’s browser closed.
 
-For the 0.7.0-rc.1 source revision, background sharing was verified on DSH Web 0.2.0-rc.2, 0.2.2-rc.5, and 0.3.0-rc.5 on macOS. The 13-host table records the earlier alpha.9 baseline. Restart DSH Web after installing.
+Version 0.7.0-rc.2 was tested on DSH Web 0.2.2-rc.5 on macOS. Interactive sharing sends the full page, including hidden HTML. Check the data and file scope before creating a link. Restart DSH Web after installation.
 
 Try this prompt in a conversation.
 
@@ -34,9 +34,9 @@ Try this prompt in a conversation.
 
 ## 支持版本
 
-**当前源码：0.7.0-rc.1。** 后台动态分享已在 DSH Web `0.2.0-rc.2`、`0.2.2-rc.5`、`0.3.0-rc.5` 的真实隔离环境中验证，每版 8 组场景，详见[验收报告](docs/background-share-validation.md)。本轮没有重跑其余宿主或 Windows。
+**当前版本为 0.7.0-rc.2。** 本版在 macOS 的 DSH Web `0.2.2-rc.5` 上验证交互分享与后台同步。其他宿主和 Windows 未重测。此前三个宿主的结果见 [rc.1 验收报告](docs/background-share-validation.md)。
 
-下表是 [0.7.0-alpha.9 的历史兼容基线](docs/compatibility.md)，共 13 个 DSH Web 版本。安装声明沿用该范围；请勿将这 13 版等同于 rc.1 新功能的实测范围。
+下表是 [0.7.0-alpha.9 的历史兼容基线](docs/compatibility.md)，共 13 个 DSH Web 版本。安装声明沿用该范围；请勿将这 13 版等同于 rc.2 新功能的实测范围。
 
 | DSH Web | 支持情况 |
 | --- | --- |
@@ -49,12 +49,12 @@ Try this prompt in a conversation.
 
 ## 快速开始
 
-要试用当前 `main` 的 **0.7.0-rc.1 源码**，准备好 Node.js 和 pnpm，克隆或更新仓库，然后在根目录运行：
+要试用当前 `main` 的 **0.7.0-rc.2 源码**，准备好 Node.js 和 pnpm，克隆或更新仓库，然后在根目录运行：
 
 ```sh
 npm ci
 npm pack --offline
-dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.1.tgz
+dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
 ```
 
 如果只需要已发布的安装包，可在 [GitHub Releases](https://github.com/robo7/dsh-livepage/releases) 或 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions) 选择实际可用版本。源码提交不会自动发布安装包。
@@ -128,7 +128,9 @@ dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.1.tgz
 
 - **跨项目打开**　会话创建的活页默认保存在 `~/.dsh/livepages`。切换项目后仍能在侧栏找到。手动导入的 HTML 只保存在当前浏览器。
 - **保留历史**　改版会生成新版本。移至回收站后，恢复时会带回全部历史版本。
-- **局域网只读分享**　点「分享」即可生成链接，密码可选。内置工作统计和已声明公开数值的受信 JSON 活页会先列明同步范围，确认后由 DSH 后台更新，关闭浏览器也能继续。每位访客保留自己的筛选。其他作品分享当前画面；本地换表可跟随已打开的详情页更新。停止分享或退出 DSH 后链接失效。 [三版真实宿主验收](docs/background-share-validation.md)。
+- **局域网交互分享**　点「分享」核对范围，可设置密码，再生成链接。访客可独立筛选，也可保存完整 HTML、脚本、隐藏内容和内嵌数据。停止分享或退出 DSH 后链接失效，已保存的内容无法收回。
+- **数据范围**　工作统计和受信 JSON 可由 DSH 后台同步。普通 JSON 包括未展示和后续新增字段。声明公开指标后，前后台都只同步指定数值，不附带导入文件。字段限制只作用于外部 JSON，分享前请检查 HTML 中的内嵌数据。
+- **本地文件**　若弹窗列出原始文件，详情页打开期间的换表也会同步整份文件，包括隐藏工作表。局域网 HTTP 不适合敏感资料。
 
 ## 目录结构
 

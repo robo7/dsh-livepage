@@ -1246,7 +1246,7 @@ button.type-tag svg{opacity:.8}
 #catbox .share-link{font-size:12px;font-family:ui-monospace,monospace}
 #catbox .share-entry{border-bottom:1px solid var(--border);padding:12px 0}
 #catbox .share-entry:last-child{border-bottom:0}
-#catbox .share-note{color:var(--muted);font-size:12px;line-height:1.6}
+#catbox .share-note{overflow-wrap:anywhere;color:var(--muted);font-size:12px;line-height:1.6}
 #catbox input,#catbox select{width:100%;padding:10px;border-radius:9px;background:var(--surface);border:1px solid var(--border-strong)}
 #catbox .swatches{display:flex;flex-wrap:wrap;gap:13px;padding:6px 3px}
 #catbox .swatches button{background:var(--dot);width:24px;height:24px;border-radius:50%;padding:0;color:white}
@@ -1525,7 +1525,7 @@ button.type-tag svg{opacity:.8}
   let stopLive = () => {}, manualRefreshLive = null, liveConnected = false
   let livePaused = false, prepareEpoch = 0, activeTrustKey = null, sessionGrant = null
   let shares = [], shareNetworks = [], shareUiEpoch = 0, sharesEpoch = 0
-  let capturePort=null, captureListener=null, capturePending=null, guideChatListener=null
+  let capturePort=null, captureListener=null, capturePending=null, guideChatListener=null, lastLiveData=null, hasLastLiveData=false
   let sourceOpen = false, sourceWrap = false, sourceExpanded = false, sourceDiff = false, sourceCopyTimer
   const freshBases = new Set()
   const diffCache = new Map()
@@ -1609,6 +1609,7 @@ button.type-tag svg{opacity:.8}
     el.toggleAttribute('data-night', night)
     if (ready && prev !== night) {
       pushIframeTheme()
+      if (publisher) schedulePublish()
       if (!page) render()
     }
   }
@@ -1852,11 +1853,13 @@ button.type-tag svg{opacity:.8}
   const itemKey = a => scopeId + '/' + (a.local ? 'local/' : '') + a.base
   const meta = a => prefs[itemKey(a)] || (legacyScope ? prefs[legacyScope + '/' + (a.local ? 'local/' : '') + a.base] : null) || {}
 
-  function aggregate(m) {
+  function aggregate(m,workspaceId) {
     const state = ctx.sessions.list.getSnapshot()
     const w = ctx.workspaces.list.getSnapshot()
     if (state.phase && state.phase !== 'ready') throw Error('会话摘要暂不可用')
-    const ids = Object.keys(state.byId || {})
+    const selected=workspaceId && w.items?.find(x=>x.workspaceId===workspaceId)
+    if(workspaceId&&!Array.isArray(selected?.sessionIds))throw Error('工作区已变化，请重新分享')
+    const ids = workspaceId ? [...new Set(selected.sessionIds)] : Object.keys(state.byId || {})
     const ignore = new Set(w.archivedSessionIds || [])
     const days={}
     const span = m.days || 7
@@ -1985,22 +1988,26 @@ button.type-tag svg{opacity:.8}
       job.dirty=false
       job.busy=true
       try{
-        const {view}=await captureView(job.page)
-        if(job!==publisher||version!==job.page)return
+        const payload={id:job.item.id,key:job.item.key,name:job.item.name,theme:el.hasAttribute('data-night')?'dark':'light'}
+        if(job.watchFiles){
+          const cap=await captureView(job.page)
+          if(job!==publisher||version!==job.page)return
+          payload.files=cap.files||[]
+        }
+        if(job.connected&&hasLastLiveData)payload.data=publishedData(job)
         if(sourceOpen){job.dirty=true;return}
-        const {id,key,name}=job.item
-        await sharePost('update',{id,key,name,view})
+        await sharePost('update',payload)
         job.failed=false
       }catch(e){
         if(job!==publisher)return
-        if(!job.failed)notify('分享未更新，访客仍看到上次画面。'+e.message)
+        if(!job.failed)notify('分享未更新，访客仍看到上次内容。'+e.message)
         job.failed=true
         void refreshShares()
       }finally{
         job.busy=false
         if(job===publisher&&job.dirty)schedulePublish()
       }
-    },400)
+    },300)
   }
   function clearShareCapture(){
     stopPublishing()
@@ -2026,8 +2033,7 @@ button.type-tag svg{opacity:.8}
         if(!pending||ev.data?.id!==pending.id)return
         capturePending=null;clearTimeout(pending.timer)
         if(ev.data.error)pending.reject(Error(String(ev.data.error).slice(0,180)))
-        else if(ev.data.view?.root)pending.resolve({...ev.data,port:ev.target})
-        else pending.reject(Error('当前视图不可用'))
+        else pending.resolve({...ev.data,port:ev.target})
       }
     }
     window.addEventListener('message',captureListener,{signal})
@@ -2047,10 +2053,10 @@ button.type-tag svg{opacity:.8}
         hostBridge += '<script>(()=>{window.LivePageHost=Object.freeze({createChat(prompt){parent.postMessage({kind:"livepage-create-chat",nonce:' + JSON.stringify(chatNonce) + ',prompt:String(prompt||"")},"*")}})})()<\/script>'
       }
     }
-    const bridge='<script>'+shareCaptureScript+';shareViewCapture('+JSON.stringify(nonce)+','+JSON.stringify(shareViewSchema)+','+JSON.stringify(fileLimits)+');<\/script>'
+    const bridge='<script>'+shareCaptureScript+';shareViewCapture('+JSON.stringify(nonce)+');<\/script>'
     frame.srcdoc=sandbox(bridge+hostBridge+html,false)
   }
-  async function captureView(a){
+  async function captureView(a,preview=false){
     const end=Date.now()+2500
     while(!capturePort&&Date.now()<end&&version===a&&!signal.aborted)await new Promise(r=>setTimeout(r,35))
     if(!capturePort||version!==a||signal.aborted)throw Error('当前页面尚未准备好，请稍后重试')
@@ -2059,7 +2065,7 @@ button.type-tag svg{opacity:.8}
       const id=crypto.randomUUID()
       const timer=setTimeout(()=>{if(capturePending?.id===id){capturePending=null;reject(Error('当前页面捕获超时，请重试'))}},8000)
       capturePending={id,timer,resolve,reject}
-      capturePort.postMessage({kind:'capture',id})
+      capturePort.postMessage({kind:'capture',id,preview})
     })
   }
 
@@ -2068,6 +2074,8 @@ button.type-tag svg{opacity:.8}
     clearShareCapture()
     stopLive()
     liveConnected = false
+    lastLiveData = null
+    hasLastLiveData = false
     manualRefreshLive = null
     activeTrustKey = null
     closePopovers()
@@ -2128,6 +2136,8 @@ button.type-tag svg{opacity:.8}
         const payload = JSON.stringify(data)
         if (previous !== payload) {
           previous = payload
+          lastLiveData = data
+          hasLastLiveData = true
           lastTime = new Date().toLocaleTimeString('zh-CN', { hour12: false })
           port.postMessage({ data, at: Date.now() })
           schedulePublish()
@@ -2185,6 +2195,8 @@ button.type-tag svg{opacity:.8}
         unsub?.()
         port?.close()
         liveConnected = false
+        lastLiveData = null
+        hasLastLiveData = false
         manualRefreshLive = null
         stopLive = () => {}
       }
@@ -2575,7 +2587,7 @@ button.type-tag svg{opacity:.8}
       void refreshShares()
     }
   }
-  const shareStateText=x=>x.mode==='background'?(x.status==='revoked'?'来源已变更，需重新分享':x.status==='paused'?'后台同步已暂停':'后台自动同步'):(x.mode==='foreground'?'跟随打开的详情页':'当前快照')
+  const shareStateText=x=>x.mode==='background'?(x.status==='revoked'?'来源已变更，需重新分享':x.status==='paused'?'后台同步已暂停':'后台自动同步'):(x.mode==='foreground'?'交互页面 · 跟随本页更新':'交互页面')
   function eligibleScope(a){
     if(!liveConnected||livePaused||!a)return null
     if(a.example&&a.html===sampleHTML){
@@ -2589,6 +2601,27 @@ button.type-tag svg{opacity:.8}
     }
     if(a.local||spec(a)?.source!=='json'||!activeTrustKey||revokedKeys.has(activeTrustKey)||readStore(activeTrustKey,false)!==true||!crypto.subtle)return null
     return {html:a.html}
+  }
+  function publishedData(plan){
+    if(plan.workspaceId)return aggregate(plan.sourceSpec,plan.workspaceId)
+    return sharePolicy.project(plan.scope,lastLiveData)
+  }
+  function sharingNotice(plan,offer){
+    const {scope,sourceSpec,connected,watchFiles,names,workspaceId}=plan
+    let data=''
+    if(offer)data=esc(offer.notice)+(offer.preview?'<br>当前公开数值：'+esc(offer.preview):'')
+    else if(connected){
+      if(scope?.kind==='metrics')data='JSON 仅同步公开数值：'+esc(scope.fields.map(f=>f.label+'（'+f.key+'）').join('、'))+'。'
+      else if(sourceSpec.source==='json')data='同步 '+esc(plan.page.base)+'.data.json 的全部数据，包括未展示和后续新增的字段。'
+      else data=(workspaceId?'仅工作区「'+esc(plan.workspaceTitle)+'」':'全部工作区')+'未归档会话的汇总数量及指标：'+esc(sourceSpec.fields.join('、'))+'。'
+    }else data='不发送实时数据。'
+    if(watchFiles)data+='<br><b>原始文件</b> '+(names.length?names.map(esc).join('、'):'当前未导入')+'。后续导入或替换也会同步整份文件，包括隐藏工作表。'
+    else data+='<br>不发送本地导入文件。'
+    const mode=offer?'关闭浏览器后 DSH 仍会同步，直到停止分享或退出 DSH。':
+      connected||watchFiles?'仅在本页打开期间同步，离开后保留最后一次内容。':''
+    return '<p class="share-note" id="share-disclosure"><b>完整交互页面</b>　访客可查看和保存 HTML 源码、脚本、隐藏内容和内嵌数据，无法调用本机 Agent。</p>'+
+      '<p class="share-note" '+(offer?'id="share-scope"':'id="share-foreground"')+'><b>'+(offer?'后台自动同步':connected||watchFiles?'跟随本页更新':'分享范围')+'</b>　'+data+'<br>'+mode+'</p>'+
+      '<p class="share-note">点「生成分享链接」即同意以上范围。局域网 HTTP 不适合敏感资料。</p>'
   }
   async function backgroundOffer(a){
     const which=eligibleScope(a);if(!which)return null
@@ -2627,12 +2660,33 @@ button.type-tag svg{opacity:.8}
     const existing=state.shares.find(x=>x.key===shareKey(a))
     if(existing){showShareDetails(existing,a);return}
     const available=state.networks.length>0
-    const sourceSpec=spec(a),snapshotOnly=!!(a.local&&!a.example||sourceSpec?.invalid||sourceSpec&&!liveConnected)
+    const sourceSpec=spec(a)
     let offer=null
     if(available&&state.backgroundVersion===1)try{offer=await backgroundOffer(a)}catch{}
     if(!current()||!$('#share-loading'))return
+    const scope=sharePolicy.foreground(a.html)
+    const connected=liveConnected&&!livePaused
+    const workspaceId=!offer&&eligibleScope(a)?.workspaceId
+    const workspaceTitle=workspaceId&&(ctx.workspaces.list.getSnapshot().items.find(w=>w.workspaceId===workspaceId)?.title||workspaceId)
+    const plan={page:a,scope,sourceSpec,connected,workspaceId,workspaceTitle,epoch:prepareEpoch}
+    try{
+      if(scope?.kind==='invalid')throw Error('分享声明无效，请检查数据源和公开字段后重试。')
+      if(!offer&&available){
+        if(connected&&a.example&&a.html===sampleHTML&&!workspaceId)throw Error('暂时无法确认统计所属的工作区，请稍后重试。')
+        if(connected&&!hasLastLiveData)throw Error('尚未收到实时数据，请在数据加载后重新分享。')
+        const preview=await captureView(a,true)
+        if(!current()||!$('#share-loading'))return
+        plan.port=preview.port
+        plan.revision=preview.revision
+        plan.names=preview.names
+        plan.watchFiles=scope?.kind!=='metrics'&&!!preview.hasFileInput
+      }
+    }catch(e){
+      if(current()&&$('#share-loading'))box('局域网分享',a.title,'<p class="danger">'+esc(e.message)+'</p>')
+      return
+    }
     box('局域网分享',a.title,
-      (offer?'<p class="share-note" id="share-scope"><b>将持续分享以下数据：</b>'+esc(offer.notice)+(offer.preview?'<br>当前公开数值：'+esc(offer.preview):'')+'<br>点「生成分享链接」即允许 DSH 在浏览器关闭后继续同步，直到停止分享或退出 DSH。局域网 HTTP 不适合敏感资料。</p>':snapshotOnly?'<p class="share-note">仅分享现在的可见画面。此来源不会后台读取，后续改动不会同步。局域网 HTTP 不适合敏感资料。</p>':'<p class="share-note">分享当前可见画面，不会在后台读取数据。已连接的数据或本地换表可跟随打开的详情页更新；离开详情页后保留最后画面。局域网 HTTP 不适合敏感资料。</p>')+
+      sharingNotice(plan,offer)+
       '<label for="share-password">访问密码（可选）</label><input id="share-password" type="password" maxlength="128" placeholder="留空则无需密码" autocomplete="new-password" aria-describedby="share-password-error"><p id="share-password-error" class="field-error" role="alert" hidden></p>'+
       (!available?'<p class="danger">未发现可用的局域网地址。</p>':'')+
       '<div class="bar"><button id="share-start" class="btn-primary" '+(!available?'disabled':'')+'>生成分享链接</button></div>')
@@ -2648,24 +2702,39 @@ button.type-tag svg{opacity:.8}
       if(new TextEncoder().encode(password).length>128){showPasswordError('访问密码最多 128 字节',true);return}
       button.disabled=true;button.textContent='正在分享…'
       try{
-        let view,files=false,port,dynamic=false
+        let files=[],port,dynamic=false
+        const checkPlan=()=>{
+          if((workspaceId&&eligibleScope(a)?.workspaceId!==workspaceId)||prepareEpoch!==plan.epoch||connected!==(liveConnected&&!livePaused)||(!offer&&plan.port!==capturePort))
+            throw Error('数据授权已变化，请重新打开分享框')
+        }
+        checkPlan()
+        const theme=el.hasAttribute('data-night')?'dark':'light'
         if(offer){
           const scope=eligibleScope(a)
           if(!scope||scope.workspaceId!==offer.workspaceId)throw Error('本页数据授权或工作区已改变，请关闭并重新打开分享框')
         }else{
-          const cap=await captureView(a);view=cap.view;files=cap.files;port=cap.port
-          if(!current()||capturePort!==port)return
-          dynamic=!snapshotOnly&&(liveConnected||files)
+          const cap=await captureView(a)
+          if(!current())return
+          checkPlan()
+          if(cap.revision!==plan.revision||cap.port!==plan.port)throw Error('导入文件已变化，请重新打开分享框核对')
+          files=cap.files||[]
+          port=cap.port
+          dynamic=connected||plan.watchFiles
         }
         input.value=''
-        const req={key:shareKey(a),name:a.name,title:a.title,password}
+        const req={key:shareKey(a),name:a.name,title:a.title,password,theme}
         if(offer)req.backgroundTicket=offer.ticket
-        else {req.view=view;if(dynamic)req.dynamic=true}
+        else {
+          req.html=a.html
+          if(connected)req.data=publishedData(plan)
+          if(plan.watchFiles)req.files=files
+          if(dynamic)req.dynamic=true
+        }
         const response=await sharePost('start',req)
         const item=response.share
         if(dynamic&&version===a&&capturePort===port){
-          publisher={page:a,item,port}
-          if(files)port.postMessage({kind:'watch-files',enabled:true})
+          publisher={...plan,item,port}
+          if(plan.watchFiles)port.postMessage({kind:'watch-files',enabled:true})
         }
         sharesEpoch++
         shares=[...shares.filter(x=>x.key!==item.key),item];updateShareButtons()

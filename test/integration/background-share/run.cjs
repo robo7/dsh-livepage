@@ -24,6 +24,12 @@ function patch(file,from,to){
 const net="()=>[{name:'loopback',address:'127.0.0.1',mask:'255.0.0.0'}]"
 patch('server/share.mjs','interfaces=lanInterfaces,sources=createShareSources()', 'interfaces='+net+',sources='+(control?'({prepare:async()=>null,bind:()=>()=>{}})':'createShareSources()'))
 fs.copyFileSync(repo+'/examples/经营指标.v1.livepage.html',pages+'/经营看板.v1.livepage.html')
+if(!control){
+  const plain=fs.readFileSync(pages+'/经营看板.v1.livepage.html','utf8')
+    .replace('经营看板','全量月报').replace(/,"share":.*?<\/script>/,'}</script>')
+  fs.writeFileSync(pages+'/全量月报.v1.livepage.html',plain)
+  fs.writeFileSync(pages+'/全量月报.data.json',JSON.stringify({net:4065900,target:4180000,month:11,extra:'PUBLIC_EXTRA'}))
+}
 fs.writeFileSync(pages+'/静态便签.v1.livepage.html','<!doctype html><html><title>静态便签</title><body><h1>公开便签</h1><p>可见的说明</p><div hidden>UNPUBLISHED_TEST_NOTE</div></body></html>')
 fs.writeFileSync(pages+'/经营看板.data.json',JSON.stringify({net:4065900,target:4180000,month:11,private:'DO_NOT_PUBLISH'}))
 fs.copyFileSync(__dirname+'/../agent-p0/fixture.mjs',root+'/fixture.mjs')

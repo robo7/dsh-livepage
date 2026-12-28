@@ -1,6 +1,6 @@
 {
   "name": "dsh-livepage",
-  "version": "0.7.0-rc.1",
+  "version": "0.7.0-rc.2",
   "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
   "homepage": "https://github.com/robo7/dsh-livepage#readme",
   "repository": {
