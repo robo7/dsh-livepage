@@ -19,6 +19,7 @@ function boundedCall(operation,signal){
 const MAX_SHARES = 16
 const MAX_BODY_BYTES = 26 * 1024 * 1024
 const MAX_DATA_BYTES = 512 * 1024
+const MAX_STATE_BYTES = 262_144
 const MAX_FILES_BYTES = 10 * 1024 * 1024
 const MAX_FILE_ENTRIES = 8
 const MAX_FILE_COUNT = 16
@@ -68,6 +69,16 @@ function validateData(data, scope) {
   return { hasData: true, stateData: data, stateJSON: encoded }
 }
 
+function validatePageState(pageState) {
+  if (pageState === undefined) return { allowState: false, hasPageState: false, pageState: null, pageStateJSON: '' }
+  if (pageState === null) return { allowState: true, hasPageState: true, pageState: null, pageStateJSON: 'null' }
+  let encoded
+  try { encoded = JSON.stringify(pageState) } catch { throw fail(400, '页面状态格式无效') }
+  if (encoded === undefined) throw fail(400, '页面状态格式无效')
+  if (Buffer.byteLength(encoded, 'utf8') > MAX_STATE_BYTES) throw fail(413, '页面状态不能超过 256 KiB')
+  return { allowState: true, hasPageState: true, pageState: JSON.parse(encoded), pageStateJSON: encoded }
+}
+
 function validateFiles(files) {
   if (files === undefined) return { files: [], filesJSON: '' }
   if (!Array.isArray(files) || files.length > MAX_FILE_ENTRIES) throw fail(400, '导入文件参数无效')
@@ -107,9 +118,9 @@ function validateFiles(files) {
 
 function validate(input) {
   if (!input || typeof input!=='object' || Array.isArray(input)) throw fail(400,'分享参数无效')
-  const allowed=['key','name','title','html','theme','data','files','password','dynamic','backgroundTicket']
-  const {key,name,title,html,theme='',data,files,password='',dynamic=false,backgroundTicket}=input
-  if(backgroundTicket!==undefined&&(typeof backgroundTicket!=='string'||!/^([a-f0-9]{48})$/.test(backgroundTicket)||html!==undefined||data!==undefined||files!==undefined||dynamic))throw fail(400,'后台分享确认无效')
+  const allowed=['key','name','title','html','theme','data','files','pageState','password','dynamic','backgroundTicket']
+  const {key,name,title,html,theme='',data,files,pageState,password='',dynamic=false,backgroundTicket}=input
+  if(backgroundTicket!==undefined&&(typeof backgroundTicket!=='string'||!/^([a-f0-9]{48})$/.test(backgroundTicket)||html!==undefined||data!==undefined||files!==undefined||pageState!==undefined||dynamic))throw fail(400,'后台分享确认无效')
   if(typeof dynamic!=='boolean'||Object.keys(input).some(k=>!allowed.includes(k))||
       typeof key!=='string'||key.length<1||key.length>512||/[\x00-\x1f]/.test(key)||
       typeof name!=='string'||name.length>512||/[\x00-\x1f]/.test(name)||
@@ -126,14 +137,17 @@ function validate(input) {
   const scope=sharePolicy.foreground(checkedHtml)
   if(scope?.kind==='invalid')throw fail(400,'分享声明无效，请检查活页的数据源和公开字段。')
   if(scope?.kind==='metrics'&&files!==undefined)throw fail(400,'公开指标分享不允许附带原始文件')
+  if(scope?.kind==='metrics'&&pageState!==undefined)throw fail(400,'公开指标分享不允许附带页面状态')
   const checkedData=validateData(data,scope)
   const checkedFiles=validateFiles(files)
+  const checkedPageState=validatePageState(pageState)
   return {
     key,name,title,html:checkedHtml,theme:checkedTheme,
-    ...checkedData,scope,allowFiles:files!==undefined,allowData:data!==undefined,
+    ...checkedData,...checkedPageState,scope,allowFiles:files!==undefined,allowData:data!==undefined,
     files:checkedFiles.files,
     filesJSON:checkedFiles.filesJSON,
     filesRevision:checkedFiles.files.length?1:0,
+    pageStateRevision:checkedPageState.hasPageState?1:0,
     password,dynamic,backgroundTicket,revision:1
   }
 }
@@ -377,16 +391,18 @@ export class ShareRegistry {
   }
   update(input) {
     if(!input||typeof input!=='object'||Array.isArray(input))throw fail(400,'分享更新参数无效')
-    const allowed=['id','key','name','data','files','theme']
+    const allowed=['id','key','name','data','files','pageState','theme']
     if(Object.keys(input).some(k=>!allowed.includes(k)))throw fail(400,'分享更新参数无效')
-    const {id,key,name,data,files,theme}=input
+    const {id,key,name,data,files,pageState,theme}=input
     const record=this.records.get(id)
     if(!record?.ready)throw fail(404,'分享已停止或不存在')
     if(!record.dynamic||record.source||record.key!==key||record.name!==name)throw fail(409,'分享版本不匹配')
     if(data!==undefined&&!record.allowData)throw fail(409,'本次分享未授权实时数据')
     if(files!==undefined&&!record.allowFiles)throw fail(409,'本次分享未授权原始文件')
+    if(pageState!==undefined&&!record.allowState)throw fail(409,'本次分享未授权页面状态')
     const nextData=validateData(data,record.scope)
     const nextFiles=validateFiles(files)
+    const nextPageState=validatePageState(pageState)
     let changed=false
     if(theme!==undefined){
       const nextTheme=normalizeTheme(theme)
@@ -408,6 +424,15 @@ export class ShareRegistry {
         changed=true
       }
     }
+    if(pageState!==undefined){
+      if(!record.hasPageState||record.pageStateJSON!==nextPageState.pageStateJSON){
+        record.hasPageState=true
+        record.pageState=nextPageState.pageState
+        record.pageStateJSON=nextPageState.pageStateJSON
+        record.pageStateRevision++
+        changed=true
+      }
+    }
     if(changed){
       record.updatedAt=Date.now()
       record.revision++
@@ -416,7 +441,7 @@ export class ShareRegistry {
   close(record) {
     if(this.records.get(record.id)!==record)return
     record.ready=false
-    clearInterval(record.timer);record.controller.abort();record.publicData=null;record.publicJSON=null;record.stateData=null;record.stateJSON='';record.files=[];record.filesJSON='';record.html='';this.invalidate(record.key)
+    clearInterval(record.timer);record.controller.abort();record.publicData=null;record.publicJSON=null;record.stateData=null;record.stateJSON='';record.hasPageState=false;record.pageState=null;record.pageStateJSON='';record.pageStateRevision=0;record.files=[];record.filesJSON='';record.html='';this.invalidate(record.key)
     record.sessions.clear();record.frameHandles.clear();record.attempts.clear();record.attemptsGlobal=[]
     record.passwordHash?.fill(0);record.passwordSalt?.fill(0);record.passwordHash=null;record.passwordSalt=null
     this.records.delete(record.id)

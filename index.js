@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {globalDir,listEntries,readHtml,readData} from './server/store.mjs'
 import {registerShareRoutes} from './server/share.mjs'
 import {registerRecycleRoutes} from './server/recycle.mjs'
+import {registerStateRoutes} from './server/state.mjs'
 
 export const name = 'livepage'
 export const inject = ['skills', 'sessionProjections']
@@ -92,5 +93,5 @@ export async function apply(ctx) {
   } else {
     ctx.skills.register({ name: 'livepage', description: parsed.description, source: 'bundled', path: skillPath, resourceBase, content: parsed.content })
   }
-  ctx.inject(['webServer', 'connection'], webCtx => { registerStoreRoutes(webCtx); registerWeeklyRoutes(webCtx); const shares=registerShareRoutes(webCtx); registerRecycleRoutes(webCtx,{shares}) })
+  ctx.inject(['webServer', 'connection'], webCtx => { registerStoreRoutes(webCtx); registerStateRoutes(webCtx); registerWeeklyRoutes(webCtx); const shares=registerShareRoutes(webCtx); registerRecycleRoutes(webCtx,{shares}) })
 }

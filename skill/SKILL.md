@@ -91,6 +91,23 @@ description: 活页 · 将已完成的对话变成可重复使用的活页，支
 
 不要手动编辑或删除全局目录里的 `*.vN.livepage.html`，也不要直接搬动 `.trash` 目录。
 
+## 轻量状态持久化（可选）
+
+活页运行在匿名沙箱 iframe 内，页面脚本无法使用浏览器 `localStorage` / `IndexedDB`。当活页需要保留用户的勾选进度、备注、筛选偏好、手工编辑或表单参数（刷新、重开或升级版本后继续沿用）时，使用宿主提供的 `window.LivePage.state` 接口，无需额外声明标签：
+
+- `await window.LivePage.state.get()`：读取已保存的 JSON 状态；无记录时返回 `null`。
+- `await window.LivePage.state.set(value)`：保存 JSON 值（UTF-8 上限 256 KiB；传 `null` 等同于清空）。全局活页自动落盘至全局目录 `.state/<作品名>.json`（跨版本共用，换浏览器不丢）；本机导入 HTML 自动存至当前浏览器 IndexedDB。
+- `await window.LivePage.state.clear()`：清除当前活页的已保存状态。
+- `window.LivePage.state.subscribe(fn)`：注册状态回调 `fn(value, updatedAt)`，首次加载和局域网分享同步更新时自动触发，返回取消订阅函数。
+- `window.LivePage.state.readonly`：布尔值。作者端为 `false`，局域网分享访客端为 `true`（访客点击修改仅在当前访客内存中生效，不回写作者端）。
+
+编写要求：
+- 调用前始终检查 `window.LivePage?.state`，独立导出的 HTML 没有宿主桥接时自动降级为内存态，不要报错。
+- 文本输入等高频操作做防抖（如 300ms）后再调用 `state.set`；状态只存精简 JSON，不要把原始大文件写入状态。
+- 在状态对象中保留合理默认值并兼容旧字段，避免后续改版（V1 → V2）读取旧状态时出错。
+- 建议注册 `state.subscribe` 统一渲染状态，确保开启局域网分享并勾选“包含当前已保存的状态”后，作者继续勾选或编辑时访客页能同步更新；当 `readonly` 为 `true` 时不要提示“已保存到本机”。
+- 首屏静态 HTML 仍需直接可见，再在脚本加载后用 `state.get()` / `state.subscribe()` 回填状态。
+
 ## 在活页中调用 Agent（可选）
 
 当工作流需要 Agent 时，给该步骤加一个明确的操作按钮，声明一项固定任务。下方只示意协议，字段与指令按实际任务生成。修改已有活页时保留原功能并按更新流程生成新版本。

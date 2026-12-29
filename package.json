@@ -53,6 +53,7 @@
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
@@ -84,8 +85,8 @@
     "build": "node scripts/build.cjs",
     "prepare": "npm run build",
     "test": "npm run test:unit",
-    "test:unit": "node test/unit/core.test.mjs && node test/unit/new-chat.test.cjs && node test/unit/weekly.test.mjs && node test/unit/web-auth.test.mjs && node test/unit/agent.test.cjs && node test/unit/share-background.test.mjs",
-    "test:browser": "npm run build && node test/browser/scan.test.cjs && node test/browser/sample-name.test.cjs && node test/browser/weekly.test.cjs && node test/browser/auto-update.test.cjs && node test/browser/source-view.test.cjs && node test/browser/share.test.mjs && node test/browser/recycle.test.mjs && node test/browser/purge.test.mjs && node test/browser/import-size.test.cjs",
+    "test:unit": "node test/unit/core.test.mjs && node test/unit/new-chat.test.cjs && node test/unit/sidebar-right.test.cjs && node test/unit/weekly.test.mjs && node test/unit/web-auth.test.mjs && node test/unit/agent.test.cjs && node test/unit/state.test.mjs && node test/unit/share-background.test.mjs",
+    "test:browser": "npm run build && node test/browser/scan.test.cjs && node test/browser/sample-name.test.cjs && node test/browser/weekly.test.cjs && node test/browser/auto-update.test.cjs && node test/browser/source-view.test.cjs && node test/browser/sidebar-right.test.cjs && node test/browser/share.test.mjs && node test/browser/state.test.mjs && node test/browser/recycle.test.mjs && node test/browser/purge.test.mjs && node test/browser/import-size.test.cjs",
     "watch": "node scripts/watch.cjs"
   }
 }

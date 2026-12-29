@@ -1,6 +1,12 @@
-# 活页使用手册 · 0.7.0-rc.2
+# 活页 0.7.0-rc.2（全局目录版）
 
-[返回首页](../README.md) · [历史兼容性](compatibility.md) · [rc.1 后台分享实测](background-share-validation.md)
+支持 DSH Web `0.2.0-rc.2`、`0.2.2-rc.5`、`0.2.3-alpha.2` 至 `alpha.4`、`0.3.0-alpha.1` 和 `0.3.0-rc.1` 至 `rc.5`。实验性支持 `0.4.0-alpha.1`、`0.4.0-alpha.2`。只声明列出的版本。
+
+建议使用 Node.js 24.24.0 和 pnpm。新版 DSH 要求 Node.js `^24.22.3 || >=26.13.1`。安装后需重启对应的 DSH Web（同时加载新版宿主 `index.js` 路由与客户端 `client.js`）。
+
+```sh
+dsh plugin --profile web add ./outputs/dsh-livepage-0.7.0-rc.2.tgz
+```
 
 ## 从已完成的对话生成可重复使用的活页
 
@@ -38,6 +44,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 - 「新建活页」沿用 DSH 当前或最近工作区，创建独立的新会话并预填 `/livepage`，不会覆盖现有会话的草稿。
 - 分类现在对全局列表统一生效，可用「管理分类」新建、排序、改名、合并或删除。会话可在 HTML 的 `<meta name="livepage-category" content="分类名">` 中推荐已有分类，缺少声明时由浏览器按名称和关键词匹配。
 - 分类、收藏和示例隐藏状态保存在当前浏览器同源下（localStorage 键使用固定 `global` 作用域，并兼容读取 0.7.0-alpha.3 及之前按工作区保存的分类/收藏/本机数据）。新导入的 HTML（单文件 ≤10 MiB）保存到同源 IndexedDB，已有本机导入仍可读取。导入的 HTML 只存在当前浏览器，不写入全局目录，也不能订阅全局 JSON 文件。
+- **轻量状态持久化（`window.LivePage.state`）**：支持勾选进度、备注、筛选偏好等 JSON 状态（单作品上限 256 KiB）跨刷新与跨版本保留。全局活页的状态原子写入全局目录 `.state/<作品名>.json`（换浏览器或清缓存不丢）；本机导入的 HTML 自动降级保存到当前浏览器同源 IndexedDB。详情页「更多」菜单可随时清除当前活页的已保存状态。
 - 动态页支持两类订阅。内置示例打开即更新；自建页首次需点击「信任此版本并更新」，同一文件版本和数据源保持不变时，后续打开自动更新。改版、内容修改、全局目录改变后重新确认。暂停只影响当前打开的详情，返回列表后关闭通道，再次打开已信任的活页会自动更新。可在数据状态菜单暂停、恢复或撤销信任；若浏览器安全上下文或本地存储不可用，则每次打开仍需确认：
   - `{"v":1,"source":"json"}`：读取全局目录下 `<作品名>.data.json`（≤256 KiB），每约 2.5 秒定时读取，失败时保留上一次有效数据。
   - `{"v":1,"source":"sessions",...}`：汇总全部未归档会话的指定摘要投影字段。
@@ -55,7 +62,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 - 受信的普通 JSON 活页同步同名数据文件的所有字段，包括未展示和后续新增的字段。若声明了公开指标，后台和前台都只同步指定的 1–12 项顶层数值，不附带导入文件。声明无效时无法生成链接。见[经营指标示例](../examples/经营指标.v1.livepage.html)。
 - 后台分享不依赖作者或访客保持在线，不调用大模型。访客增量接收最新修订，不重载整个页面。数据暂时无效时隐藏旧值；同一授权源恢复后续更。授权版本或工作区变更后需停止并重新分享；撤销受信 JSON 版本的读取权限也会停止该版本的后台分享。
 
-**跟随本页更新**的分享在详情页打开期间同步，离开后保留最后一次内容。若弹窗列出原始文件，访客会收到整份文件，包括隐藏工作表。后续换表也会同步，导入文件总大小上限为 10 MiB。
+**跟随本页更新**的分享在详情页打开期间同步，离开后保留最后一次内容。若弹窗列出原始文件，访客会收到整份文件，包括隐藏工作表。后续换表也会同步，导入文件总大小上限为 10 MiB。若活页使用了 `LivePage.state` 或已有已保存状态，分享弹窗会提供「包含当前已保存的状态」选项（默认仅在已有状态时勾选，可取消勾选发送空白初始页）；勾选后访客将看到当前勾选进度与备注，并在作者停留于详情页期间跟随更新，访客端为只读预览，无法反写作者数据。
 
 **完整交互页面**在访客浏览器的沙箱中运行，访客可独立操作按钮和筛选，无法调用分享者的 Agent。访客可以保存 HTML 源码、脚本、隐藏内容和内嵌数据。公开指标的限制只作用于外部 JSON。请先移除页面和文件中的敏感内容。
 
@@ -78,11 +85,13 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 
 工作汇报使用独立的登录态同源 POST 接口 `/livepage-api/weekly/read`、`/livepage-api/weekly/generate`、`/livepage-api/weekly/save`。保存接口将选定汇报写入全局目录。读取接口通过 DSH 会话查询服务提取摘录，生成接口按确认时的默认模型路由调用，不启用工具。模型配置改变需重新核对。普通活页脚本不获得这些接口的调用权限。
 
-`index.js` 在宿主 `webServer` 上注册了三个**只读 GET** 接口，供浏览器读取全局目录（不再借用某个工作区会话的 `workspaceFiles`）：
+`plugin/index.js` 在宿主 `webServer` 上注册了三个**只读 GET** 接口，供浏览器读取全局目录（不再借用某个工作区会话的 `workspaceFiles`）：
 
 - `GET /livepage-api/list`：返回全局目录路径和符合命名规则的 HTML 版本元数据。
 - `GET /livepage-api/file?name=<file>`：读取指定 `<名称>.v<N>.livepage.html`（≤10 MiB（10,485,760 字节））。
 - `GET /livepage-api/data?base=<name>`：读取并解析全局目录下的 `<作品名>.data.json`（≤256 KiB）。
+
+状态接口（已登录 DSH 同源操作，普通活页通过宿主沙箱桥接 `window.LivePage.state` 调用）：`GET /livepage-api/state?base=<作品名>` 读取全局目录 `.state/<作品名>.json`、`POST /livepage-api/state/save` 校验作品存在与 256 KiB 上限后原子写入、`POST /livepage-api/state/clear` 删除对应状态文件。写入与清除强制同源 Origin 与 JSON Content-Type 校验。
 
 回收站接口（已登录 DSH 同源操作）：`GET /livepage-api/trash` 查看记录、`GET /livepage-api/trash/inspect?base=<作品名>` 核对全部版本与 revision、`POST /livepage-api/trash/recycle` 确认移入、`POST /livepage-api/trash/restore` 恢复。`GET /livepage-api/trash/purge-inspect?id=<回收编号>` 核对某个回收记录及 revision、`POST /livepage-api/trash/purge` 永久删除指定记录。复用管理脚本的加锁与版本校验；彻底删除仅限回收记录中的 HTML 历史版本，不处理全局目录同名文件或 JSON 数据，同名冲突时拒绝恢复。
 
@@ -93,7 +102,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 - 所有插件管理接口统一鉴权。旧版由 `connection.requestRejection` 检查登录状态与请求来源。新版注册 `auth: required` 路由，仅接受 WebServer 传入且仍有效的 owner 身份。缺少鉴权能力时拒绝请求。不支持跨域访问，非 GET 返回 405。
 - iframe 沙箱和 CSP 保持原有限制；但允许脚本执行的 iframe 能主动导航自身地址，并在 URL 中携带收到的数据。因此不得自动信任任意来源的 HTML。自建页的授权只针对已确认的具体 HTML 内容和数据源，浏览器内仅存储授权指纹，不保存数据快照。
 - 文件名和作品名严格匹配白名单正则（不含 `.`、`/`、空格），拒绝路径穿越；读取时用 `lstat` 校验为普通文件并拒绝符号链接。
-- `skill/manage.mjs` 对正式 HTML 版本采用锁目录串行化 + 临时 `.part` 文件 `link` 原子安装；草稿 `.tmp` 从调用方会话当前工作目录读取（允许相对或绝对路径，拒绝符号链接），不会留在项目 `livepages/` 下。陈旧超过 60 秒的空锁目录会自动回收。
+- `plugin/skill/manage.mjs` 对正式 HTML 版本采用锁目录串行化 + 临时 `.part` 文件 `link` 原子安装；草稿 `.tmp` 从调用方会话当前工作目录读取（允许相对或绝对路径，拒绝符号链接），不会留在项目 `livepages/` 下。陈旧超过 60 秒的空锁目录会自动回收。
 
 ## 统计口径与限制
 
@@ -109,7 +118,7 @@ DSH 中**项目级同名技能可能覆盖插件内置技能**。如果你的会
 npm run build
 npm test
 npm run test:browser
-npm pack --offline
+npm pack ./plugin --pack-destination outputs
 ```
 
 浏览器测试通过 `test/helpers/playwright-loader.cjs` 查找 `playwright-core`（也可用环境变量 `PLAYWRIGHT_CORE` 指定）并启动本机 Chrome。

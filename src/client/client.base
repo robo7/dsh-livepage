@@ -10,6 +10,7 @@ const Icon=({size=18}={})=>h('svg',{viewBox:'0 0 192 192',width:size,height:size
   h('path',{d:'M12 51Q47 54 65 78Q47 124 45 178Q36 149 12 138Z M48 182C66 73 108 25 178 10V107C121 108 76 138 48 182Z M51 183Q100 150 149 148L142 180Q93 171 51 183Z'}))
 function apply(ctx){
  initAgent(ctx)
+ initSidebarRight(ctx)
  const mountPanel=el=>mount(el,ctx)
  ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'livepage',inject:()=>({mountPanel})},Panel))
  ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:'livepage',order:15,label:()=> '活页'},Icon))

@@ -29,7 +29,7 @@ function agentSdk(nonce) {
       })
     },
   })
-  window.LivePage = Object.freeze({ agent })
+  window.LivePage = Object.freeze({ ...(window.LivePage || {}), agent })
   parent.postMessage({ kind: 'livepage-agent', nonce }, '*', [ch.port2])
 }
 async function agentDigest(value) {

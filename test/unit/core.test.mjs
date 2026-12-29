@@ -262,7 +262,7 @@ try{
   })},
  }
  await apply(ctx)
- assert.equal(routeCount,18)
+ assert.equal(routeCount,21)
  assert.equal(registeredProvider.name,'dsh-livepage')
  const list=await registeredProvider.list({})
  assert.equal(list.length,1)

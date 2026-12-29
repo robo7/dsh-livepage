@@ -11,13 +11,16 @@ const controller=`'use strict';(()=>{
  const initEl=document.getElementById('lp-init'),frame=document.getElementById('lp-frame'),status=document.getElementById('lp-status');
  let current=JSON.parse(initEl.textContent);initEl.remove();
  let port=null,timer=null,waiting=false,stopped=false,errors=0;
- let cachedFiles=null,cachedFilesRev=0,sentFilesRev=0,sentDataRev=-1,sentTheme='',fetchingFiles=false;
+ let cachedFiles=null,cachedFilesRev=0,sentFilesRev=0,sentDataRev=-1,sentPageStateRev=-1,sentTheme='',fetchingFiles=false;
  const cover=msg=>{status.textContent=msg;status.hidden=!msg;frame.hidden=!!msg};
  const push=msg=>{if(!port)return false;try{port.postMessage(msg);return true}catch{return false}};
  const syncToFrame=()=>{
    if(!port)return;
    if(current.theme&&current.theme!==sentTheme){if(push({kind:'theme',theme:current.theme}))sentTheme=current.theme}
    if(current.hasData&&current.revision!==sentDataRev){if(push({kind:'data',data:current.data,at:current.updatedAt}))sentDataRev=current.revision}
+   if((current.pageStateRevision||0)>sentPageStateRev){
+     if(push({kind:'page-state',value:current.hasPageState?current.pageState:null,at:current.updatedAt}))sentPageStateRev=current.pageStateRevision||0;
+   }
    if(current.filesRevision>sentFilesRev){
      if(cachedFilesRev===current.filesRevision&&cachedFiles){
        if(push({kind:'files',files:cachedFiles}))sentFilesRev=cachedFilesRev;
@@ -85,7 +88,7 @@ const shellPolicy="default-src 'none'; style-src 'unsafe-inline'; img-src data:;
 
 export const framePolicy="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; script-src 'unsafe-inline'"
 
-function guestFrameBridge(nonce,theme){
+function guestFrameBridge(nonce,theme,includeState){
   const applyTheme=t=>{
     if(t!=='dark'&&t!=='light')return
     document.documentElement.dataset.theme=t
@@ -93,8 +96,11 @@ function guestFrameBridge(nonce,theme){
     if(h)h.dataset.theme=t
   }
   applyTheme(theme)
-  const ch=new MessageChannel(),callbacks=new Set()
+  const ch=new MessageChannel(),callbacks=new Set(),stateCallbacks=new Set()
   let last=null,hasData=false,pendingFiles=null,ready=document.readyState==='complete'
+  let stateLoaded=false,stateValue=null,stateAt=null,resolveStateInit
+  const stateInitPromise=new Promise(resolve=>{resolveStateInit=resolve})
+  const cloneJson=v=>(v===null||v===undefined?null:JSON.parse(JSON.stringify(v)))
   function applyFiles(entries){
     if(!Array.isArray(entries)||!entries.length)return
     const inputs=[...document.querySelectorAll('input[type="file"]')]
@@ -127,20 +133,51 @@ function guestFrameBridge(nonce,theme){
     }
   }
   if(!ready)window.addEventListener('load',flush,{once:true})
-  window.LivePage=Object.freeze({
+  const guestState=Object.freeze({
+    readonly:true,
+    async get(){
+      if(!stateLoaded)await stateInitPromise
+      return cloneJson(stateValue)
+    },
+    async set(value){
+      if(value===undefined)throw Object.assign(Error('状态数据无效'),{code:'INVALID_STATE'})
+      let normalized
+      try{normalized=value===null?null:JSON.parse(JSON.stringify(value))}
+      catch{throw Object.assign(Error('状态数据无法序列化'),{code:'INVALID_STATE'})}
+      stateLoaded=true;stateValue=normalized;stateAt=Date.now()
+      return {ok:true,updatedAt:stateAt,readonly:true}
+    },
+    async clear(){
+      stateLoaded=true;stateValue=null;stateAt=null
+      return {ok:true,readonly:true}
+    },
+    subscribe(fn){
+      if(typeof fn!=='function')return ()=>{}
+      stateCallbacks.add(fn)
+      if(stateLoaded){try{fn(cloneJson(stateValue),stateAt)}catch(err){console.error(err)}}
+      return ()=>stateCallbacks.delete(fn)
+    }
+  })
+  const liveApi={
     subscribe(fn){
       if(typeof fn!=='function')return ()=>{}
       callbacks.add(fn)
       if(hasData){try{fn(last.data,last.at)}catch(err){console.error(err)}}
       return ()=>callbacks.delete(fn)
     }
-  })
+  }
+  if(includeState)liveApi.state=guestState
+  window.LivePage=Object.freeze(liveApi)
   ch.port1.onmessage=e=>{
     const msg=e.data
     if(!msg||typeof msg!=='object')return
     if(msg.kind==='data'){
       hasData=true;last={data:msg.data,at:msg.at}
       for(const fn of callbacks){try{fn(last.data,last.at)}catch(err){console.error(err)}}
+    }else if(msg.kind==='page-state'){
+      stateLoaded=true;stateValue=msg.value??null;stateAt=msg.at??null
+      if(resolveStateInit){const r=resolveStateInit;resolveStateInit=null;r()}
+      for(const fn of stateCallbacks){try{fn(cloneJson(stateValue),stateAt)}catch(err){console.error(err)}}
     }else if(msg.kind==='files'){
       if(ready)applyFiles(msg.files)
       else pendingFiles=msg.files
@@ -173,7 +210,10 @@ export function publicState(r){
     theme:r.theme||'',
     hasData,
     data,
-    filesRevision:r.filesRevision||0
+    filesRevision:r.filesRevision||0,
+    hasPageState:!!r.hasPageState,
+    pageState:r.hasPageState?r.pageState:null,
+    pageStateRevision:r.pageStateRevision||0
   }
 }
 
@@ -190,7 +230,8 @@ export function guestShell(r,frameHandle,frameNonce){
 
 export function guestFrameDocument(r,frameNonce){
   const raw=(typeof r.html==='string'?r.html:'').replace(/<meta\s+[^>]*http-equiv\s*=\s*["']?refresh[^>]*>/gi,'')
-  const inject='<style>body{margin:0}</style><script>('+guestFrameBridge.toString()+')('+seed(frameNonce)+','+seed(r.theme||'')+')<\/script>'
+  const includeState=Boolean(r.allowState||(!r.source&&/\bLivePage\b/.test(raw)&&/\bstate\b/.test(raw)))
+  const inject='<style>body{margin:0}</style><script>('+guestFrameBridge.toString()+')('+seed(frameNonce)+','+seed(r.theme||'')+','+seed(includeState)+')<\/script>'
   // Only scan the document prologue before any <body/<script/<style so strings inside JS are never matched.
   const limit=raw.slice(0,4096)
   const stop=limit.search(/<(?:body|script|style)\b/i)

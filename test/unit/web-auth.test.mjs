@@ -21,7 +21,7 @@ async function routesFor(connection) {
     skills: { registerProvider() {} },
     inject: (_, fn) => fn(host),
   })
-  assert.equal(routes.size, 18)
+  assert.equal(routes.size, 21)
   return routes
 }
 
@@ -43,11 +43,11 @@ for (const [path, handler] of modern) {
   assert.equal(await invoke(handler, owner), 405, path)
   assert.equal(await invoke(legacy.get(path), owner), 403, path)
 }
-for (const route of ['weekly/read', 'weekly/generate', 'weekly/save', 'trash/recycle',
+for (const route of ['state/save', 'state/clear', 'weekly/read', 'weekly/generate', 'weekly/save', 'trash/recycle',
   'trash/purge', 'trash/restore', 'share/start', 'share/update', 'share/stop', 'share/prepare', 'share/revoke']) {
   const handler = modern.get('/livepage-api/' + route)
   assert.equal(await invoke(handler, owner, 'POST', 'https://other.invalid'), 403, route)
 }
 const unavailable = await routesFor({ requestRejection() { throw Error('not ready') } })
 assert.equal(await invoke(unavailable.get('/livepage-api/list'), owner), 503)
-console.log('OK 18 owner routes, legacy denials, missing/expired/non-owner peers and cross-origin writes')
+console.log('OK 21 owner routes, legacy denials, missing/expired/non-owner peers and cross-origin writes')

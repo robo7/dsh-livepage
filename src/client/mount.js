@@ -1,4 +1,7 @@
-function mount(el, ctx) {
+function mount(el, ctx, options = {}) {
+  const sidebarMode = options?.mode === 'sidebar'
+  if (sidebarMode) el.setAttribute('data-sidebar', '')
+  else el.removeAttribute('data-sidebar')
   const root = el.shadowRoot || el.attachShadow({ mode: 'open' })
   const life = new AbortController()
   const signal = life.signal
@@ -7,6 +10,8 @@ function mount(el, ctx) {
   const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
   const icons = {downCat:'M6 9l6 6 6-6',manage:'M3 7h6m4 0h8M3 17h10m4 0h4M9 4v6m8 4v6',
+    sidebar: 'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4v16',
+    expandMain: 'M15 4h5v5M20 4l-7 7M9 20H4v-5M4 20l7-7',
     add: 'M12 4.5v15M4.5 12h15',
     document: 'M5 3h9l5 5v13H5zM14 3v6h5M9 12h6M9 16h4',
     folder: 'M2.5 6.5a2 2 0 0 1 2-2h5.2l1.8 2.4h8a2 2 0 0 1 2 2v8.6a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z',
@@ -1304,6 +1309,118 @@ button.type-tag svg{opacity:.8}
 }
 @container(max-width:740px){.cat-scroll button,.cat-more-btn{padding:5px 8px}.attr-pill{padding:4px 8px;font-size:12px}#cards.rows .card-meta{flex-wrap:wrap;flex-shrink:1}button.type-tag{max-width:115px}}
 @media(max-width:530px){#catbox{padding:16px}#catbox .line{gap:2px}#catbox .line button{padding:5px}#catbox .bar{flex-wrap:wrap}}
+
+    /* Compact Right-Sidebar Mode */
+    .sb-switch-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+    .sb-switch-btn {
+      max-width: 156px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      gap: 5px;
+    }
+    .sb-switch-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .sb-switch-pop { left: 0; right: auto; min-width: 230px; max-height: 55vh; overflow-y: auto; }
+    .sb-switch-search {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sb-switch-search:focus { border-color: var(--blue); background: var(--surface); }
+    .banner-update {
+      background: var(--jade-soft);
+      color: var(--jade);
+      border-bottom: 1px solid var(--jade-border);
+    }
+    .sidebar-missing {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--sub);
+    }
+    :host([data-sidebar]) .lib-top { padding: 10px 12px; }
+    :host([data-sidebar]) .lib-header { gap: 8px; }
+    :host([data-sidebar]) .lib-header h1,
+    :host([data-sidebar]) .lib-header .divider,
+    :host([data-sidebar]) #sync-wrap,
+    :host([data-sidebar]) .lib-header .grow,
+    :host([data-sidebar]) #share-manage,
+    :host([data-sidebar]) #trash,
+    :host([data-sidebar]) #import,
+    :host([data-sidebar]) #create,
+    :host([data-sidebar]) .lib-bar,
+    :host([data-sidebar]) #search-kbd { display: none !important; }
+    :host([data-sidebar]) .search-wrap { flex: 1; width: 100%; }
+    :host([data-sidebar]) .search-box { width: 100%; }
+    :host([data-sidebar]) .lib-body { padding: 10px 12px 24px; }
+    :host([data-sidebar]) #cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    :host([data-sidebar]) .card {
+      flex-direction: row;
+      align-items: center;
+      border-radius: 9px;
+      padding: 9px 11px;
+      box-shadow: none;
+    }
+    :host([data-sidebar]) .card:hover { transform: none; border-color: var(--blue); background: var(--blue-soft); }
+    :host([data-sidebar]) .card .cover,
+    :host([data-sidebar]) .card .card-created,
+    :host([data-sidebar]) .card .card-actions,
+    :host([data-sidebar]) .card .source-tag { display: none !important; }
+    :host([data-sidebar]) .card .card-info {
+      padding: 0;
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    :host([data-sidebar]) .card .card-heading { flex: 1; min-width: 0; }
+    :host([data-sidebar]) .card .card-title { font-size: 13px; }
+    :host([data-sidebar]) .card .card-meta { flex: none; gap: 6px; }
+    :host([data-sidebar]) .viewer-bar {
+      min-height: 40px;
+      padding: 5px 8px;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    :host([data-sidebar]) #back,
+    :host([data-sidebar]) #title,
+    :host([data-sidebar]) #detail-cat,
+    :host([data-sidebar]) .seg-viewport,
+    :host([data-sidebar]) #full,
+    :host([data-sidebar]) #source-toggle,
+    :host([data-sidebar]) #file-info-wrap,
+    :host([data-sidebar]) #share,
+    :host([data-sidebar]) #open-sidebar { display: none !important; }
+    :host([data-sidebar]) .ver-select { padding: 3px 6px; font-size: 12px; }
+    :host([data-sidebar]) button.live-capsule { padding: 3px 8px; font-size: 11.5px; }
+    :host([data-sidebar]) #edit { padding: 5px 9px; font-size: 12px; }
+    :host([data-sidebar]) #run,
+    :host([data-sidebar]) #sb-open-main,
+    :host([data-sidebar]) #more-btn { padding: 5px; }
+    :host([data-sidebar]) #canvas { padding: 8px; }
+    @container (max-width: 420px) {
+      :host([data-sidebar]) #edit span,
+      :host([data-sidebar]) #live-capsule-text { display: none; }
+      :host([data-sidebar]) .sb-switch-btn { max-width: 112px; }
+    }
   </style>
 
   <section id="lib">
@@ -1387,6 +1504,15 @@ button.type-tag svg{opacity:.8}
   <section id="viewer" hidden>
     <header class="viewer-bar">
       ${bt('back', 'back', '', 'btn-icon', '返回活页列表 (Esc)')}
+      <div class="sb-switch-wrap" id="sb-switch-wrap" ${sidebarMode ? '' : 'hidden'}>
+        <button type="button" id="sb-switch-btn" class="sb-switch-btn" title="切换活页" aria-haspopup="menu" aria-expanded="false">
+          <span class="clip" id="sb-switch-label">活页</span>${icon('downCat', 13)}
+        </button>
+        <div class="popover sb-switch-pop" id="sb-switch-pop" hidden>
+          <input type="text" id="sb-switch-q" class="sb-switch-search" placeholder="筛选活页…" autocomplete="off">
+          <div id="sb-switch-list"></div>
+        </div>
+      </div>
       <strong class="viewer-title clip" id="title"></strong><button class="type-tag" id="detail-cat" title="调整分类"></button>
       <select id="versions" class="ver-select" aria-label="切换版本"></select>
 
@@ -1431,19 +1557,33 @@ button.type-tag svg{opacity:.8}
       </span>
 
       ${bt('share', 'share', '分享', 'btn-outline', '局域网分享当前活页')}
-      ${bt('edit', 'edit', '在 DSH 中修改', 'btn-primary', '在新会话中修改当前版本')}
+      <button id="open-sidebar" type="button" class="btn-outline" hidden title="在会话右侧栏打开当前活页" aria-label="侧栏打开">${icon('sidebar', 15)}<span>侧栏打开</span></button>
+      ${bt('edit', 'edit', sidebarMode ? '改此页' : '在 DSH 中修改', 'btn-primary', sidebarMode ? '将修改指令填入当前会话' : '在新会话中修改当前版本')}
+      <button id="sb-open-main" type="button" class="btn-icon" ${sidebarMode ? '' : 'hidden'} title="在主视图打开" aria-label="在主视图打开">${icon('expandMain', 15)}</button>
 
       <div class="menu-wrap">
         ${bt('more-btn', 'more', '', 'btn-outline btn-icon', '更多操作')}
         <div class="popover" id="more-menu" hidden>
+          <button type="button" id="menu-mobile" class="menu-item" ${sidebarMode ? '' : 'hidden'}>${icon('phone', 15)}<span id="menu-mobile-label">手机宽度预览 (390px)</span></button>
+          <button type="button" id="menu-source" class="menu-item" ${sidebarMode ? '' : 'hidden'}>${icon('code', 15)}<span id="menu-source-label">查看 HTML 源码</span></button>
+          <button type="button" id="menu-share" class="menu-item" ${sidebarMode ? '' : 'hidden'}>${icon('share', 15)}<span>局域网分享</span></button>
+          <div class="menu-sep" id="menu-sb-sep" ${sidebarMode ? '' : 'hidden'}></div>
           <button type="button" id="menu-export" class="menu-item">${icon('up', 15)}<span>导出 HTML</span></button>
           <button type="button" id="menu-copy-html" class="menu-item">${icon('code', 15)}<span>复制 HTML 源码</span></button>
           <button type="button" id="menu-copy" class="menu-item">${icon('copy', 15)}<span>复制文件路径</span></button>
+          <button type="button" id="menu-clear-state" class="menu-item" hidden>${icon('history', 15)}<span id="menu-clear-state-label">清除已保存状态</span></button>
           <div class="menu-sep" id="menu-sep"></div>
           <button type="button" id="menu-remove" class="menu-item danger">${icon('trash', 15)}<span id="menu-remove-label">移至回收站</span></button>
         </div>
       </div>
     </header>
+
+    <div class="banner banner-update" id="auto-update-banner" hidden>
+      ${icon('pulse', 15)}
+      <span class="banner-msg" id="auto-update-msg"></span>
+      <button type="button" id="auto-update-revert" class="btn-outline btn-xs" hidden></button>
+      <button type="button" id="auto-update-dismiss" class="btn-icon" title="关闭提示" aria-label="关闭提示">${icon('close', 13)}</button>
+    </div>
 
     <div class="banner banner-history" id="history-banner" hidden>
       ${icon('history', 16)}
@@ -1508,6 +1648,11 @@ button.type-tag svg{opacity:.8}
     </div>
   </section>
 
+  <section id="sidebar-missing" class="sidebar-missing" hidden>
+    <p id="sidebar-missing-msg">该活页已移至回收站或不存在。</p>
+    <button type="button" id="sidebar-pick-other" class="btn-primary">选择其他活页</button>
+  </section>
+
 <dialog id="catbox" aria-label="分类设置"></dialog>  <div role="status" id="toast" hidden>
     <span id="toast-text"></span>
     <button type="button" id="toast-action" hidden></button>
@@ -1527,6 +1672,12 @@ button.type-tag svg{opacity:.8}
   let shares = [], shareNetworks = [], shareUiEpoch = 0, sharesEpoch = 0
   let capturePort=null, captureListener=null, capturePending=null, guideChatListener=null, lastLiveData=null, hasLastLiveData=false
   let sourceOpen = false, sourceWrap = false, sourceExpanded = false, sourceDiff = false, sourceCopyTimer
+  let tabVisible = options?.visible !== false
+  let pendingTarget = options?.initialTarget || null
+  let followLatest = pendingTarget?.followLatest !== false
+  let autoUpdatePrevVer = null
+  let sidebarMissingBase = null
+  let sidebarMobile = false
   const freshBases = new Set()
   const diffCache = new Map()
   const SOURCE_PREVIEW_LIMIT = 512 * 1024
@@ -1756,8 +1907,8 @@ button.type-tag svg{opacity:.8}
     if (changed) render()
   }
 
-  async function scan(force = false) {
-    if (signal.aborted || page || document.hidden) return
+  async function scan(force = false, allowWhileOpen = false) {
+    if (signal.aborted || (page && !allowWhileOpen) || document.hidden || (sidebarMode && !tabVisible)) return
     if (busy) { if (force) scanAgain = true; return }
     busy = true
     const epoch=scanEpoch
@@ -1771,6 +1922,7 @@ button.type-tag svg{opacity:.8}
       const key = JSON.stringify(matched.map(f => [f.name, f.size, timestamp(f.createdAt)]))
       if (lastKey === key && !force) {
         setSync('已同步 · 全局目录', 'ok', `自动收录全局目录下的 *.vN.livepage.html，当前共 ${catalog.length} 张活页，单文件上限 10 MiB。`)
+        if (pendingTarget) void resolvePendingTarget()
         return
       }
       const map = new Map(), firstCreated = new Map()
@@ -1804,7 +1956,7 @@ button.type-tag svg{opacity:.8}
         skipped ? 'warn' : 'ok',
          `自动收录全局目录下的 *.vN.livepage.html，当前共 ${catalog.length} 张全局活页${skipped ? `，${skipped} 项超限或读取失败` : ''}。单文件上限 10 MiB。`
       )
-      if (freshItems.length) {
+      if (freshItems.length && !sidebarMode) {
         const first = freshItems[0]
         notify(
           freshItems.length === 1 ? `已自动收录「${first.title}」` : `已自动收录 ${freshItems.length} 项更新`,
@@ -1812,8 +1964,12 @@ button.type-tag svg{opacity:.8}
           () => openPage(first)
         )
       }
+      if (pendingTarget) void resolvePendingTarget()
     } catch (e) {
-      if (!signal.aborted&&epoch===scanEpoch) setSync('读取失败', 'warn', `${e.message || '读取失败'}（可在全局目录创建活页后重试）`)
+      if (!signal.aborted&&epoch===scanEpoch) {
+        setSync('读取失败', 'warn', `${e.message || '读取失败'}（可在全局目录创建活页后重试）`)
+        if (pendingTarget) void resolvePendingTarget()
+      }
     } finally {
       busy = false
       if (scanAgain && !signal.aborted && !page) { scanAgain = false; void scan(true) }
@@ -1903,6 +2059,11 @@ button.type-tag svg{opacity:.8}
   function closePopovers() {
     $('#live-popover').hidden = true
     $('#more-menu').hidden = true
+    const sbPop = $('#sb-switch-pop')
+    if (sbPop) {
+      sbPop.hidden = true
+      $('#sb-switch-btn')?.setAttribute('aria-expanded', 'false')
+    }
     const recPop = $('#recent-pop')
     if (recPop) recPop.hidden = true
     const catPop = $('#cat-more-pop')
@@ -1968,7 +2129,13 @@ button.type-tag svg{opacity:.8}
     notify(saved ? '已撤销此版本的实时数据授权' : '本次已停止更新，但无法保存撤销；请检查浏览器存储')
   }
 
-  let agentBridge, publisher
+  let agentBridge, stateBridge, publisher
+  function updateStateMenu(snap){
+    const btn=$('#menu-clear-state')
+    if(!btn)return
+    btn.hidden=!snap?.exists
+    if(snap?.exists)$('#menu-clear-state-label').textContent='清除已保存状态（'+formatBytes(snap.bytes)+'）'
+  }
   function stopPublishing(){
     if(!publisher)return
     clearTimeout(publisher.timer)
@@ -1995,6 +2162,10 @@ button.type-tag svg{opacity:.8}
           payload.files=cap.files||[]
         }
         if(job.connected&&hasLastLiveData)payload.data=publishedData(job)
+        if(job.watchState&&stateBridge){
+          const snap=stateBridge.snapshot()
+          payload.pageState=snap.exists?snap.value:null
+        }
         if(sourceOpen){job.dirty=true;return}
         await sharePost('update',payload)
         job.failed=false
@@ -2012,6 +2183,8 @@ button.type-tag svg{opacity:.8}
   function clearShareCapture(){
     stopPublishing()
     agentBridge?.close();agentBridge=null
+    stateBridge?.close();stateBridge=null
+    updateStateMenu(null)
     if(captureListener)window.removeEventListener('message',captureListener)
     captureListener=null
     if(guideChatListener)window.removeEventListener('message',guideChatListener)
@@ -2037,8 +2210,22 @@ button.type-tag svg{opacity:.8}
       }
     }
     window.addEventListener('message',captureListener,{signal})
+    const pageUsesState=!page.example&&/\bLivePage\b/.test(version.html)&&/\bstate\b/.test(version.html)
+    if(pageUsesState){
+      stateBridge=connectState({
+        frame,
+        version,
+        isLocal:!!page.local,
+        storageKey:storage+'local-state:'+page.base,
+        apiUrl,
+        onChange:(snap,mutated)=>{
+          updateStateMenu(snap)
+          if(mutated&&publisher?.watchState)schedulePublish()
+        }
+      })
+    }
     if(storeDir&&!page.local&&!page.example)agentBridge=connectAgent(ctx,frame,version,storeDir,$('#agent-bar'))
-    let hostBridge = agentBridge?.script||''
+    let hostBridge = (stateBridge?.script||'') + (agentBridge?.script||'')
     if (version?.example) {
       const darkNow = el.hasAttribute('data-night')
       hostBridge += '<script>(()=>{const apply=d=>{document.documentElement.dataset.theme=d?"dark":"light";const h=document.getElementById("help");if(h)h.dataset.theme=d?"dark":"light"};apply(' + JSON.stringify(darkNow) + ');window.addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.kind==="livepage-theme")apply(!!e.data.dark)})})()<\/script>'
@@ -2437,7 +2624,10 @@ button.type-tag svg{opacity:.8}
           if(!Array.isArray(moved.recycled)||moved.recycled.length!==result.files.length||!moved.restoreId)throw Error('无法确认回收结果，请刷新核对')
           scanEpoch++;lastKey='';catalog=catalog.filter(item=>item.base!==a.base)
           if(current()&&$('#trash-confirm'))dlg.close()
-          if(page&&!page.local&&page.base===a.base)closeViewer(false);else if(!page)render()
+          if(page&&!page.local&&page.base===a.base){
+            closeViewer(false)
+            if(sidebarMode)showSidebarMissing(a.base)
+          }else if(!page)render()
           void scan(true)
           notify('已移至回收站，可随时恢复','查看回收站',()=>void showTrash())
         }catch(e){if(!signal.aborted){if(current()&&$('#trash-confirm')){button.disabled=false;button.textContent='移至回收站';const error=$('#trash-error');error.textContent=e.message;error.hidden=false;error.scrollIntoView({block:'nearest'})}else notify(e.message)}}
@@ -2606,8 +2796,15 @@ button.type-tag svg{opacity:.8}
     if(plan.workspaceId)return aggregate(plan.sourceSpec,plan.workspaceId)
     return sharePolicy.project(plan.scope,lastLiveData)
   }
+  function stateShareSummary(snap){
+    if(!snap?.exists)return '当前尚无已保存状态；本页停留期间的新勾选或备注修改会自动同步给访客。'
+    const rawKeys=snap.value&&typeof snap.value==='object'&&!Array.isArray(snap.value)?Object.keys(snap.value):[]
+    const keys=rawKeys.slice(0,6)
+    const keyText=keys.length?'（字段：'+keys.join('、')+(rawKeys.length>6?' 等':'')+'）':''
+    return '包含当前已保存状态（'+formatBytes(snap.bytes)+'）'+keyText+'，本页停留期间修改会自动同步给访客；访客端为只读预览，不会改写你的数据。'
+  }
   function sharingNotice(plan,offer){
-    const {scope,sourceSpec,connected,watchFiles,names,workspaceId}=plan
+    const {scope,sourceSpec,connected,watchFiles,watchState,canShareState,stateSnap,names,workspaceId}=plan
     let data=''
     if(offer)data=esc(offer.notice)+(offer.preview?'<br>当前公开数值：'+esc(offer.preview):'')
     else if(connected){
@@ -2617,10 +2814,13 @@ button.type-tag svg{opacity:.8}
     }else data='不发送实时数据。'
     if(watchFiles)data+='<br><b>原始文件</b> '+(names.length?names.map(esc).join('、'):'当前未导入')+'。后续导入或替换也会同步整份文件，包括隐藏工作表。'
     else data+='<br>不发送本地导入文件。'
+    if(canShareState){
+      data+='<br><b>页面状态</b> '+(watchState?esc(stateShareSummary(stateSnap)):'不发送已保存状态，访客看到初始视图。')
+    }
     const mode=offer?'关闭浏览器后 DSH 仍会同步，直到停止分享或退出 DSH。':
-      connected||watchFiles?'仅在本页打开期间同步，离开后保留最后一次内容。':''
+      connected||watchFiles||watchState?'仅在本页打开期间同步，离开后保留最后一次内容。':''
     return '<p class="share-note" id="share-disclosure"><b>完整交互页面</b>　访客可查看和保存 HTML 源码、脚本、隐藏内容和内嵌数据，无法调用本机 Agent。</p>'+
-      '<p class="share-note" '+(offer?'id="share-scope"':'id="share-foreground"')+'><b>'+(offer?'后台自动同步':connected||watchFiles?'跟随本页更新':'分享范围')+'</b>　'+data+'<br>'+mode+'</p>'+
+      '<p class="share-note" '+(offer?'id="share-scope"':'id="share-foreground"')+'><b>'+(offer?'后台自动同步':connected||watchFiles||watchState?'跟随本页更新':'分享范围')+'</b>　'+data+'<br>'+mode+'</p>'+
       '<p class="share-note">点「生成分享链接」即同意以上范围。局域网 HTTP 不适合敏感资料。</p>'
   }
   async function backgroundOffer(a){
@@ -2674,22 +2874,36 @@ button.type-tag svg{opacity:.8}
       if(!offer&&available){
         if(connected&&a.example&&a.html===sampleHTML&&!workspaceId)throw Error('暂时无法确认统计所属的工作区，请稍后重试。')
         if(connected&&!hasLastLiveData)throw Error('尚未收到实时数据，请在数据加载后重新分享。')
-        const preview=await captureView(a,true)
+        const [preview,stateSnap]=await Promise.all([captureView(a,true),stateBridge?stateBridge.ready():Promise.resolve({exists:false,value:null,updatedAt:null,bytes:0})])
         if(!current()||!$('#share-loading'))return
         plan.port=preview.port
         plan.revision=preview.revision
         plan.names=preview.names
         plan.watchFiles=scope?.kind!=='metrics'&&!!preview.hasFileInput
+        const usesStateApi=!a.example&&/\bLivePage\b/.test(a.html)&&/\bstate\b/.test(a.html)
+        plan.stateSnap=stateSnap
+        plan.canShareState=scope?.kind!=='metrics'&&!!stateBridge&&(stateSnap.exists||usesStateApi)
+        plan.watchState=plan.canShareState&&stateSnap.exists
       }
     }catch(e){
       if(current()&&$('#share-loading'))box('局域网分享',a.title,'<p class="danger">'+esc(e.message)+'</p>')
       return
     }
+    const stateOptHtml=plan.canShareState?'<label class="share-option" for="share-include-state"><input id="share-include-state" type="checkbox"'+(plan.watchState?' checked':'')+'><span>包含当前已保存的状态（勾选、备注等'+(plan.stateSnap.exists?'，'+formatBytes(plan.stateSnap.bytes):'')+'）</span></label>':''
     box('局域网分享',a.title,
-      sharingNotice(plan,offer)+
+      '<div id="share-notice-box">'+sharingNotice(plan,offer)+'</div>'+
+      stateOptHtml+
       '<label for="share-password">访问密码（可选）</label><input id="share-password" type="password" maxlength="128" placeholder="留空则无需密码" autocomplete="new-password" aria-describedby="share-password-error"><p id="share-password-error" class="field-error" role="alert" hidden></p>'+
       (!available?'<p class="danger">未发现可用的局域网地址。</p>':'')+
       '<div class="bar"><button id="share-start" class="btn-primary" '+(!available?'disabled':'')+'>生成分享链接</button></div>')
+    const stateCheck=$('#share-include-state')
+    if(stateCheck){
+      stateCheck.onchange=()=>{
+        plan.watchState=stateCheck.checked
+        const boxEl=$('#share-notice-box')
+        if(boxEl)boxEl.innerHTML=sharingNotice(plan,offer)
+      }
+    }
     const passwordInput=$('#share-password'),passwordError=$('#share-password-error')
     const clearPasswordError=()=>{passwordError.hidden=true;passwordError.textContent='';passwordInput.removeAttribute('aria-invalid')}
     const showPasswordError=(message,invalid=false)=>{passwordError.textContent=message;passwordError.hidden=false;if(invalid){passwordInput.setAttribute('aria-invalid','true');passwordInput.focus({preventScroll:true})}passwordError.scrollIntoView({block:'nearest'})}
@@ -2719,7 +2933,7 @@ button.type-tag svg{opacity:.8}
           if(cap.revision!==plan.revision||cap.port!==plan.port)throw Error('导入文件已变化，请重新打开分享框核对')
           files=cap.files||[]
           port=cap.port
-          dynamic=connected||plan.watchFiles
+          dynamic=connected||plan.watchFiles||plan.watchState
         }
         input.value=''
         const req={key:shareKey(a),name:a.name,title:a.title,password,theme}
@@ -2728,6 +2942,10 @@ button.type-tag svg{opacity:.8}
           req.html=a.html
           if(connected)req.data=publishedData(plan)
           if(plan.watchFiles)req.files=files
+          if(plan.watchState){
+            const latestSnap=stateBridge?stateBridge.snapshot():{exists:false,value:null}
+            req.pageState=latestSnap.exists?latestSnap.value:null
+          }
           if(dynamic)req.dynamic=true
         }
         const response=await sharePost('start',req)
@@ -2932,9 +3150,11 @@ button.type-tag svg{opacity:.8}
       const c = forItem(a)
       const cv = card.querySelector('.cover')
       const iframe = cv.querySelector('iframe')
-      resizeObs.observe(cv)
-      iframe.onload = () => iframe.classList.add('ready')
-      iframe.srcdoc = sandbox(a.example ? exampleCover(a) : a.html, true, a.example ? null : { title: a.title, cat: c.name, color: c.color, n: a.n })
+      if (!sidebarMode) {
+        resizeObs.observe(cv)
+        iframe.onload = () => iframe.classList.add('ready')
+        iframe.srcdoc = sandbox(a.example ? exampleCover(a) : a.html, true, a.example ? null : { title: a.title, cat: c.name, color: c.color, n: a.n })
+      }
 
       card.querySelector('.adjust').onclick=e=>{e.stopPropagation();choose(a)}
       card.onclick = () => openPage(a)
@@ -3205,7 +3425,139 @@ button.type-tag svg{opacity:.8}
       })
     },
   })
+  function showSidebarMissing(baseName) {
+    stopLive()
+    closePopovers()
+    setSourceView(false)
+    sidebarMissingBase = baseName || ''
+    page = null
+    version = null
+    autoUpdatePrevVer = null
+    $('#page').srcdoc = ''
+    $('#lib').hidden = true
+    $('#viewer').hidden = true
+    $('#sidebar-missing').hidden = false
+    $('#sidebar-missing-msg').textContent = baseName ? `活页「${baseName}」已移至回收站或不存在。` : '该活页已移至回收站或不存在。'
+    options?.onStateChange?.(baseName ? { base: baseName, version: null, title: baseName, followLatest: true } : null)
+  }
+
+  function renderAutoUpdateBanner() {
+    const bar = $('#auto-update-banner')
+    if (!bar) return
+    if (!sidebarMode || !page || !autoUpdatePrevVer || !version) {
+      bar.hidden = true
+      return
+    }
+    bar.hidden = false
+    $('#auto-update-msg').textContent = `已自动更新到 V${version.n}`
+    const revBtn = $('#auto-update-revert')
+    const hasPrev = (page.versions || []).some(v => v.n === autoUpdatePrevVer)
+    revBtn.hidden = !hasPrev
+    if (hasPrev) revBtn.textContent = `回看 V${autoUpdatePrevVer}`
+  }
+
+  function renderSidebarSwitcher(queryText = '') {
+    const listEl = $('#sb-switch-list')
+    if (!listEl) return
+    const kw = String(queryText || '').trim().toLowerCase()
+    const all = [...local, ...catalog].filter(a => !kw || (a.title + ' ' + a.base + ' ' + forItem(a).name).toLowerCase().includes(kw))
+    all.sort((a, b) => (meta(b).time || 0) - (meta(a).time || 0) || b.n - a.n || a.title.localeCompare(b.title, 'zh'))
+    listEl.innerHTML = (all.length
+      ? all.map((a, i) => `<button type="button" class="cat-more-item${page && a.base === page.base ? ' selected' : ''}" data-sb-pick="${i}">${dot(forItem(a))}<span class="clip">${esc(a.title)}</span><small>V${a.n}</small></button>`).join('')
+      : '<div style="padding:8px 10px;font-size:12px;color:var(--muted)">没有匹配的活页</div>'
+    ) + '<div class="menu-sep"></div><button type="button" class="cat-more-item" data-sb-all="1"><span>查看全部活页列表</span></button>'
+    listEl.querySelectorAll('[data-sb-pick]').forEach(btn => {
+      btn.onclick = () => {
+        closePopovers()
+        autoUpdatePrevVer = null
+        followLatest = true
+        openPage(all[+btn.dataset.sbPick])
+      }
+    })
+    const allBtn = listEl.querySelector('[data-sb-all]')
+    if (allBtn) allBtn.onclick = () => {
+      closePopovers()
+      closeViewer(true)
+    }
+  }
+
+  async function openTargetBySpec(target) {
+    if (!target?.base) return false
+    const all = [...local, ...catalog]
+    const found = all.find(a => a.base === target.base)
+    if (!found) return false
+    autoUpdatePrevVer = target.fromAutoOpen && target.prevVersion && target.prevVersion < (target.version || found.n) ? target.prevVersion : null
+    openPage(found)
+    if (target.version && target.version !== found.n && Array.isArray(found.versions)) {
+      const idx = found.versions.findIndex(v => v.n === target.version)
+      if (idx > 0) {
+        try {
+          const loaded = await load(found.versions[idx])
+          if (!signal.aborted && page && page.base === found.base) {
+            version = loaded
+            $('#versions').selectedIndex = idx
+            followLatest = false
+            runPage()
+          }
+        } catch {}
+      }
+    }
+    return true
+  }
+
+  async function resolvePendingTarget() {
+    const target = pendingTarget
+    if (!target?.base) return
+    pendingTarget = null
+    if (await openTargetBySpec(target)) return
+    if (sidebarMode) showSidebarMissing(target.base)
+  }
+
+  async function refreshCurrentSidebarPage(updatedItem) {
+    if (!sidebarMode || !page || page.local || !updatedItem || updatedItem.base !== page.base) return
+    try {
+      const res = await apiGet('/livepage-api/list')
+      if (signal.aborted || !page || page.base !== updatedItem.base) return
+      const versions = (res.entries || [])
+        .filter(f => f && typeof f.name === 'string' && pattern.test(f.name))
+        .map(f => { const m = f.name.match(pattern); return { name: f.name, base: m[1], n: +m[2], size: f.size } })
+        .filter(f => f.base === page.base && f.size <= fileLimits.htmlBytes)
+        .sort((a, b) => b.n - a.n)
+      if (!versions.length) {
+        showSidebarMissing(page.base)
+        return
+      }
+      const latestItem = versions[0]
+      const prevN = version?.n ?? page.n
+      const loadedLatest = await load(latestItem)
+      if (signal.aborted || !page || page.base !== updatedItem.base) return
+      const nextPage = { ...loadedLatest, versions, createdAt: page.createdAt }
+      const cIdx = catalog.findIndex(x => x.base === page.base)
+      if (cIdx >= 0) catalog[cIdx] = nextPage
+      else catalog.unshift(nextPage)
+      page = nextPage
+      if (followLatest) {
+        if (latestItem.n > prevN) autoUpdatePrevVer = prevN
+        version = nextPage
+        $('#versions').innerHTML = versions.map((t, idx) => `<option value="${t.n}">V${t.n}${idx === 0 && versions.length > 1 ? ' · 最新' : ''}${t.size ? ' · ' + formatBytes(t.size) : ''}</option>`).join('')
+        $('#versions').hidden = versions.length <= 1
+        $('#versions').selectedIndex = 0
+        runPage()
+      } else {
+        const curIdx = versions.findIndex(v => v.n === prevN)
+        $('#versions').innerHTML = versions.map((t, idx) => `<option value="${t.n}">V${t.n}${idx === 0 && versions.length > 1 ? ' · 最新' : ''}${t.size ? ' · ' + formatBytes(t.size) : ''}</option>`).join('')
+        $('#versions').hidden = versions.length <= 1
+        if (curIdx >= 0) $('#versions').selectedIndex = curIdx
+        const latestN = versions[0].n
+        $('#history-banner').hidden = !(prevN < latestN)
+        if (prevN < latestN) $('#history-msg').textContent = `当前正在查看历史版本 V${prevN}（最新为 V${latestN}）`
+      }
+    } catch {}
+  }
+
   function openPage(a) {
+    sidebarMissingBase = null
+    $('#sidebar-missing').hidden = true
     freshBases.delete(a.base)
     weekly.open(a.example && a.html===sampleHTML)
     livePaused = false
@@ -3213,6 +3565,7 @@ button.type-tag svg{opacity:.8}
     sessionGrant = null
     page = { ...a }
     version = a
+    followLatest = true
     setSourceView(false)
     $('#lib').hidden = true
     $('#viewer').hidden = false
@@ -3226,6 +3579,8 @@ button.type-tag svg{opacity:.8}
     $('#menu-remove-label').textContent = a.example?'隐藏示例':a.local ? '移除本地导入' : '移至回收站'
     $('#edit').disabled = !!a.local
     $('#edit').hidden = !!a.local
+    const openSbBtn = $('#open-sidebar')
+    if (openSbBtn) openSbBtn.hidden = sidebarMode || !!a.local || !livepageSidebar.isAvailable()
     $('#page').setAttribute('allow', a.example && a.html === guideHTML ? 'clipboard-write; fullscreen' : 'clipboard-write')
     runPage()
   }
@@ -3235,12 +3590,24 @@ button.type-tag svg{opacity:.8}
     void refreshShares()
     prepare()
     $('#title').textContent = version.title
+    const sbLabel = $('#sb-switch-label')
+    if (sbLabel) sbLabel.textContent = version.title
     const latestN = page.versions?.[0]?.n ?? page.n
     const isOld = version.n < latestN
+    followLatest = !isOld
+    if (isOld) autoUpdatePrevVer = null
+    renderAutoUpdateBanner()
     $('#history-banner').hidden = !isOld
     if (isOld) $('#history-msg').textContent = `当前正在查看历史版本 V${version.n}（最新为 V${latestN}）`
-    $('#edit').querySelector('span').textContent = isOld ? `基于 V${version.n} 修改` : '在 DSH 中修改'
-    $('#edit').title = page.local ? '仅全局活页文件支持在 DSH 会话中修改' : `在新会话中修改 ${version.name}`
+    $('#edit').querySelector('span').textContent = sidebarMode ? '改此页' : (isOld ? `基于 V${version.n} 修改` : '在 DSH 中修改')
+    $('#edit').title = page.local
+      ? '仅全局活页文件支持在 DSH 会话中修改'
+      : (sidebarMode ? `将修改 ${version.name} 的指令填入当前会话` : `在新会话中修改 ${version.name}`)
+    const mSrc = $('#menu-source-label')
+    if (mSrc) mSrc.textContent = sourceOpen ? '返回页面预览' : '查看 HTML 源码'
+    if (sidebarMode) {
+      options?.onStateChange?.({ base: page.base, version: version.n, title: version.title, followLatest })
+    }
     const fullFile = storeDir ? storeDir.replace(/[\\/]+$/, '') + '/' + version.name : version.name
     const pathText = page.example ? '示例活页' : page.local ? `本机浏览器导入 · ${version.name}` : fullFile
     const extra = page.example ? (page.base === GUIDE_BASE ? '六个可试玩模板、创建指令及使用指南，隐藏示例不影响全局目录文件。' : '统计未归档会话的文本变更。工作汇报由插件单独提供，不包含在导出或分享的统计页中，隐藏示例不影响全局目录文件。') : page.local ? '仅存在当前浏览器，未写入全局目录。' : '修改将打开 DSH 会话；移至回收站可在当前页面确认并恢复。'
@@ -3268,9 +3635,14 @@ button.type-tag svg{opacity:.8}
     closePopovers()
     page = null
     version = null
+    autoUpdatePrevVer = null
+    sidebarMissingBase = null
+    $('#sidebar-missing').hidden = true
+    $('#auto-update-banner').hidden = true
     $('#page').srcdoc = ''
     $('#viewer').hidden = true
     $('#lib').hidden = false
+    if (sidebarMode) options?.onStateChange?.(null)
     render()
     void refreshShares()
     if (rescan) scan()
@@ -3297,8 +3669,68 @@ button.type-tag svg{opacity:.8}
   on('#back', () => closeViewer(true))
   on('#run', () => { runPage(); notify('已重新运行当前页面') })
   on('#full', () => $(sourceOpen ? '.source-shell' : '.frame-shell').requestFullscreen().catch(() => notify('当前环境不支持全屏')))
-  on('#source-toggle', () => { closePopovers(); setSourceView(!sourceOpen) })
-  on('#source-close', () => setSourceView(false))
+  on('#source-toggle', () => { closePopovers(); setSourceView(!sourceOpen); const m = $('#menu-source-label'); if (m) m.textContent = sourceOpen ? '返回页面预览' : '查看 HTML 源码' })
+  on('#source-close', () => { setSourceView(false); const m = $('#menu-source-label'); if (m) m.textContent = '查看 HTML 源码' })
+  on('#sb-switch-btn', e => {
+    e.stopPropagation()
+    const pop = $('#sb-switch-pop')
+    const willOpen = pop.hidden
+    closePopovers()
+    pop.hidden = !willOpen
+    $('#sb-switch-btn').setAttribute('aria-expanded', String(willOpen))
+    if (willOpen) {
+      $('#sb-switch-q').value = ''
+      renderSidebarSwitcher('')
+      setTimeout(() => $('#sb-switch-q')?.focus(), 10)
+    }
+  })
+  const sbQ = $('#sb-switch-q')
+  if (sbQ) sbQ.oninput = () => renderSidebarSwitcher(sbQ.value)
+  on('#sb-open-main', () => {
+    if (!page) return
+    livepageSidebar.openInMainPanel(page.base, version?.n)
+  })
+  on('#open-sidebar', async () => {
+    if (!page) return
+    const ok = await livepageSidebar.openInSidebar(page.base, { version: version?.n })
+    if (!ok) notify('请先在 DSH 打开或新建一个会话，再从侧边栏查看')
+  })
+  on('#menu-mobile', () => {
+    closePopovers()
+    sidebarMobile = !sidebarMobile
+    $('#canvas').classList.toggle('mobile-mode', sidebarMobile)
+    $('#wide').classList.toggle('active', !sidebarMobile)
+    $('#narrow').classList.toggle('active', sidebarMobile)
+    $('#menu-mobile-label').textContent = (sidebarMobile ? '✓ ' : '') + '手机宽度预览 (390px)'
+  })
+  on('#menu-source', () => {
+    closePopovers()
+    setSourceView(!sourceOpen)
+    $('#menu-source-label').textContent = sourceOpen ? '返回页面预览' : '查看 HTML 源码'
+  })
+  on('#menu-share', () => {
+    closePopovers()
+    $('#share')?.click()
+  })
+  on('#auto-update-dismiss', () => {
+    autoUpdatePrevVer = null
+    renderAutoUpdateBanner()
+  })
+  on('#auto-update-revert', () => {
+    if (!page || !autoUpdatePrevVer) return
+    const idx = (page.versions || []).findIndex(v => v.n === autoUpdatePrevVer)
+    autoUpdatePrevVer = null
+    renderAutoUpdateBanner()
+    if (idx >= 0) {
+      $('#versions').selectedIndex = idx
+      $('#versions').dispatchEvent(new Event('change'))
+    }
+  })
+  on('#sidebar-pick-other', () => {
+    sidebarMissingBase = null
+    $('#sidebar-missing').hidden = true
+    closeViewer(true)
+  })
   on('#source-diff', () => { sourceDiff = !sourceDiff; renderSourceView() })
   on('#source-wrap', () => { sourceWrap = !sourceWrap; renderSourceView() })
   on('#source-copy', () => void copyHtmlSource($('#source-copy')))
@@ -3366,6 +3798,18 @@ button.type-tag svg{opacity:.8}
     try { await navigator.clipboard.writeText(p); notify(`已复制路径：${p}`) }
     catch { notify(`文件路径：${p}`) }
   })
+  on('#menu-clear-state', async () => {
+    closePopovers()
+    if (!stateBridge || !stateBridge.snapshot().exists) return
+    if (!window.confirm('确定清除此活页已保存的状态（如勾选记录、备注等）？清除后页面将恢复为初始状态。')) return
+    try {
+      await stateBridge.clearFromHost()
+      if (!publisher) runPage()
+      notify('已清除此活页的已保存状态')
+    } catch (e) {
+      notify(e?.message || '清除已保存状态失败')
+    }
+  })
   on('#menu-remove', async () => {
     closePopovers()
     if (page.local) {
@@ -3398,7 +3842,7 @@ button.type-tag svg{opacity:.8}
   })
 
   root.addEventListener('click', e => {
-    if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap') && !e.target.closest('.cat-more-wrap') && !e.target.closest('.search-wrap')) closePopovers()
+    if (!e.target.closest('.menu-wrap') && !e.target.closest('.live-capsule-wrap') && !e.target.closest('.cat-more-wrap') && !e.target.closest('.search-wrap') && !e.target.closest('.sb-switch-wrap')) closePopovers()
   }, {signal})
 
   async function startWithPrompt(promptText) {
@@ -3425,9 +3869,18 @@ button.type-tag svg{opacity:.8}
         : '/livepage 我想创建一个活页，关于 '
       const names=db.groups.map(c=>JSON.stringify(c.name))
       const hint=!edit||!names.length?'':'\n可选分类：'+names.join('、')+'\n'
-      await newChat(ctx, undefined, edit?prompt+hint+'修改要求：':prompt,signal)
+      const fullPrompt = edit ? prompt + hint + '修改要求：' : prompt
+      if (sidebarMode && edit) {
+        const res = await livepageSidebar.fillSessionDraft(options?.sessionId, fullPrompt, signal)
+        if (!signal.aborted) notify(res === 'appended' ? '检测到已有草稿，已追加修改指令到末尾' : '已将修改指令填入当前会话输入框')
+        return
+      }
+      await newChat(ctx, undefined, fullPrompt, signal)
+      if (!sidebarMode && edit && !target.local && livepageSidebar.isAvailable()) {
+        void livepageSidebar.openInSidebar(target.base, { version: (ver || target).n })
+      }
     } catch (e) {
-      if (!signal.aborted) notify('新建会话失败 · ' + e.message)
+      if (!signal.aborted) notify((sidebarMode && edit ? '填入修改指令失败 · ' : '新建会话失败 · ') + e.message)
     } finally {
       pending = false
       if (!signal.aborted) $('#create').disabled = false
@@ -3520,19 +3973,47 @@ button.type-tag svg{opacity:.8}
   on('#refresh', () => scan(true))
 
   // Keyboard shortcuts: '/' focuses search, 'Esc' closes popovers, source view, or returns from viewer
-  const onKey = e => {if(dlg.open||$('dialog[open]')||el.hidden)return
+  const onKey = e => {if(dlg.open||$('dialog[open]')||el.hidden||(sidebarMode&&!tabVisible))return
     if (e.key === 'Escape') {
-      if (!$('#live-popover').hidden || !$('#more-menu').hidden || !$('#cat-more-pop').hidden || !$('#recent-pop').hidden) { closePopovers(); return }
-      if (page && sourceOpen) { setSourceView(false); return }
+      const sbOpen = $('#sb-switch-pop') && !$('#sb-switch-pop').hidden
+      if (!$('#live-popover').hidden || !$('#more-menu').hidden || !$('#cat-more-pop').hidden || !$('#recent-pop').hidden || sbOpen) { closePopovers(); return }
+      if (page && sourceOpen) {
+        setSourceView(false)
+        const m = $('#menu-source-label')
+        if (m) m.textContent = '查看 HTML 源码'
+        return
+      }
+      if (sidebarMode) return
       if (page) { closeViewer(true); return }
       if ($('#query').value) { $('#query').value = ''; render(); return }
     }
-    if (e.key === '/' && !page && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+    if (!sidebarMode && e.key === '/' && !page && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       e.preventDefault()
       $('#query').focus()
     }
   }
   window.addEventListener('keydown', onKey, { signal })
+
+  const unsubCatalog = livepageSidebar.onCatalogChanged(({ updated }) => {
+    if (signal.aborted) return
+    if (sidebarMode && page) {
+      const hit = updated.find(u => u.base === page.base)
+      if (hit) void refreshCurrentSidebarPage(hit)
+    } else if (!page && (!sidebarMode || tabVisible)) {
+      void scan(true)
+    }
+  })
+
+  const unsubMainTarget = !sidebarMode
+    ? livepageSidebar.onMainTarget(target => {
+        if (signal.aborted || !target?.base) return
+        pendingTarget = target
+        void openTargetBySpec(target).then(ok => {
+          if (ok) pendingTarget = null
+          else void scan(true, true)
+        })
+      })
+    : () => {}
 
   ready = true
   render()
@@ -3540,16 +4021,18 @@ button.type-tag svg{opacity:.8}
   void scan()
   void refreshShares()
   const listTimer = setInterval(() => {
-    if (!signal.aborted && !page && !document.hidden && !dlg.open) void scan()
+    if (!signal.aborted && !page && !document.hidden && !dlg.open && (!sidebarMode || tabVisible)) void scan()
   }, 5000)
   // The list is refreshed on entry, every 5s while browsing, on return and explicit refresh.
   const themeObserver = new MutationObserver(syncTheme)
   themeObserver.observe(document.documentElement, {attributes:true, attributeFilter:['class','data-theme']})
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !page) scan()
+    if (!document.hidden && !page && (!sidebarMode || tabVisible)) scan()
   }, {signal})
 
-  return () => {
+  const dispose = () => {
+    unsubCatalog()
+    unsubMainTarget()
     clearShareCapture()
     stopLive()
     life.abort()
@@ -3560,5 +4043,27 @@ button.type-tag svg{opacity:.8}
     clearTimeout(toastTimer)
     clearTimeout(sourceCopyTimer)
     root.replaceChildren()
+  }
+
+  if (!sidebarMode) return dispose
+  return {
+    dispose,
+    setVisible(v) {
+      const next = !!v
+      if (tabVisible === next) return
+      tabVisible = next
+      if (next && !signal.aborted) {
+        if (page && !page.local) void refreshCurrentSidebarPage({ base: page.base })
+        else if (!page) void scan(true)
+      }
+    },
+    navigateTo(target) {
+      if (!target?.base || signal.aborted) return
+      pendingTarget = target
+      void openTargetBySpec(target).then(ok => {
+        if (ok) pendingTarget = null
+        else void scan(true, true)
+      })
+    },
   }
 }
