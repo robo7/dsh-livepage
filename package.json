@@ -1,7 +1,7 @@
 {
   "name": "dsh-livepage",
   "version": "0.7.0-rc.2",
-  "description": "活页 · 在任意 DSH 会话创建，统一存放在全局目录的交互页面",
+  "description": "活页 LivePage · 在 DSH 对话中生成可重复使用的交互式 HTML 页面，制作项目看板、业绩日报和数据可视化图表，按项目整理工作周报。",
   "homepage": "https://github.com/robo7/dsh-livepage#readme",
   "repository": {
     "type": "git",
@@ -12,11 +12,22 @@
   },
   "license": "MIT",
   "keywords": [
-    "dsh",
+    "dsh-plugin",
     "deepseek-harness",
-    "plugin",
+    "dsh",
     "livepage",
-    "活页"
+    "interactive-html",
+    "dashboard",
+    "data-visualization",
+    "weekly-report",
+    "productivity",
+    "deepseek",
+    "plugin",
+    "活页",
+    "工作周报",
+    "项目看板",
+    "数据可视化",
+    "交互式图表"
   ],
   "type": "module",
   "main": "./index.js",

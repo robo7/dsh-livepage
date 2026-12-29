@@ -5,22 +5,24 @@ Turn your ideas into tools you can use anytime.</p>
 
 <p align="center"><a href="#支持版本">支持版本</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#使用示例">使用示例</a>　·　<a href="#功能展示">功能展示</a>　·　<a href="docs/guide.md">使用手册</a></p>
 
-在对话里描述需求，生成一张能点击、能更新的页面。今天做的项目看板，明天从侧栏打开就能接着用。想加筛选、换图表，回到对话里说一句，旧版本也会保留。
+在 DeepSeek Harness（DSH Web）里，用一句话生成能反复使用的交互式 HTML 页面。比如“做一张业绩日报，按机构筛选，标出离目标还差多少”。明天从侧栏打开，换一组数据就能接着用。
 
-<sub>界面展示使用模拟数据。工作统计与活页灵感中心为内置示例，其余四张为演示作品。</sub>
+![经营月报的交互式图表，按机构筛选每日业绩、目标差距和排名](docs/images/workspace.png)
 
-**活页库**　从侧栏打开所有作品，按分类、收藏或关键词找到想用的那一张。
+**从对话到项目看板**　输入 `/livepage` 描述需求，再用对话增加筛选、换图表。每次改版都会保留历史版本。
 
-![活页库全景，包含搜索、分类、回收站、导入、新建和六张活页卡片](docs/images/library.png)
+**从会话到工作周报**　在「工作统计」里选好项目，生成本周进展和待跟进事项，核对后可编辑或另存为活页。
 
-**打开一张活页**　以经营月报为例，左侧是日期和机构筛选，右侧展示目标达成率、每日业绩和机构排名。顶部可以切换历史版本、预览手机布局、分享或继续修改。
+**从个人使用到局域网分享**　同事打开链接就能独立筛选。分享前请检查完整页面和数据范围，详见[保存与分享](#保存与分享)。
 
-![华南区经营月报完整工作区，包含版本选择、预览、分享和修改工具栏](docs/images/workspace.png)
+![活页库里的工作统计、报表、演示文稿和灵感中心](docs/images/library.png)
+
+<sub>截图使用模拟数据。工作统计与活页灵感中心为内置示例，其他页面为演示作品。</sub>
 
 <details>
 <summary>English · Quick start</summary>
 
-Describe a tool in chat and open it again from the LivePage sidebar. You can revise a page, revisit earlier versions, or share an interactive page over your local network. Supported metrics keep updating while DSH runs, even with the author’s browser closed.
+Create interactive HTML pages in DeepSeek Harness (DSH Web). Build a project dashboard or daily sales report in chat, then reopen it from the sidebar. Turn project conversations into a weekly report, revisit earlier versions of a page or share it over your local network. Supported metrics keep updating while DSH runs, even with the author’s browser closed.
 
 Version 0.7.0-rc.2 was tested on DSH Web 0.2.2-rc.5 on macOS. Interactive sharing sends the full page, including hidden HTML. Check the data and file scope before creating a link. Restart DSH Web after installation.
 
@@ -49,7 +51,16 @@ Try this prompt in a conversation.
 
 ## 快速开始
 
-要试用当前 `main` 的 **0.7.0-rc.2 源码**，准备好 Node.js 和 pnpm，克隆或更新仓库，然后在根目录运行：
+[下载 0.7.0-rc.2 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-rc.2/dsh-livepage-0.7.0-rc.2.tgz)，在下载目录运行以下命令。
+
+```sh
+dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
+```
+
+<details>
+<summary>从源码构建安装包</summary>
+
+准备好 Node.js 和 pnpm，克隆或更新仓库，然后在根目录运行以下命令。
 
 ```sh
 npm ci
@@ -57,7 +68,9 @@ npm pack --offline
 dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
 ```
 
-如果只需要已发布的安装包，可在 [GitHub Releases](https://github.com/robo7/dsh-livepage/releases) 或 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions) 选择实际可用版本。源码提交不会自动发布安装包。
+</details>
+
+其他版本见 [GitHub Releases](https://github.com/robo7/dsh-livepage/releases) 和 [npm 版本列表](https://www.npmjs.com/package/dsh-livepage?activeTab=versions)。
 
 **安装后重启 DSH Web**，打开侧栏的「活页」。可以先到「活页灵感中心」试玩六个示例，用「从已有对话生成活页」演练创建、换数据和改版，也可以在任意项目会话中直接发送下面的指令。
 
@@ -106,25 +119,31 @@ dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
 
 先在示例里切换日月报、选择机构或调整方案，再点「用这个模板创建」，把需求带入新会话。发送前可以编辑创建指令。
 
-![Excel 数据驾驶舱切换到经营月报，显示每日达成情况与机构排名](docs/images/monthly.png)
+![活页灵感中心的六个示例与系统架构地图](docs/images/inspiration.png)
 
 | 交互式 PPT | 系统架构地图 |
 | :--- | :--- |
 | ![华南区经营复盘演示文稿](docs/images/deck.png) | ![订单系统架构与调用路径](docs/images/architecture.png) |
 | 翻到月底推演页，试算回到目标线需要多少增量。 | 从客户端逐步走到订单、库存和支付服务，查看每一步的职责。 |
 
-### 从会话整理工作汇报
+### 从会话生成工作周报和月报
 
 在「工作统计」中打开「工作汇报」，按周或按月选择项目范围后直接点击生成汇报，生成过程中切换标签、返回活页库或切到其他侧栏页面都不会中断，完成后自动保存并可一键查看；也可以手动补充或编辑条目。周报和月报分别保存草稿，也可以将汇报另存为活页。
 
 <details>
-<summary>查看工作月报截图（模拟会话与模型）</summary>
+<summary>查看工作周报和月报截图（模拟会话与模型）</summary>
+
+![工作周报，左侧选择项目，右侧核对进展与依据](docs/images/weekly.png)
 
 ![工作汇报按月模式，左侧为素材，右侧为进展和待跟进事项](docs/images/report.png)
 
 </details>
 
 ## 保存与分享
+
+| 从历史版本继续修改 | 核对分享范围并设置密码 |
+| :--- | :--- |
+| ![查看演示文稿的历史版本并基于旧版修改](docs/images/history.png) | ![生成链接前核对局域网分享范围并设置可选密码](docs/images/sharing.png) |
 
 - **跨项目打开**　会话创建的活页默认保存在 `~/.dsh/livepages`。切换项目后仍能在侧栏找到。手动导入的 HTML 只保存在当前浏览器。
 - **保留历史**　改版会生成新版本。移至回收站后，恢复时会带回全部历史版本。
