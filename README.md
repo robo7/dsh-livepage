@@ -24,7 +24,7 @@ Turn your ideas into tools you can use anytime.</p>
 
 Create interactive HTML pages in DeepSeek Harness (DSH Web). Build a project dashboard or daily sales report in chat, then reopen it from the sidebar. Turn project conversations into a weekly report, revisit earlier versions of a page or share it over your local network. Supported metrics keep updating while DSH runs, even with the author’s browser closed.
 
-Version 0.7.0-rc.2 was tested on DSH Web 0.2.2-rc.5 on macOS. Interactive sharing sends the full page, including hidden HTML. Check the data and file scope before creating a link. Restart DSH Web after installation.
+Version 0.7.0-rc.3 adds right-sidebar viewing with live version sync and lightweight page state persistence (`LivePage.state`), verified via automated unit/browser tests and loaded on DSH Web 0.2.2-rc.5 on macOS. Interactive sharing sends the full page, including hidden HTML. Check the data and file scope before creating a link. Restart DSH Web after installation.
 
 Try this prompt in a conversation.
 
@@ -36,9 +36,9 @@ Try this prompt in a conversation.
 
 ## 支持版本
 
-**当前版本为 0.7.0-rc.2。** 本版在 macOS 的 DSH Web `0.2.2-rc.5` 上验证交互分享与后台同步。其他宿主和 Windows 未重测。此前三个宿主的结果见 [rc.1 验收报告](docs/background-share-validation.md)。
+**当前版本为 0.7.0-rc.3。** 本版新增右侧边栏伴随打开（支持边聊边改、自动展开与追新、接管 `.livepage.html` 并兼容 `dsh-better-sidebar`）与轻量状态持久化（`LivePage.state`）。已在 macOS 通过全部单元测试、Chrome 浏览器回归测试及 DSH Web `0.2.2-rc.5` 加载验证；其他宿主版本与 Windows 未单独重测。此前三个宿主的后台分享验收见 [rc.1 验收报告](docs/background-share-validation.md)。
 
-下表是 [0.7.0-alpha.9 的历史兼容基线](docs/compatibility.md)，共 13 个 DSH Web 版本。安装声明沿用该范围；请勿将这 13 版等同于 rc.2 新功能的实测范围。
+下表是 [0.7.0-alpha.9 的历史兼容基线](docs/compatibility.md)，共 13 个 DSH Web 版本。安装声明沿用该范围；请勿将这 13 版等同于 rc.3 新功能的实测范围（不支持右侧栏的旧版宿主会自动降级为仅左侧主面板）。
 
 | DSH Web | 支持情况 |
 | --- | --- |
@@ -51,10 +51,10 @@ Try this prompt in a conversation.
 
 ## 快速开始
 
-[下载 0.7.0-rc.2 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-rc.2/dsh-livepage-0.7.0-rc.2.tgz)，在下载目录运行以下命令。
+[下载 0.7.0-rc.3 安装包](https://github.com/robo7/dsh-livepage/releases/download/v0.7.0-rc.3/dsh-livepage-0.7.0-rc.3.tgz)，在下载目录运行以下命令。
 
 ```sh
-dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
+dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.3.tgz
 ```
 
 <details>
@@ -65,7 +65,7 @@ dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
 ```sh
 npm ci
 npm pack --offline
-dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.2.tgz
+dsh plugin --profile web add ./dsh-livepage-0.7.0-rc.3.tgz
 ```
 
 </details>

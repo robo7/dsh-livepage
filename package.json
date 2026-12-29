@@ -1,6 +1,6 @@
 {
   "name": "dsh-livepage",
-  "version": "0.7.0-rc.2",
+  "version": "0.7.0-rc.3",
   "description": "活页 LivePage · 在 DSH 对话中生成可重复使用的交互式 HTML 页面，制作项目看板、业绩日报和数据可视化图表，按项目整理工作周报。",
   "homepage": "https://github.com/robo7/dsh-livepage#readme",
   "repository": {
